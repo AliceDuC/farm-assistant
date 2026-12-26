@@ -161,7 +161,7 @@ for(const area of [main,drawer,shade]){
   if(!s?.drag)return settle(false);
   if(e.cancelable)e.preventDefault();
   const t=e.changedTouches[0],dx=(t.clientX-s.x)*(s.open?-1:1);
-  settle(dx>=Math.max(72,s.width*.30)&&dx>Math.abs(t.clientY-s.y)*1.35);
+  settle(dx>=Math.max(56,s.width*.23)&&dx>Math.abs(t.clientY-s.y)*1.35);
  },{passive:false});
  area.addEventListener('touchcancel',()=>settle(false),{passive:true});
 }
