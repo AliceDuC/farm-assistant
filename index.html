@@ -99,6 +99,7 @@ function editAlarmPlan(items){
  const key='farmDismissedAnnouncement';
  const d=$('alarmNoticeDialog');
  try{if(localStorage.getItem(key)===noticeId)return}catch{}
+ $("alarmNoticeClose").onclick=()=>d.close();
  d.addEventListener('close',()=>{
   if($('alarmNoticeRemember').checked){
    try{localStorage.setItem(key,noticeId)}catch{}
