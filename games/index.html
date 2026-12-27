@@ -560,7 +560,7 @@ function frame(now){
 }
 function modal(tag,title,body,action,other){
  $('#modal').classList.toggle('hangar',tag==='STAR PORT');
- $('#tag').textContent=tag;$('h3').textContent=title;$('#message').innerHTML=body;
+ $('#tag').textContent=tag;$('h3').textContent=title;$('#message').innerHTML=body;if(tag==='HOW TO PLAY'||tag==='STAR PORT')$('#message').insertAdjacentHTML('beforeend','<div style="margin-top:8px;font-size:12px;opacity:.8">建议竖屏游玩，体验更舒适</div>');
  $('#go').innerHTML=icon(mode==='over'?'retry':'play')+action;
  $('#extra').hidden=!other;$('#extra').textContent=other;veil.hidden=false;
 }
