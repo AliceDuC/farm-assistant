@@ -652,6 +652,15 @@ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
  pointerOrigins.delete(e.pointerId);game.point?.(point(e),'up',o,e.pointerType);
 };
 room.oncontextmenu=e=>e.preventDefault();
+// iOS: suppress native selection loupe on gameplay surfaces only.
+for(const surface of [canvas,controls]){
+ surface.style.webkitTouchCallout='none';
+ surface.style.webkitUserSelect='none';
+ surface.style.userSelect='none';
+ surface.addEventListener('selectstart',e=>e.preventDefault());
+ for(const type of ['touchstart','touchmove'])surface.addEventListener(type,e=>{if(mode==='run'&&e.cancelable)e.preventDefault()},{passive:false});
+}
+
 function boot(){
  soundIcons();
  for(const [i,s] of catalog.entries()){
