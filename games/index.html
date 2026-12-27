@@ -723,7 +723,7 @@ for(const type of ['touchstart','touchmove','touchend','touchcancel']){
  room.addEventListener(type,event=>event.stopPropagation(),{passive:true});
 }
 function enterArcade(){
- if(parent!==window)parent.postMessage({type:'farmArcadeOrientation',active:true},location.origin);
+ 
  hub.inert=true;
  document.documentElement.style.overflow='hidden';
  room.hidden=false;room.style.transition='none';room.style.transform='';
@@ -735,7 +735,7 @@ function leaveArcade(){
  release();mode='hub';game=null;refresh();background=null;
  const done=()=>{
    clearTimeout(exitTimer);room.hidden=true;room.style.transform='';room.style.transition='';
-   hub.inert=false;document.documentElement.style.overflow='';closing=false;if(parent!==window)parent.postMessage({type:'farmArcadeOrientation',active:false},location.origin);
+   hub.inert=false;document.documentElement.style.overflow='';closing=false;
    document.querySelector('[data-pocket="'+spec.id+'"]')?.focus({preventScroll:true});
  };
  if(reduced()){done();return}
