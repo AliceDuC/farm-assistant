@@ -149,6 +149,54 @@ footer{color:#95aa9d;font:13px system-ui}
 #stick svg.lit{color:#bcff83;filter:drop-shadow(0 0 4px #8dff63)}
 #stick i{position:absolute;inset:29%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 40% 35%,#dcffad,#9bde77);box-shadow:inset 0 3px #fff8,0 4px #538e63,0 7px 10px #110f23ab;transition:transform .075s}
 @media(orientation:landscape) and (max-height:600px){#controls.stick{height:min(46vh,160px)}}
+/* Sunset stage selector */
+#modal.brick-picker{width:94%;padding:3.3%;border-color:#8879a3;background:linear-gradient(165deg,#41305ced,#221e39 46%);touch-action:pan-y}
+#modal.brick-picker #tag,#modal.brick-picker h3{display:none}
+.brick-picker #message{line-height:1.36;font-size:14px}
+.brick-tabs,.brick-chapter{display:flex;align-items:center}
+.brick-tabs{padding:3px;border-radius:12px;background:#171428}
+.brick-tabs button{flex:1;min-height:35px;border-radius:9px;color:#cfc6e9}
+.brick-tabs button[aria-pressed=true]{background:var(--accent);color:#231e38}
+.brick-chapter{justify-content:space-between;font-size:15px;font-weight:800;margin:5px 0}
+.brick-chapter button{width:40px;height:35px;border-radius:10px;background:#ffffff0c}
+.brick-chapter button:disabled{opacity:.32}
+.brick-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.brick-levels button{position:relative;border-radius:11px;border:2px solid #55486c;display:grid;grid-template-columns:auto 1fr;place-items:center;row-gap:4px;background:linear-gradient(135deg,#453b65,#302742);padding:5px 7px 6px;font:800 15px/1.15 system-ui;color:#fff4d9}
+.brick-levels button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -4px #0002;background:linear-gradient(120deg,#694052,#403558)}
+.brick-levels button:disabled{opacity:.68;background:#2d2942;border-color:#48415c;color:#c5becf}
+.brick-levels button svg{grid-row:2;grid-column:1/3;stroke:none;width:100%;height:clamp(28px,calc(.105 * var(--w)),46px)}
+.brick-levels small{font:600 10px/1.2 system-ui;justify-self:end;color:#e4ddef}
+.brick-levels small.gold,.brick-medals{color:#ffdd78}
+.brick-medals{font-size:30px;letter-spacing:5px;line-height:1.3}
+.brick-medals i{color:#68607f;font-style:normal}
+.brick-goal{margin:10px auto 5px}
+.brick-goal b{font-size:16px}
+.brick-sub{font-size:11px;color:#d2cbe1}
+.brick-free{margin:16px auto;line-height:1.8}
+#modal.brick-picker #go{margin:11px auto 3px;height:43px;font-size:16px}
+#modal.brick-picker #extra{min-height:32px;margin-top:3px}
+@media(max-height:660px),(max-width:359px){
+ #modal.brick-picker{padding:2.4%}
+ .brick-picker #message,.brick-chapter{font-size:13px}
+ .brick-chapter{margin:3px auto}
+ .brick-levels button{padding:4px 6px;row-gap:2px}
+ .brick-levels button svg{height:26px}
+ .brick-goal{margin:6px 0 3px}
+ .brick-goal b{font-size:14px}
+ .brick-sub{font-size:10px}
+ #modal.brick-picker #go{margin-top:7px;height:38px}
+}
+@media(max-height:430px){
+ .brick-levels button svg{height:17px}
+ .brick-levels{gap:4px}
+ .brick-chapter button,.brick-tabs button{height:29px;min-height:29px}
+ #modal.brick-picker #extra{min-height:29px}
+}
+@media(max-height:355px){
+ .brick-levels button svg{display:none}
+ .brick-levels button{min-height:30px}
+ .brick-goal{line-height:1.25}
+}
 #modal.hangar{padding:4%;width:92%;touch-action:pan-y}
 #modal.hangar h3{font-size:20px;margin:5px 0 8px}
 #modal.hangar #message{line-height:1.45;font-size:13px}
@@ -227,7 +275,7 @@ html[data-farm-theme=minimal] #cards .tile{box-shadow:none}
     <canvas id="ember" width="250" height="120" aria-hidden="true"></canvas>
     <div class="featured">
       <small>动作 · Roguelite · 单机</small>
-      <h2>烬夜行者<span class="game-version">V1.2.0</span></h2>
+      <h2>烬夜行者<span class="game-version">V1.2.1</span></h2>
       <p>三位行者，四档难度。在长夜中斩杀怪物，构筑属于你的战斗流派。</p>
       <span class="start-game">开始游戏 <svg class="ico"><use href="#i-play"/></svg></span>
     </div>
@@ -245,7 +293,7 @@ html[data-farm-theme=minimal] #cards .tile{box-shadow:none}
     <div class="section-title"><h2>街机小馆</h2><span>最高分保存在本机</span></div>
     <div id="cards"></div>
   </main>
-  <footer>g0.0.3</footer>
+  <footer>g0.0.4</footer>
 </section>
 <section id="room" hidden>
 <div id="edge" aria-hidden="true"></div>
@@ -611,6 +659,7 @@ function frame(now){
 }
 function modal(tag,title,body,action,other){
  $('#modal').classList.toggle('hangar',tag==='STAR PORT');
+ $('#modal').classList.toggle('brick-picker',tag==='SUNSET');$('#modal').scrollTop=0;
  $('#tag').textContent=tag;$('h3').textContent=title;$('#message').innerHTML=body;if(tag==='HOW TO PLAY'||tag==='STAR PORT')$('#message').insertAdjacentHTML('beforeend','<div style="margin-top:8px;font-size:12px;opacity:.8">建议竖屏游玩，体验更舒适</div>');
  $('#go').innerHTML=icon(mode==='over'?'retry':'play')+action;
  $('#extra').hidden=!other;$('#extra').textContent=other;veil.hidden=false;
@@ -623,11 +672,14 @@ function select(g){
  $('nav h2').textContent=g.name;$('nav h2').insertAdjacentHTML('beforeend','<span class="game-version">'+g.version+'</span>');
  $('#pause').disabled=true;renderControls();fit();
  background=scene(g.id,false);reset();
+ if(g.id==='brick'){brickIndex=readBrick('stage',brickOpen);brickStory=true}
  if(g.id==='star'){hangar();return}
+ if(g.id==='brick'){brickMenu();return}
  modal('HOW TO PLAY',g.name,g.help,'开始游戏','返回游戏大厅');
 }
 function start(){
  if(closing)return;
+ if(mode==='brickWon')return brickNext();
  if(mode==='won'){chooseMission(true);return}
  if(!['ready','paused','over'].includes(mode))return;
  unlock();if(mode==='over')reset();release();veil.hidden=true;$('#pause').disabled=false;
@@ -647,7 +699,7 @@ function finish(){
 }
 function home(){leaveArcade()}
 $('#room .back').onclick=home;$('#pause').onclick=pause;$('#go').onclick=start;
-$('#extra').onclick=()=>{if(mode==='paused'){reset();start()}else if(mode==='won'){if(port===missions.length-1){mode='over';start()}else chooseMission(false)}else home()};
+$('#extra').onclick=()=>{if(mode==='brickWon'){pickBrick();start()}else if(mode==='paused'){reset();start()}else if(mode==='won'){if(port===missions.length-1){mode='over';start()}else chooseMission(false)}else home()};
 function refresh(){
  for(const s of catalog){const el=$('#best-'+s.id);if(el)el.textContent=s.best?'最高 '+s.best:'尚未挑战'}
 }
@@ -672,6 +724,12 @@ const mapped={ArrowUp:'up',KeyW:'up',ArrowLeft:'left',KeyA:'left',ArrowRight:'ri
 window.addEventListener('keydown',e=>{
  if(mode==='hub'||e.altKey||e.ctrlKey||e.metaKey)return;
  const k=mapped[e.code];
+ if(spec?.id==='brick'&&!closing&&mode==='ready'&&brickStory&&['up','left','down','right'].includes(k)){
+  e.preventDefault();if(!e.repeat)brickChoice(String(brickIndex+({up:-3,down:3,left:-1,right:1})[k]));return
+ }
+ if(spec?.id==='brick'&&!closing&&mode==='brickWon'&&e.code==='Escape'){
+  e.preventDefault();if(!e.repeat)pickBrick();return
+ }
  if(['Escape','KeyP'].includes(e.code)){
    e.preventDefault();if(!e.repeat){if(mode==='run')pause();else if(mode==='paused')start();else home()}return
  }
@@ -937,7 +995,7 @@ const fleet=[
 ];
 const indexIn=(n,last)=>Math.min(last,Math.max(0,Number(n)|0));
 let unlocked=indexIn(read('ports'),missions.length),port=indexIn(read('port'),Math.min(unlocked,missions.length-1)),craft=indexIn(read('craft'),2);
-const switchButton=()=>spec.id==='star'?'<button class="switcher" data-choice="menu">更换战机 / 关卡</button>':'';
+const switchButton=()=>spec.id==='brick'?'<button class="switcher" data-brick="menu">选择关卡 / 模式</button>':spec.id==='star'?'<button class="switcher" data-choice="menu">更换战机 / 关卡</button>':'';
 function hangar(){
  const m=missions[port];
  room.style.setProperty('--accent',m[2]);
@@ -958,6 +1016,11 @@ function chooseMission(next){
  save('port',port);mode='ready';reset();hangar()
 }
 $('#message').onclick=e=>{
+ if(spec?.id==='brick'){
+  const control=e.target.closest('[data-brick]');
+  if(control&&!control.disabled)brickChoice(control.dataset.brick);
+  return
+ }
  const v=e.target.closest('[data-choice]')?.dataset.choice;
  if(!v||spec.id!=='star'||closing)return;
  if(v==='menu'){chooseMission(false);return}
@@ -1106,7 +1169,7 @@ function flagship(e,id){
  p.restore()
 }
 catalog.push({
- id:'star',version:'V1.0.0',name:'星港突围',color:'#82e8ff',
+ id:'star',version:'V1.1.0',name:'星港突围',color:'#82e8ff',
  help:'拖动或方向键移动，自动开火。<br>能量满时点脉冲或按空格消弹。<br>火力 7 级后再吃 P 暴走 8 秒。<br>蓝盾提供 5 秒无敌，红心修复护甲。',
  controls:[['tip','拖动 / 方向键移动'],['charge','脉冲']],
  create(){
@@ -1450,16 +1513,160 @@ catalog.push({
  }
 });
 
+// The last wave of each chapter is a moving target with its own silhouette.
+const guardians=['余晖鲸','霓虹鳐','日蚀鸟'];
+define('sunset0',`
+...XXXXX..............XX.....XX
+..XBBBBBXXX..........XBBXX.XXBX
+.XBBIIBBBBBXXXXXXXX..XbBBBXBBbX
+XBBIBBBBBBBBBBBBBBBXX.XbbbbbXX.
+XBBBXIBBBBBBBBBBBBBbbXXbbbXX...
+XBBBXBBBBBBBBBBbbbbbbbbbbX.....
+XBAAAbbBBBBbbbbbbbbbbbbXX......
+XWWWWWWbbbbbbXXbbbbbbXX........
+.XHWWWWWWWWbbBBXXXXX...........
+..XXHHHHHHHHXbbBX..............
+....XXXXXXXX.XXXX..............`);
+define('sunset1',`
+XX............X............XX
+XbXX.........XaX.........XXbX
+.XBbXXX.....XaWaX.....XXXbBX.
+.XBBbbbXXXXXaaWaaXXXXXbbbBBX.
+..XBaBBBBaabXXXXXbaaBBBBaBX..
+...XbBBaaaXIXbaabXIXaaaBBbX...
+....XnbaabbbbaWaabbbbaabnX....
+.....XXXnnbaaWWWaabnnXXX.....
+........XXXnaaaaaanXXX........
+...........XXabaXX...........
+.............XbX.............
+..............X..............`);
+define('sunset2',`
+XX..........X.X.X..........XX
+XrXX.......XRYRYRX.......XXrX
+.XROXX......XYYYX......XXORX.
+.XRYYOX....XOOYOOX....XOYYRX.
+..XORRYXXXXRXRYRXRXXXXYRROX..
+..XWWOORROORYYYYRYOORROOWWX..
+...XXOOORYRXWYOYWXRYROOOXX...
+....XrROORRXYWWWYXRROORrX....
+.....XXrRXX.XYOYX.XXRrXX.....
+.......XX..XROYORX..XX.......
+..........XXRXOXRXX..........
+............XRYRX............
+.............XOX.............
+..............X..............`);
+// Sunset campaign. Every row is eight cells: x brick, # armour, * blast,
+// - horizontal beam, | vertical beam, O sun core. A slash separates rows.
+const brickChapters=['橘海浅滩','霓虹港湾','星潮灯塔'];
+const brickStages=[
+ ['初见晚霞','击碎星雷，引爆周围砖块','..xxxx../.xxxxxx./xx*xx*xx/.xxxxxx./..x**x..'],
+ ['双帆','黑纹砖要打两次','.x....x./.xx..xx./.x#xx#x./.x*xx*x./xxxxxxxx/.xx**xx./..xxxx..'],
+ ['珊瑚礁','只需打掉金色日核','.xxxxxx./.xOxxOx./xx#**#xx/xxx..xxx/.x....x./.*xxxx*.'],
+ ['长堤','横箭砖能扫清整排','xxxxxxxx/##x--x##/...xx.../x..**..x/##-xx-##/x......x/xxx**xxx'],
+ ['潮汐门','瞄准移动的日核','..x##x../.xO..Ox./..xxxx../.#x**x#./.x....x./..x-Ox../.xx..xx.',1],
+ ['落日拱桥','两波之后挑战余晖鲸','..xxxx../.x*xx*x./xx....xx/##-xx-##/x......x','..xOOx../.x#xx#x./x-*..*-x/.xx..xx./..x**x../...xx...'],
+ ['灯火通明','竖箭砖贯穿整列，留意下一波','x##xx##x/x..xx..x/x..**..x/x##xx##x/x..xx..x/|..||..|/.x*xx*x.','##.xx.##/xx.##.xx/..xOOx../x#x..x#x/x*#||#*x/x.x..x.x/.x-xx-x.'],
+ ['摩天轮','有光环的日核要打两次','..xxxx../.x*xx*x./x.x##x.x/O.#OO#.O/x.x##x.x/.x*||*x./..xxxx..'],
+ ['海风回廊','跟着砖阵左右移动','.xx..xx./..x**x../.#....#./.x-xx-x./..x##x../.x*..*x./.|.xx.|./..xxxx..','..x..x../.xx##xx./.#x..x#./..x**x../.x....x./.x-xx-x./..x##x../.xx..xx.',1],
+ ['雷雨夜','串联横箭和竖箭','xxx..xxx/#O#xx#O#/xx|..|xx/..x**x../##-OO-##/..xxxx../.x#||#x./..x..x..','##xxxx##/x#....#x/x#-**-#x/..x||x../.#x..x#./xx....xx/##-xx-##'],
+ ['漂流瓶','留意错开的空隙','...##.../..xOOx../..x##x../.xx..xx./.#x**x#./.Ox--xO./.x#||#x./..xxxx..',1],
+ ['巡夜列车','穿过轨道，挑战霓虹鳐','##xxxx##/xx-**-xx/...||.../.x#xx#x./..x**x..','xOxxxxOx/##-xx-##/x..##..x/|.xOOx.|/x*x..x*x/.x#||#x./..xxxx..'],
+ ['彗星雨','纵向贯穿藏在后方的日核','O..xx..O/x..##..x/x.xOOx.x/#.x##x.#/x.x**x.x/|..||..|/.xx..xx./..x--x..','xx....xx/x#....#x/|x.##.x|/.xx**xx./.x#..#x./.x*||*x./..xxxx..'],
+ ['洋流','扫掉移动的双层砖墙','.#xxxx#./.xx--xx./..#..#../.x*..*x./..x||x../.##xx##./.x-**-x./..xxxx..','..x##x../.xO..Ox./.#x||x#./.xx**xx./..xOOx../.#-xx-#./.xx..xx.',1],
+ ['双子星','切开两座护盾','.xx..xx./x##xx##x/#OO##OO#/x##xx##x/.**..**./x..||..x/##-xx-##/.x*..*x./..xxxx..','##.OO.##/xx.##.xx/x*xxxx*x/.xx||xx./.##..##./x..**..x/x#....#x/.xx--xx.'],
+ ['夜航信号','用竖箭打穿移动砖阵','..xOOx../.x#xx#x./.O....O./.##**##./.x-xx-x./..x##x../.x|..|x./.#x..x#./..x**x..',1],
+ ['星幕裂隙','冲破双重屏障','x#xxxx#x/.x#**#x./..x||x../.#x..x#./x-*xx*-x/##....##','..xxxx../.#xOOx#./xx#xx#xx/..*||*../##-xx-##/O.x..x.O/x#x**x#x'],
+ ['最后的灯塔','击退日蚀鸟，点亮塔顶','...xx.../..x**x../.##||##./..x##x../.#x--x#./.xx..xx./.##**##./..xxxx..','...OO.../..x##x../.#xOOx#./..x**x../..#||#../.O#xx#O./.xx--xx./.##**##./.xxxxxx.',1]
+].map(([name,tip,first,second,drift])=>({
+ name,tip,waves:[first,second].filter(x=>typeof x==='string').map(s=>s.split('/')),
+ drift:second===1||drift===1
+}));
+for(let j=0;j<3;j++)brickStages[j*6+5].waves.push([
+ '......../......../......../......../......../.xx**xx./.x....x./..x--x..',
+ '......../......../......../......../......../.x#xx#x./.xx||xx./.x*..*x./..xxxx..',
+ '......../......../......../......../......../.##xx##./.x-**-x./..x||x../.#x..x#.'
+][j].split('/'));
+const brickColors=['#ffb477','#80e9e4','#d9afff'];
+const stageNum=i=>String(i+1).padStart(2,'0');
+const readBrick=(k,top)=>clamp(Math.trunc(Number(read('brick.'+k)))||0,0,top);
+const brickStars=brickStages.map((_,i)=>readBrick('stars.'+i,3));
+let brickOpen=0;
+while(brickOpen<brickStages.length-1&&brickStars[brickOpen])brickOpen++;
+let brickIndex=readBrick('stage',brickOpen),brickStory=true;
+function brickGoal(rows){
+ const cores=rows.join('').split('O').length-1;
+ return cores?'击破 '+cores+' 枚日核':'清空砖阵';
+}
+function brickThumb(rows,locked){
+ const cols={'#':'#bda1ff','*':'#ffca54','O':'#fff4ba','-':'#5aedf1','|':'#5aedf1'};
+ let html='<svg aria-hidden="true" viewBox="0 0 64 36" shape-rendering="crispEdges">';
+ rows.forEach((row,j)=>[...row].forEach((v,i)=>{
+  if(v!=='.')html+='<rect x="'+(i*8)+'" y="'+(j*4+(9-rows.length)*2)+'" width="7" height="3" fill="'+(locked?'#8885a4':cols[v]||['#ff6f88','#ffad64','#7fe6c5','#929dff'][j%4])+'"/>';
+ }));
+ return html+'</svg>';
+}
+function brickMenu(){
+ const current=brickStages[brickIndex],chapter=Math.floor(brickIndex/6),first=chapter*6;
+ room.style.setProperty('--accent',brickStory?brickColors[chapter]:spec.color);
+ const tab=(k,label,active)=>'<button data-brick="'+k+'" aria-pressed="'+active+'">'+label+'</button>';
+ let body='<div class="brick-tabs">'+tab('story','闯关模式',brickStory)+tab('arcade','经典无尽',!brickStory)+'</div>';
+ if(brickStory){
+  const button=(k,flip,off)=>'<button data-brick="'+k+'" aria-label="'+(flip?'下一章':'上一章')+'" '+(off?'disabled':'')+'>'+icon('back',flip?180:0)+'</button>';
+  body+='<div class="brick-chapter">'+button('prev',false,!chapter)+'<span>第 '+(chapter+1)+' 章 · '+brickChapters[chapter]+'</span>'+button('next',true,chapter===2||brickOpen<first+6)+'</div><div class="brick-levels">';
+  for(let i=first;i<first+6;i++){
+   const locked=i>brickOpen,s=brickStages[i],stars=brickStars[i];
+   const status=locked?'未解锁':stars?'★'.repeat(stars):'可挑战';
+   body+='<button data-brick="'+i+'" aria-label="第 '+(i+1)+' 关 '+s.name+' '+status+'" aria-pressed="'+(i===brickIndex)+'" '+(locked?'disabled':'')+'><span>'+stageNum(i)+'</span>'+brickThumb(s.waves[0],locked)+'<small class="'+(stars?'gold':'')+'">'+status+'</small></button>';
+  }
+  const best=readBrick('best.'+brickIndex,1e9);
+  body+='</div><div class="brick-goal"><b>'+current.name+' · '+(current.waves.length===3?'首领战':current.waves.length===2?'连续两波':brickGoal(current.waves[0]))+'</b><br>'+current.tip+'</div><div class="brick-sub">'+(best?'本关最高 '+best+' 分 · 剩几颗心就得几颗星':'拖动或 ← → 移动 · 点按或空格发球')+'</div>';
+ }else body+='<div class="brick-free"><b>一口气打到最后一球</b><br>连续挑战，共用三颗心。<br>'+spec.help+'</div>';
+ modal('SUNSET','落日弹球',body,brickStory?'挑战第 '+(brickIndex+1)+' 关':'开始无尽','返回游戏大厅');
+}
+function pickBrick(i=brickIndex,story=true){
+ if(!Number.isInteger(i)||i<0||i>brickOpen||!brickStages[i])return;
+ mode='ready';brickIndex=i;brickStory=story;save('brick.stage',i);
+ $('#pause').disabled=true;reset();brickMenu();
+}
+function brickChoice(v){
+ if(closing)return;
+ if(v==='menu')return pickBrick(brickIndex,brickStory);
+ if(mode!=='ready')return;
+ sfx(338,575,.08);
+ if(v==='story'||v==='arcade')return pickBrick(brickIndex,v==='story');
+ if(v==='prev'||v==='next')return pickBrick(6*(Math.floor(brickIndex/6)+(v==='next'?1:-1)));
+ pickBrick(Number(v));
+}
+function brickVictory(hp,combo){
+ if(mode!=='run')return;
+ mode='brickWon';release();$('#pause').disabled=true;
+ const i=brickIndex,stars=clamp(hp,1,3),last=i===brickStages.length-1;
+ const added=300+hp*100;gain(added);
+ brickStars[i]=Math.max(stars,brickStars[i]);save('brick.stars.'+i,brickStars[i]);
+ save('brick.best.'+i,Math.max(score,readBrick('best.'+i,1e9)));
+ brickOpen=Math.max(brickOpen,Math.min(i+1,brickStages.length-1));
+ save('brick.stage',Math.min(i+1,brickOpen));
+ if(score>spec.best){spec.best=score;save('brick',score);refresh()}
+ sfx(385,1080,.32,.065,'triangle');
+ const all=brickStars.reduce((a,b)=>a+b,0);
+ modal('STAGE CLEAR',last?'灯塔已点亮！':brickStages[i].name+' · 过关',
+  '<div class="brick-medals" aria-label="本关 '+stars+' 星">'+'★'.repeat(stars)+'<i>'+'★'.repeat(3-stars)+'</i></div><strong>'+score+' 分</strong>剩余 '+hp+' 颗心 · 通关奖励 +'+added+'<br>最高 '+combo+' 连击　累计 '+all+' / 54 星<br>'+switchButton(),
+  last?'回到选关':'下一关 · '+brickStages[i+1].name,'重玩本关');
+}
+function brickNext(){
+ if(brickIndex===brickStages.length-1)return pickBrick();
+ pickBrick(brickIndex+1);start()
+}
 catalog.push({
- id:'brick',version:'V1.0.0',name:'落日弹球',color:'#ffb477',
- help:'<b>拖动球拍</b>或按左右键，点按 / 空格发球。<br>打中炸弹引爆邻砖，击碎 12 块触发 5 秒烈焰穿透和自动双炮。<br>接住「分」分球，「宽」加长球拍。',
+ id:'brick',version:'V1.2.0',name:'落日弹球',color:'#ffb477',
+ help:'<b>拖动球拍</b>或按左右键，点按 / 空格发球。<br>打中炸弹引爆邻砖，击碎 12 块触发 5 秒烈焰穿透和自动双炮。<br>接住「分」分球，「宽」加长球拍，「网」救球。',
  controls:[['left','左移'],['action','发球'],['right','右移']],
  create(){
-  let x=180,w=93,hp=3,level=1,wide=0,combo=0,total=0,target=null,wait=true;
+  let x=180,w=93,hp=3,level=brickStory?brickIndex+1:1,wide=0,combo=0,total=0,target=null,wait=true;
   let heat=0,fever=0,shot=0,bestCombo=0,flash=0,saveBall=0;
   let balls=[],bricks=[],drops=[],flares=[],lasers=[];
   const py=435,r=6;
-  const speed=()=>Math.min(460,313+level*13+Math.min(64,combo*3));
+  const speed=()=>plan?Math.min(441,300+level*6+Math.min(40,combo*2)):Math.min(460,313+level*13+Math.min(64,combo*3));
   function serve(){
    wait=true;balls=[{x,y:py-r-1,vx:0,vy:0,trail:[],pass:new Set()}];combo=0;fever=0;lasers=[];
   }
@@ -1468,30 +1675,91 @@ catalog.push({
    wait=false;const a=pick([-1,1])*rnd(.17,.43);
    balls[0].vx=speed()*Math.sin(a);balls[0].vy=-speed()*Math.cos(a);sfx(280,620);
   }
+  // Endless keeps its previous layouts and scoring. Story stages use authored maps.
+  const plan=brickStory?brickStages[brickIndex]:null;
+  let wave=0,goal=0,goalMax=0,movingTime=0,dry=0;
+  let beams=[],guardian=null;
+  const chapterID=Math.floor(brickIndex/6);
+  function glide(t){
+   const freq=[.88,1.08,1.3][chapterID];
+   return 180+[72,92,98][chapterID]*Math.sin(t*freq)+
+    (chapterID===2?15*Math.sin(t*2.55):0)
+  }
+  const needed=a=>a.life>0&&(!goalMax||a.core);
+  const targetText=()=>guardian?guardians[chapterID]+' '+guardian.life+'/'+guardian.max:goalMax?'日核 '+(goalMax-goal)+'/'+goalMax:'剩 '+bricks.length+' 块';
   function loadStage(){
-   bricks=[];drops=[];flares=[];wide=0;w=93;heat=0;saveBall=0;
-   const rows=Math.min(9,5+level);
-   for(let j=0;j<rows;j++)for(let i=0;i<8;i++){
-    if(level%3===2&&(i+j)%6===0||level%3===0&&Math.abs(i-3.5)+Math.abs(j-3)>5)continue;
-    const bomb=(j===rows-1&&(i===2||i===5))||(i+3*j+level)%9===0;
-    bricks.push({x:10+43*i,y:78+j*21,w:39,h:18,life:!bomb&&level>1&&(j*2+i+level)%6===0?2:1,c:(j+level-1)%5,bomb});
+   bricks=[];drops=[];flares=[];beams=[];wide=0;w=93;heat=0;saveBall=0;
+   movingTime=0;goal=goalMax=0;dry=0;guardian=null;
+   if(plan){
+    const rows=plan.waves[wave];
+    rows.forEach((row,j)=>{
+     const range=plan.drift?(row[0]==='.'&&row[7]==='.'?32:6):0;
+     [...row].forEach((v,i)=>{
+      if(v==='.')return;
+      const home=10+43*i;
+      bricks.push({x:home,home,range,row:j,col:i,y:79+j*21,w:39,h:18,
+       life:v==='#'||v==='O'&&level>6?2:1,c:v==='O'?1:v==='-'||v==='|'?2:(j+level+wave-1)%5,
+       bomb:v==='*',core:v==='O',beam:v==='-'||v==='|'?v:null});
+      if(v==='O')goal++;
+     })
+    });
+    if(wave===2){
+     const life=[4,6,8][chapterID];
+     guardian={x:134,y:103,w:92,h:39,life,max:life,core:true,c:chapterID,range:1,glow:0};
+     goal++;bricks.push(guardian)
+    }
+    goalMax=goal;
+   }else{
+    const rows=Math.min(9,5+level);
+    for(let j=0;j<rows;j++)for(let i=0;i<8;i++){
+     if(level%3===2&&(i+j)%6===0||level%3===0&&Math.abs(i-3.5)+Math.abs(j-3)>5)continue;
+     const bomb=(j===rows-1&&(i===2||i===5))||(i+3*j+level)%9===0;
+     bricks.push({x:10+43*i,y:78+j*21,w:39,h:18,life:!bomb&&level>1&&(j*2+i+level)%6===0?2:1,c:(j+level-1)%5,bomb});
+    }
    }
    serve()
   }
   loadStage();
+  function guide(b){
+   // Give the last few bricks a fair rebound angle instead of endless vertical loops.
+   if(guardian){
+    if(dry<3.3&&bricks.length>1)return false;
+    const up=py-r-1-guardian.y-guardian.h-r;
+    let delta=glide(movingTime+up/speed())-b.x;
+    delta=glide(movingTime+Math.hypot(delta,up)/speed())-b.x;
+    const len=Math.hypot(delta,up);
+    b.vx=speed()*delta/len;b.vy=-speed()*up/len;return true
+   }
+   if(!plan)return false;
+   const goals=bricks.filter(needed);
+   if(!goals.length||(!goalMax&&goals.length>3&&dry<8)||(goalMax&&bricks.length>6&&dry<8))return false;
+   const a=goals.reduce((a,v)=>Math.abs(v.x+19-b.x)<Math.abs(a.x+19-b.x)?v:a);
+   const off=a.x+19-b.x,up=py-r-1-a.y-9,len=Math.hypot(off,up);
+   b.vx=speed()*off/len;b.vy=-speed()*up/len;return true;
+  }
+
   function contact(b,a){
    const cx=clamp(b.x,a.x,a.x+a.w),cy=clamp(b.y,a.y,a.y+a.h),dx=b.x-cx,dy=b.y-cy;
    if(dx*dx+dy*dy>r*r||b.pass.has(a))return false;
    if(fever>0){b.pass.add(a);return true}
-   if(dx*b.vx+dy*b.vy>=0)return false;
+   if(dx===0&&dy===0&&a.range){
+     b.x=b.vx>0?a.x-r-.1:a.x+a.w+r+.1;b.vx*=-1;return true
+    }
+    if(dx*b.vx+dy*b.vy>=0)return false;
    if(Math.abs(dx)>Math.abs(dy)){b.x=cx+Math.sign(dx)*(r+.1);b.vx*=-1}
    else{b.y=cy+Math.sign(dy)*(r+.1);b.vy*=-1}
    return true;
   }
   function smash(a,force=false){
    if(a.life<=0)return;
-   a.life=force||fever>0?0:a.life-1;
-   const u=a.x+19,v=a.y+9;
+   dry=0;
+   a.life=!a.core&&(force||fever>0)?0:a.life-1;
+   const u=a.x+a.w/2,v=a.y+a.h/2;
+   if(a===guardian){
+    a.glow=.13;gain(80);impact(3);burst(u,v,'#ffdd87',14,198);
+    if(a.life){sfx(345,730,.123);return}
+    gain(600);impact(6);burst(u,v,cream,45,245)
+   }
    burst(u,v,['#ff637c','#ffb054','#64ffe0','#93b8ff','#e8adff'][a.c],a.life?4:10,135);
    if(a.life){gain(5);sfx(195,130,.085);return}
    total++;combo++;bestCombo=Math.max(bestCombo,combo);gain(10+Math.min(20,combo-1)*3);
@@ -1500,6 +1768,17 @@ catalog.push({
    if(fever<=0&&++heat>=12){
     heat=0;fever=5;shot=0;flash=.18;impact(5);notice('烈焰穿透 · 双炮齐射',180,316,'#ffec84',1.42);
     sfx(223,1270,.27,.06,'sawtooth')
+   }
+   if(a.core){
+    goal--;gain(125);burst(u,v,'#fff597',18,203);impact(3);sfx(664,1328,.15,.062,'triangle');
+    if(a!==guardian)notice('日核 +125',u,v,'#fff398',.74)
+   }
+   if(a.beam){
+    const horizontal=a.beam==='-';
+    beams.push({x:u,y:v,horizontal,life:.27});impact(3);sfx(682,109,.21,.05,'sawtooth');
+    for(const other of bricks){
+     if(other.life>0&&(horizontal?other.row===a.row:other.col===a.col))smash(other,true)
+    }
    }
    if(a.bomb){
     impact(4);gain(50);sfx(152,43,.24,.04,'sawtooth');
@@ -1519,7 +1798,19 @@ catalog.push({
    if(dx){target=null;x+=dx*425*dt}
    else if(target!==null)x+=clamp(target-x,-1040*dt,1040*dt);
    x=clamp(x,w/2,360-w/2);
+   beams=beams.filter(b=>(b.life-=dt)>0);
+   if(plan?.drift||guardian){
+    movingTime+=dt;
+    for(const a of bricks){
+     if(a===guardian){
+      a.glow=Math.max(0,a.glow-dt);
+      a.x=glide(movingTime)-a.w/2;
+      a.y=103+[0,12,17][chapterID]*Math.sin(movingTime*2.1);
+     }else a.x=a.home+a.range*Math.sin(movingTime*(1.1+level*.027)+a.row*.74)
+    }
+   }
    if(wait){balls[0].x=x;return}
+   dry+=dt;
    fever-=dt;shot-=dt;
    if(fever>0&&shot<=0){
     shot=.31;for(let side of [-1,1])lasers.push({x:x+side*(w/2-9),y:py});
@@ -1549,6 +1840,7 @@ catalog.push({
      let a=clamp((b.x-x)/(w/2),-1,1)*1.08+(dx*.075);
      if(Math.abs(a)<.09)a=(b.vx<0?-1:1)*.115;
      b.y=py-r-.1;b.vx=speed()*Math.sin(a);b.vy=-speed()*Math.cos(a);
+     if(guide(b))burst(b.x,b.y,'#ffef83',6,95);
      if(balls.length===1&&fever<=0)combo=0;
      sfx(155,490,.107,.056,'triangle');burst(b.x,b.y,fever>0?'#ffc049':'#9de4ff',9,98);
     }else if(saveBall&&b.y>=462&&b.vy>0){
@@ -1558,6 +1850,10 @@ catalog.push({
     if(b.y>280)b.pass.clear()
    }
    bricks=bricks.filter(a=>a.life>0);balls=balls.filter(b=>b.y<488);
+   if(plan&&(!bricks.length||(goalMax&&goal===0))){
+    if(wave+1===plan.waves.length)return brickVictory(hp,bestCombo);
+    wave++;gain(200);banners=[];particles=[];flash=shake=0;loadStage();notice('第 '+wave+' 波完成  +200',180,282,'#ffda84',1.5);sfx(475,1140,.24);return
+   }
    if(!bricks.length){
     gain(300);level++;loadStage();notice('过关！ +300',180,293,'#ffda84',1.5);sfx(475,1140,.24);return
    }
@@ -1578,10 +1874,48 @@ catalog.push({
    });
   }
   function draw(){
+   if(plan){
+    const chapter=Math.floor(brickIndex/6);
+    if(chapter){
+     box(0,61,360,419,chapter===1?'#053c6355':'#20076277');
+     for(let i=0;i<25;i++){
+      const sx=(17+i*163)%360,sy=76+(i*73)%253;
+      if(chapter===2&&i%5===0)sparkle(sx,sy,2,'#fff6cf');
+      else box(sx,sy,chapter===2?2:10,2,chapter===2?'#fff8d599':'#69ebff70')
+     }
+    }
+   }
    if(fever>0)box(0,36,360,444,'#ff832219');
    for(const a of bricks){
-    brickShape(a.x,a.y,a.w,a.h,a.c,a.life===2);
+    if(a===guardian){
+     const x=a.x+a.w/2,y=a.y+a.h/2;
+     if(a.glow)disk(x,y,28,'#ffdd8570');
+     stamp('sunset'+chapterID,x,y,3,0,chapterID===0&&Math.cos(movingTime*.88)>0?-1:1);
+     box(x-36,a.y-10,72,6,ink);box(x-35,a.y-9,70*a.life/a.max,4,a.glow?cream:'#ff6779');
+     continue;
+    }
+    brickShape(a.x,a.y,a.w,a.h,a.c,a.life===2&&!a.core);
     if(a.bomb){disk(a.x+19,a.y+9,7,ink);sparkle(a.x+19,a.y+9,4,'#ffea72');box(a.x+23,a.y+2,4,3,cream)}
+    const u=Math.round(a.x+19),v=a.y+9;
+    if(a.core){
+     if(a.life>1){box(u-14,v-7,28,14,'#fff59e');box(u-12,v-5,24,10,'#ae4051')}
+     disk(u,v,8,'#9e414a');disk(u,v,6,'#ffda42');sparkle(u,v,5,'#fffcd6');
+     disk(u,v,2+Math.sin(t*5),cream)
+    }
+    if(a.beam){
+     p.save();p.translate(u,v);if(a.beam==='|')p.rotate(Math.PI/2);
+     box(-8,-1,16,3,ink);
+     for(let i=0;i<4;i++)for(let d of [-1,1])box((8-i)*d-1,-i-1,2,i*2+3,ink);
+     p.restore()
+    }
+   }
+   for(const beam of beams){
+    p.globalAlpha=beam.life/.27;
+    for(const w of [10,4]){
+     const color=w===10?'#0af5d5':'#f4fff8';
+     if(beam.horizontal)box(0,beam.y-w/2,360,w,color);else box(beam.x-w/2,61,w,218,color)
+    }
+    p.globalAlpha=1
    }
    for(const f of flares){
     p.globalAlpha=f.life/.36;const r=62*(1-f.life/.36);disk(f.x,f.y,r,'#ff92407a');
@@ -1600,20 +1934,26 @@ catalog.push({
     for(const [i,h] of b.trail.entries()){p.globalAlpha=(i+1)*.056;disk(h.x,h.y,1.5+i*.47,fever>0?'#ff6127':'#ffdf87')}p.globalAlpha=1;
     if(fever>0)disk(b.x,b.y,12,'#ff9c3388');stamp('ball',b.x,b.y,1.15);
    }
-   if(wait){box(77,332,206,34,'#211939e3');words('点按发球  /  空格',180,349,16,'#ffdc86')}
+   if(wait){box(77,332,206,34,'#211939e3');words('点按发球  /  空格',180,349,16,'#ffdc86');
+    if(plan){
+     const info=guardian?'击退首领 · '+guardians[chapterID]:(plan.waves.length>1?'第 '+(wave+1)+' 波 · ':'')+brickGoal(plan.waves[wave]);
+     box(77,303,206,29,'#211939e3');words(info,180,319,14,'#fff5dd')
+    }}
    if(combo>=2){words(combo+' 连击',180,288,24,ink);words(combo+' 连击',180,286,24,'#fff0a9')}
    if(flash>0)box(0,36,360,444,'#ffce7325');
    box(0,36,360,25,ink);words(fever>0?'烈焰 '+fever.toFixed(1)+'s':'爆发 '+heat+'/12',12,48,12,'#ffe179','left');
-   box(97,44,250,8,'#504363');box(97,44,250*(fever>0?fever/5:heat/12),8,fever>0?'#ff7745':'#ffd962')
+   const bar=guardian?128:plan?140:250;
+    if(plan)words(targetText(),347,49,13,goalMax?'#ffe179':cream,'right');
+    box(97,44,bar,8,'#504363');box(97,44,bar*(fever>0?fever/5:heat/12),8,fever>0?'#ff7745':'#ffd962')
   }
   return {update,draw,action(k){if(k==='action')send()},point(v,phase){if(phase!=='up')target=v.x;if(phase==='down')send()},
-   hover:v=>target=v.x,release(){target=null},stat(){words('第 '+level+' 关',179,18,13);hearts(hp)},
+   hover:v=>target=v.x,release(){target=null},stat(){words(plan?'第 '+level+' / 18 关':'无尽 '+level,192,18,13);hearts(hp)},
    summary:()=> '第 '+level+' 关 · 击碎 '+total+' 块 · 最高 '+bestCombo+' 连击'};
  }
 });
 
 catalog.push({
- id:'sky',version:'V1.0.0',name:'云朵邮差',color:'#ffe180',
+ id:'sky',version:'V1.1.0',name:'云朵邮差',color:'#ffe180',
  help:'<b>按住左半屏或右半屏</b>移动，也可以用左右键。<br>踩中央连跳加分，集满 5 封信就能冲上云霄。<br>金色弹簧助跳，粉云只可踩一次，左右相通。',
  controls:[['left','向左'],['right','向右']],
  create(){

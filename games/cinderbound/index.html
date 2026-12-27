@@ -236,7 +236,7 @@ html.combat body{position:fixed;inset:0;overflow:hidden}
  </div>
  <nav id="menu"></nav>
  </div>
- <footer><span id="record"></span><span>g0.0.2 · V1.2.0</span></footer>
+ <footer><span id="record"></span><span>g0.0.4 · V1.2.1</span></footer>
 </main>
 <header id="tools"><button id="mute" class="square" title="声音" aria-label="声音"></button><button id="full" class="square" data-icon="expand" title="全屏" aria-label="全屏"></button></header>
 <div id="battle" hidden>
@@ -277,7 +277,7 @@ const book={
  fire:['焚心','fire','#ff8956',3,'击杀引发爆炸，爆炸伤害提高 45%','area','烈日','爆炸可以连锁，范围扩大 40%'],
  orbit:['星镰','star',aqua,3,'召唤 2 枚绕身旋转的利刃','edge','星环','外圈再生成 6 枚逆向飞刀'],
  frost:['霜华','ice',ice,3,'每 5 秒冻结附近敌人，逐级缩短间隔','focus','碎冰','冻结目标受到双倍伤害并必定暴击'],
- echo:['影袭','dash',violet,3,'突进冷却缩短 18%，刀痕伤害 +60%','speed','无间','突进追加两道平行斩，每击杀 3 个敌人刷新突进'],
+ echo:['影袭','dash',violet,3,'突进冷却缩短 18%，刀痕伤害 +60%','speed','无间','突进追加两道平行斩，本次突进后冷却中击杀 3 敌可刷新，最短间隔 0.5 秒'],
  ward:['圣盾','shield',aqua,3,'每 14 秒抵消一次伤害，升级缩短 3 秒'],
  vitality:['不屈','heart','#ff8484',3,'生命上限 +25，立即回复 40 点生命'],
  speed:['逐风','wing',aqua,2,'移速 +18%，拾取距离 +65%'],
@@ -409,7 +409,7 @@ function newGame(hero=0,hard=1){
 }
 function enterStage(){
  Object.assign(g,{limit:chapterTime[g.stage],march:0,mark:null,wake:15,reinforce:5,raids:0,idle:0,anchorX:0,anchorY:0,clock:0,hazard:0,phase:0,spawn:.65,seq:0,swarm:0,mobs:[],shots:[],drops:[],areas:[],bossDown:0,choices:[]});
- Object.assign(p,{x:0,y:0,ifr:1,cd:0,dash:0,at:.1,ult:0});
+ Object.assign(p,{x:0,y:0,ifr:1,cd:0,dashLock:0,dashKills:0,dash:0,at:.1,ult:0});
  for(let j=0;j<8+g.stage*3;j++) spawn(j%3?0:1,TAU*j/(8+g.stage*3),rand(155,236));
  if(g.stage){heal(35);p.fury=min(100,p.fury+35)}
  resetScene();setMode('play');sound('begin');
@@ -514,7 +514,10 @@ function die(e,source){
  g.kills++;g.combo++;g.comboTime=2.9;g.top=max(g.top,g.combo);
  gain(1.65);
  if(lv('leech')&&g.kills%20===0)heal(lv('leech')*3);
- if(evo('echo')&&g.kills%3===0)p.cd=0;
+ // Fresh kills during this cast only. No banking kills or chaining resets.
+ if(p.cd>0&&evo('echo')&&p.dashKills<3&&++p.dashKills===3){
+  p.cd=min(p.cd,p.dashLock);
+ }
  burst(e,e.boss?gold:e.k===0?violet:red,e.boss?58:9,e.boss?410:167);
  if(e.boss){
   g.bossDown=1.45;g.phase=2;p.ifr=3;g.shots=[];g.areas=[];punch(13,.11);flash=.36;sound('bosskill');
@@ -666,17 +669,20 @@ function attackStep(dt){
  if(lv('mirror')&&p.chain%3===0)doAttack(target,true);
  p.period=p.at=swingPeriod()
 }
+const dashPeriod=()=>1.65*(1-.18*lv('echo'));
+const dashMinGap=.5;
 function avatar(dt){
  // No legal cooldown is longer than the weapon's unmodified attack period.
  if(!Number.isFinite(p.at)||p.at>attackBase[p.weapon]+1e-6)p.at=0;
- for(let k of ['cd','ifr','at','shield','frost','swing','boost','rain','ult'])p[k]=max(0,(p[k]||0)-dt);
+ for(let k of ['cd','dashLock','ifr','at','shield','frost','swing','boost','rain','ult'])p[k]=max(0,(p[k]||0)-dt);
  let dx=input.x,dy=input.y,l=hypot(dx,dy);dx/=max(l,1);dy/=max(l,1);
  if(input.ult&&p.fury>=100&&p.ult<=0){
   unleash()
  }
+ if(p.cd<1e-8)p.cd=0;
  if(input.dash&&!p.cd&&p.dash<=0){
   let a=l>.1?atan2(dy,dx):p.a;p.dx=cos(a);p.dy=sin(a);p.face=p.dx>=0?1:-1;
-  p.dash=.15;p.ifr=max(p.ifr,.38);p.cd=1.65*(1-.18*lv('echo'));p.boost=2;p.start={x:p.x,y:p.y};p.reflect=0;
+  p.dash=.15;p.ifr=max(p.ifr,.38);p.cd=dashPeriod();p.dashLock=dashMinGap;p.dashKills=0;p.boost=2;p.start={x:p.x,y:p.y};p.reflect=0;
   sound('dash');punch(3);burst(p,aqua,20,229,a+PI,.9)
  }
  input.ult=false;input.dash=false;
@@ -689,7 +695,7 @@ function avatar(dt){
    for(let i=evo('echo')?-1:0;i<=(evo('echo')?1:0);i++){
     g.areas.push({x:p.start.x-p.dy*57*i,y:p.start.y+p.dx*57*i,dx:p.dx,dy:p.dy,type:'rift',r:39*scaleArea(),t:.138,life:.138});
    }
-   if(p.reflect)p.cd*=.45;
+   if(p.reflect)p.cd=max(p.dashLock,p.cd*.45);
    if(p.reflect)num(p,'弹反 ×'+p.reflect,gold,1.1)
   }
  }else{
@@ -1856,7 +1862,7 @@ function guide(){
  ['cross','击败三位首领','计时下的金条显示本章进度，三章首领分别在第 45、70、100 秒降临。每过一章，基础伤害增加 14%。靠近青色晶石获得经验，红心恢复生命。击败首领可获得一件遗物，并在下一章恢复 35 点生命。'],
  ['cross','攻击 · J','自动攻击默认开启，点击头像下方的开关可随时切换。点按攻击键打出一击，按住连续攻击，按住拖动可以指定方向。未指定方向时优先攻击附近的敌人。关闭自动攻击只影响普攻。显示「索敌中」表示射程内没有目标，仍可手动出招。选择强化期间保持长按，回到战斗后会继续攻击。'],
  ['wind','移动','拖动屏幕任意空白处，或按 WASD / 方向键。远离红圈，避开敌人蓄力时标出的路线。'],
- ['dash','突进 · 空格 / 右键','按移动方向冲刺。穿过敌人留下延迟爆裂的刀痕，接触敌弹可将其反弹并返还 55% 剩余冷却。没有移动时，向最近一次攻击方向冲刺。'],
+ ['dash','突进 · 空格 / 右键','按移动方向冲刺。穿过敌人留下延迟爆裂的刀痕，接触敌弹可将其反弹并返还 55% 剩余冷却。弹反和无间均不会让两次突进间隔短于 0.5 秒。没有移动时，向最近一次攻击方向冲刺。'],
  ['moon','专属绝技 · E / 左 Shift','击杀、命中首领或弹反积攒能量。释放时短暂无敌。'+arts.map((a,i)=>heroes[i].name+' · '+a[1]+'，'+a[2]).join('')+''],
  ['sword','猎印挑战','三章分别在第 14、23、31 秒出现一柄金色的剑。触碰后，在 16 秒内斩杀逐魂骑士，回复 15 生命、充满绝技并获得一次重掷。三枚猎印依次解锁双刃、突进震爆、专属绝技伤害翻倍。携带三枚猎印通关可触发特殊结局。'],
  ['star','觉醒','主技能升到 3 级并持有对应副技能，即可自动觉醒。可在暂停时翻阅觉醒图鉴。'],
@@ -1942,7 +1948,12 @@ function action(id){
  switch(a){
   case 'start':track.currentTime=0;newGame(settings.hero,settings.hard);break;
   case 'retry':track.currentTime=0;newGame(p.hero??p.weapon,g.hard);break;
-  case 'resume':g=saved.g;p=g.p;resetScene();setMode(saved.mode);break;
+  case 'resume':
+   g=saved.g;p=g.p;
+   // Runs saved before 1.2.1 have a cooldown, but no per-cast counters.
+   p.dashKills??=0;
+   p.dashLock??=max(0,p.cd-dashPeriod()+dashMinGap);
+   resetScene();setMode(saved.mode);break;
   case 'roster':roster();break;
   case 'bestiary':bestiary();break;
   case 'options':options();break;
@@ -2089,7 +2100,7 @@ function hud(boss){
  $('banner').hidden=!title;txt('banner',title);
  let tip=g.mark?.state===1?'靠近金剑，开启限时挑战':g.mark?.state===2&&g.mark.time>13?'限时击杀，解锁「'+buffs[g.seals]+'」':g.t<6.5&&!combatAuto?(coarse?'拖动移动，按住攻击键连击，拖动瞄准':'WASD 移动，按住 J 连击，F 切换自动攻击'):g.t<6.5?(coarse?'拖动屏幕移动，靠近敌人自动攻击':'WASD / 方向键移动　·　靠近敌人自动攻击'):g.t<13?(coarse?'点击突进穿过敌人，留下爆裂刀痕':'空格突进穿过敌人，留下爆裂刀痕'):p.fury>=100&&g.t<40?(coarse?'点击'+arts[p.weapon][0]+'，释放专属绝技':'按 E 释放'+arts[p.weapon][1]+''):'';
  $('hint').hidden=!tip;txt('hint',tip);
- for(let [b,v,s] of [[dash,1-p.cd/(1.65*(1-.18*lv('echo'))),p.cd?p.cd.toFixed(1):''],[ult,p.ult?1:p.fury/100,p.ult?p.ult.toFixed(1):p.fury>=100?'':floor(p.fury)+'%']]){
+ for(let [b,v,s] of [[dash,1-p.cd/dashPeriod(),p.cd?(Math.ceil(p.cd*10-1e-8)/10).toFixed(1):''],[ult,p.ult?1:p.fury/100,p.ult?p.ult.toFixed(1):p.fury>=100?'':floor(p.fury)+'%']]){
   b.style.setProperty('--v',clamp(v,0,1)*100+'%');b.querySelector('b').textContent=s;b.querySelector('span').style.opacity=s?.31:1
  }
  ult.classList.toggle('ready',p.fury===100)
