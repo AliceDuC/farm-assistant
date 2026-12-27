@@ -112,7 +112,10 @@ body{background:radial-gradient(ellipse at 60% 8%,#2a503955,transparent 65%),#10
 .record{font-size:12px}
 .play{width:34px;height:34px;border-radius:10px}
 .play svg{width:18px}
-.num{font-size:10px;top:8px;left:8px;padding:4px 6px}
+.num{font-size:10px;top:8px;left:8px;padding:4px 6px;letter-spacing:0}
+.game-version{font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.featured .game-version{display:inline-block;color:#f2c388;margin-left:8px;vertical-align:middle}
+nav .game-version{display:block;color:#c2bedb;margin-top:2px}
 footer{color:#95aa9d;font:13px system-ui}
 #room{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 20%,#43366a,#1b1932 70%);overscroll-behavior:none}
 #edge{position:absolute;z-index:10;inset:0 auto 0 0;width:16px;touch-action:none}
@@ -186,7 +189,7 @@ footer{color:#95aa9d;font:13px system-ui}
     <canvas id="ember" width="250" height="120" aria-hidden="true"></canvas>
     <div class="featured">
       <small>动作 · Roguelite · 单机</small>
-      <h2>烬夜行者</h2>
+      <h2>烬夜行者<span class="game-version">V1.2.0</span></h2>
       <p>三位行者，四档难度。在长夜中斩杀怪物，构筑属于你的战斗流派。</p>
       <span>开始游戏 <svg class="ico"><use href="#i-play"/></svg></span>
     </div>
@@ -195,7 +198,7 @@ footer{color:#95aa9d;font:13px system-ui}
     <div class="section-title"><h2>街机小馆</h2><span>最高分保存在本机</span></div>
     <div id="cards"></div>
   </main>
-  <footer>g0.0.1</footer>
+  <footer>g0.0.2</footer>
 </section>
 <section id="room" hidden>
 <div id="edge" aria-hidden="true"></div>
@@ -566,7 +569,7 @@ function reset(){
 }
 function select(g){
  if(closing||mode!=='hub')return;unlock();mode='ready';spec=g;enterArcade();room.style.setProperty('--accent',g.color);
- $('nav h2').textContent=g.name;
+ $('nav h2').textContent=g.name;$('nav h2').insertAdjacentHTML('beforeend','<span class="game-version">'+g.version+'</span>');
  $('#pause').disabled=true;renderControls();fit();
  background=scene(g.id,false);reset();
  if(g.id==='star'){hangar();return}
@@ -656,7 +659,7 @@ function boot(){
   
   const card=document.createElement('button');card.className='tile';card.style.setProperty('--accent',s.color);
   card.append(scene(s.id,true));card.firstChild.className='cover';
-  card.insertAdjacentHTML('beforeend','<div class="num">0'+(i+1)+'</div><div class="row"><div><div class="name">'+s.name+'</div><div class="record">'+icon('trophy')+'<span id="best-'+s.id+'"></span></div></div><span class="play">'+icon('play')+'</span></div>');
+  card.insertAdjacentHTML('beforeend','<div class="num">0'+(i+1)+' · '+s.version+'</div><div class="row"><div><div class="name">'+s.name+'</div><div class="record">'+icon('trophy')+'<span id="best-'+s.id+'"></span></div></div><span class="play">'+icon('play')+'</span></div>');
   card.setAttribute('data-pocket',s.id);card.onclick=()=>select(s);$('#cards').append(card);
  }
  $('#logo').getContext('2d').drawImage(sprites.pad,0,3);
@@ -971,7 +974,7 @@ function flagship(e,id){
  p.restore()
 }
 catalog.push({
- id:'star',name:'星港突围',color:'#82e8ff',
+ id:'star',version:'V1.0.0',name:'星港突围',color:'#82e8ff',
  help:'拖动或方向键移动，自动开火。<br>能量满时点脉冲或按空格消弹。<br>火力 7 级后再吃 P 暴走 8 秒。<br>蓝盾提供 5 秒无敌，红心修复护甲。',
  controls:[['tip','拖动 / 方向键移动'],['charge','脉冲']],
  create(){
@@ -1221,7 +1224,7 @@ catalog.push({
 });
 
 catalog.push({
- id:'snake',name:'果园小蛇',color:'#b2eb80',
+ id:'snake',version:'V1.0.0',name:'果园小蛇',color:'#b2eb80',
  help:'<b>拨动下方轮盘</b>、滑屏或用方向键转弯，可以穿墙。<br>吃草莓长大，限时金果值 50 分。<br>小心自己的尾巴和逐渐出现的石头。',
  controls:[],
  create(){
@@ -1316,7 +1319,7 @@ catalog.push({
 });
 
 catalog.push({
- id:'brick',name:'落日弹球',color:'#ffb477',
+ id:'brick',version:'V1.0.0',name:'落日弹球',color:'#ffb477',
  help:'<b>拖动球拍</b>或按左右键，点按 / 空格发球。<br>打中炸弹引爆邻砖，击碎 12 块触发 5 秒烈焰穿透和自动双炮。<br>接住「分」分球，「宽」加长球拍。',
  controls:[['left','左移'],['action','发球'],['right','右移']],
  create(){
@@ -1478,7 +1481,7 @@ catalog.push({
 });
 
 catalog.push({
- id:'sky',name:'云朵邮差',color:'#ffe180',
+ id:'sky',version:'V1.0.0',name:'云朵邮差',color:'#ffe180',
  help:'<b>按住左半屏或右半屏</b>移动，也可以用左右键。<br>踩中央连跳加分，集满 5 封信就能冲上云霄。<br>金色弹簧助跳，粉云只可踩一次，左右相通。',
  controls:[['left','向左'],['right','向右']],
  create(){
