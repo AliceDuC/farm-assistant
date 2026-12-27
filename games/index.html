@@ -166,7 +166,23 @@ footer{color:#95aa9d;font:13px system-ui}
 @media(max-height:480px){#modal.hangar{overflow-y:auto}.choices canvas{display:none}#modal.hangar #message{font-size:12px}#modal.hangar h3{font-size:16px}.choices button{min-height:30px}}
 
 </style>
-</head>
+<script>(()=>{const r=document.documentElement;function sync(){try{const p=parent!==window?parent.document.documentElement:null;if(p){r.dataset.farmTheme=p.dataset.farmTheme||'classic';r.dataset.farmMode=p.dataset.farmMode||'light'}else{r.dataset.farmTheme=localStorage.getItem('farmDevMode')==='on'?localStorage.getItem('farmDevTheme')||'classic':'classic';r.dataset.farmMode=localStorage.getItem('farmDisplayMode')==='dark'?'dark':'light'}}catch{}}sync();try{if(parent!==window)new MutationObserver(sync).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-farm-theme','data-farm-mode']})}catch{}})()</script><style>
+html{--hub-bg:#f4f7ef;--hub-card:#fff;--hub-text:#243b2c;--hub-border:#dce5db;--hub-muted:#65776a;--hub-control:#e9eee5;--hub-accent:#386b4c;color-scheme:light}
+html[data-farm-mode=dark]{--hub-bg:#101c18;--hub-card:#1c3027;--hub-text:#f2f5ed;--hub-border:#395548;--hub-muted:#b9cebf;--hub-control:#243b33;--hub-accent:#ffdb87;color-scheme:dark}
+html[data-farm-theme=christmas]{--hub-bg:#f5eee5;--hub-card:#fffaf3;--hub-text:#24483b;--hub-border:#d9c4ad;--hub-muted:#6d6658;--hub-control:#f5e9df;--hub-accent:#a32f40}
+html[data-farm-theme=christmas][data-farm-mode=dark]{--hub-bg:#102a24;--hub-card:#203d33;--hub-text:#fff1dc;--hub-border:#62715b;--hub-muted:#d5d1b9;--hub-control:#30483c;--hub-accent:#f2ce85}
+html[data-farm-theme=newyear]{--hub-bg:#fff8e9;--hub-card:#fffdf6;--hub-text:#634c2c;--hub-border:#dfc99e;--hub-muted:#92703c;--hub-control:#f7efdf;--hub-accent:#a5782e}
+html[data-farm-theme=newyear][data-farm-mode=dark]{--hub-bg:#101b32;--hub-card:#1c2941;--hub-text:#f4e6c9;--hub-border:#665b47;--hub-muted:#d9c7a4;--hub-control:#29364d;--hub-accent:#f6d48b}
+html[data-farm-theme=garden]{--hub-bg:#ded1ad;--hub-card:#fffdf5;--hub-text:#513c25;--hub-border:#d6bd85;--hub-muted:#806d50;--hub-control:#f4ead0;--hub-accent:#a16920}
+html[data-farm-theme=garden][data-farm-mode=dark]{--hub-bg:#302b22;--hub-card:#4c4130;--hub-text:#fff1d2;--hub-border:#9d8352;--hub-muted:#dac9a5;--hub-control:#615039;--hub-accent:#ffdc87}
+html,body{background:var(--hub-bg);color:var(--hub-text)}
+#hub :is(h1,.section-title,.name,.back){color:var(--hub-text)}
+#hub :is(.section-title span,.record,footer){color:var(--hub-muted)}
+#hub .record svg{color:var(--hub-accent)}
+#hub .square,#hub .square:hover{background:var(--hub-control);border-color:var(--hub-border);color:var(--hub-text)}
+#cards .tile{background:var(--hub-card);border-color:var(--hub-border);box-shadow:0 4px color-mix(in srgb,var(--hub-border),transparent 35%)}
+#hub .row{border-color:var(--hub-border)}
+</style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3 21 12 6 21Z"/></symbol>
