@@ -96,7 +96,7 @@ body{background:radial-gradient(ellipse at 60% 8%,#2a503955,transparent 65%),#10
 .featured small{color:#f2c388;font:700 13px/1.3 system-ui;letter-spacing:.065em}
 .featured h2{font-size:32px;letter-spacing:.055em;margin-top:6px}
 .featured p{font-size:14px;color:#dbbfb1;line-height:1.65;max-width:30em;margin:6px 0 16px}
-.featured span{background:#ffcc84;color:#32201a;border-radius:10px;display:inline-flex;gap:6px;align-items:center;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:0 3px #a96e47}
+.featured .start-game{background:#ffcc84;color:#32201a;border-radius:10px;display:inline-flex;gap:6px;align-items:center;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:0 3px #a96e47}
 .featured svg{width:16px;height:16px}
 #hub .game:hover{border-color:#ffcb84}
 .section-title{margin:4px 0 14px;color:#f2f5ed}
@@ -114,7 +114,7 @@ body{background:radial-gradient(ellipse at 60% 8%,#2a503955,transparent 65%),#10
 .play svg{width:18px}
 .num{font-size:10px;top:8px;left:8px;padding:4px 6px;letter-spacing:0}
 .game-version{font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap}
-.featured .game-version{display:inline-block;color:#f2c388;margin-left:8px;vertical-align:middle}
+.featured .game-version{color:#fff1d4;font-size:14px;margin-left:8px;vertical-align:middle}
 nav .game-version{display:block;color:#c2bedb;margin-top:2px}
 footer{color:#95aa9d;font:13px system-ui}
 #room{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at 50% 20%,#43366a,#1b1932 70%);overscroll-behavior:none}
@@ -130,7 +130,7 @@ footer{color:#95aa9d;font:13px system-ui}
   .featured{width:67%;padding:18px}
   .featured h2{font-size:25px}.featured small{font-size:11px}
   .featured p{font-size:12px;margin:5px 0 10px;line-height:1.55}
-  .featured span{font-size:13px;padding:9px 13px}
+  .featured .start-game{font-size:13px;padding:9px 13px}
   #ember{right:-10%}
   .game:before{background:linear-gradient(90deg,#312121 0%,#312121f5 27%,#312121b0 56%,transparent 84%)}
   .section-title{margin:2px 0 10px}.section-title h2{font-size:18px}.section-title span{font-size:11px}
@@ -191,7 +191,7 @@ footer{color:#95aa9d;font:13px system-ui}
       <small>动作 · Roguelite · 单机</small>
       <h2>烬夜行者<span class="game-version">V1.2.0</span></h2>
       <p>三位行者，四档难度。在长夜中斩杀怪物，构筑属于你的战斗流派。</p>
-      <span>开始游戏 <svg class="ico"><use href="#i-play"/></svg></span>
+      <span class="start-game">开始游戏 <svg class="ico"><use href="#i-play"/></svg></span>
     </div>
   </a>
   <main>
