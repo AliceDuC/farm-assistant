@@ -182,6 +182,25 @@ html,body{background:var(--hub-bg);color:var(--hub-text)}
 #hub .square,#hub .square:hover{background:var(--hub-control);border-color:var(--hub-border);color:var(--hub-text)}
 #cards .tile{background:var(--hub-card);border-color:var(--hub-border);box-shadow:0 4px color-mix(in srgb,var(--hub-border),transparent 35%)}
 #hub .row{border-color:var(--hub-border)}
+/* The tea cart is a full-length game, launched inside the existing arcade layer. */
+#hub #teaEntry{border-color:#865777;background:#271d45;color:#fff3d8;cursor:pointer}
+#teaEntry img{position:absolute;right:0;top:0;height:100%;width:auto;z-index:-2;image-rendering:pixelated}
+#teaEntry:before{background:linear-gradient(90deg,#271d45 0%,#271d45 52%,transparent 79%)}
+#teaEntry small{color:#80eed8}
+#teaEntry p{color:#efdaea}
+#teaEntry .start-game{color:#172d37;background:#8feacf;box-shadow:0 3px #388b78}
+#teaEntry .start-game:after{content:"";position:absolute;inset:0}
+#hub #teaEntry:is(:hover,:focus-within){border-color:#68daca}
+#teaFrame,#teaWait{position:absolute;inset:0;width:100%;height:100%;border:none;background:#2a2456}
+#teaWait{display:grid;place-content:center;justify-items:center;gap:20px;color:#fff3d8;text-align:center}
+#teaWait button{border-radius:12px;background:#8feacf;color:#172d37;padding:12px 24px}
+@media(max-width:730px){
+  #teaEntry:before{background:linear-gradient(90deg,#271d45 0%,#271d45ed 35%,#271d45b8 54%,transparent 73%)}
+  #teaEntry img{height:min(100%,43vw);top:50%;transform:translateY(-50%)}
+  #teaEntry .featured{width:64%}
+  #teaEntry h2{white-space:nowrap;font-size:clamp(21px,6.3vw,25px);letter-spacing:.012em}
+  #teaEntry .game-version{font-size:12px;margin-left:2px}
+}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -210,14 +229,27 @@ html,body{background:var(--hub-bg);color:var(--hub-text)}
       <span class="start-game">开始游戏 <svg class="ico"><use href="#i-play"/></svg></span>
     </div>
   </a>
+  <article class="game" id="teaEntry">
+    <img src="bobabloom/cover.webp" width="384" height="180" alt="">
+    <div class="featured">
+      <small>经营 · 调饮 · 单机</small>
+      <h2>今晚爆单！<span class="game-version">V1.1.0</span></h2>
+      <p>和橘猫逛十站夜市，按小票调茶，凑齐三杯组合，开启爆单！</p>
+      <button type="button" id="teaPlay" class="start-game" aria-label="打开今晚爆单！"><span>开始游戏</span> <svg class="ico"><use href="#i-play"/></svg></button>
+    </div>
+  </article>
   <main>
     <div class="section-title"><h2>街机小馆</h2><span>最高分保存在本机</span></div>
     <div id="cards"></div>
   </main>
-  <footer>g0.0.2</footer>
+  <footer>g0.0.3</footer>
 </section>
 <section id="room" hidden>
 <div id="edge" aria-hidden="true"></div>
+<div id="teaWait" hidden>
+  <span role="status">茶车正在出摊…</span>
+  <button type="button">返回大厅</button>
+</div>
 <div id="cabinet">
 <nav>
 <button class="square back" aria-label="返回游戏大厅"><svg><use href="#i-back"/></svg></button>
@@ -556,7 +588,7 @@ function paint(){
 }
 function hearts(n){for(let j=0;j<n;j++)stamp('heart',340-j*21,17,2)}
 function fit(){
- if(room.hidden)return;
+ if(room.hidden||cabinet.hidden)return;
  const cab=$('#cabinet'),land=matchMedia('(orientation:landscape) and (max-height:600px)').matches;
  const width=Math.min(510,room.clientWidth-24,(cab.parentNode.clientHeight-parseFloat(getComputedStyle(room).paddingTop)-parseFloat(getComputedStyle(room).paddingBottom)-(land?4:74+(controls.offsetHeight||56)))*.75);
  cab.style.setProperty('--w',Math.floor(width)+'px');
@@ -738,8 +770,71 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const type of ['touchstart','touchmove','touchend','touchcancel']){
  room.addEventListener(type,event=>event.stopPropagation(),{passive:true});
 }
+// Keep the lobby mounted. Its existing edge gesture and close animation also
+// handle the same-origin tea game, without navigating the assistant itself.
+const teaPlay=$('#teaPlay'), teaWait=$('#teaWait'), cabinet=$('#cabinet');
+let teaFrame=null;
+function refreshTea(){
+ let label='开始游戏';
+ try{
+  const s=JSON.parse(localStorage.getItem('teaNightSolo1')||'{}');
+  if(s.save||s.trained||s.max||s.cups)label='继续游戏';
+ }catch{}
+ teaPlay.querySelector('span').textContent=label;
+}
+teaPlay.onclick=()=>{
+ if(closing||!room.hidden)return;
+ cabinet.hidden=true;
+ teaWait.querySelector('span').textContent='茶车正在出摊…';
+ teaWait.hidden=false;
+ const frame=teaFrame=document.createElement('iframe');
+ frame.id='teaFrame';frame.title='今晚爆单！';frame.style.visibility='hidden';
+ frame.onload=()=>{
+  if(frame!==teaFrame||closing)return;
+  if(!frame.contentDocument?.getElementById('home')){
+   teaWait.querySelector('span').textContent='茶车未能加载，请联网后重试。';
+   return;
+  }
+  teaWait.hidden=true;
+  frame.style.visibility='visible';frame.focus({preventScroll:true});
+ };
+ frame.src='bobabloom/index.html';
+ enterArcade();
+ room.insertBefore(frame,teaWait);
+};
+teaWait.querySelector('button').onclick=leaveArcade;
+window.closeFarmTea=source=>{
+ if(!teaFrame||source!==teaFrame.contentWindow)return false;
+ leaveArcade();return true;
+};
+refreshTea();
+
+// The farm worker already falls back to exact Cache Storage paths offline.
+// Its ?check route bypasses stale entries when a new arcade version ships.
+async function cacheTea(){
+ if(!('caches' in window)||!('serviceWorker' in navigator))return;
+ const cache=await caches.open('arcade-local');
+ const version=$('#hub footer').textContent;
+ async function keep(path,marker){
+  const key=new URL(path,location.href);
+  const fresh=new URL(key);fresh.searchParams.set('check',version);
+  const saved=await cache.match(key);
+  if(saved?.url===fresh.href)return;
+  const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
+  if(!response.ok)return;
+  if(marker?!(await response.clone().text()).includes(marker):
+      !response.headers.get('content-type')?.startsWith('image/'))return;
+  await cache.put(key,response);
+ }
+ await Promise.allSettled([
+  keep('index.html','<footer>'+version+'</footer>'),
+  keep('bobabloom/index.html','单机版 v1.1.0'),
+  keep('bobabloom/cover.webp')
+ ]);
+}
+cacheTea().catch(()=>{});
+
 function enterArcade(){
- 
  hub.inert=true;
  document.documentElement.style.overflow='hidden';
  room.hidden=false;room.style.transition='none';room.style.transform='';
@@ -748,11 +843,19 @@ function enterArcade(){
 function leaveArcade(){
  if(closing||room.hidden)return;
  closing=true;edgeStart=null;
+ const trigger=teaFrame?teaPlay:document.querySelector('[data-pocket="'+spec.id+'"]');
+ if(teaFrame){
+  teaFrame.inert=true;
+  try{teaFrame.contentWindow.checkpoint?.()}catch{}
+ }
  release();mode='hub';game=null;refresh();background=null;
  const done=()=>{
    clearTimeout(exitTimer);room.hidden=true;room.style.transform='';room.style.transition='';
    hub.inert=false;document.documentElement.style.overflow='';closing=false;
-   document.querySelector('[data-pocket="'+spec.id+'"]')?.focus({preventScroll:true});
+   if(teaFrame){
+    teaFrame.remove();teaFrame=null;teaWait.hidden=true;cabinet.hidden=false;refreshTea();
+   }
+   trigger?.focus({preventScroll:true});
  };
  if(reduced()){done();return}
  room.style.transition='transform 185ms ease-out';room.style.transform='translate3d(100%,0,0)';
