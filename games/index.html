@@ -252,6 +252,24 @@ html,body{background:var(--hub-bg);color:var(--hub-text)}
 html[data-farm-theme=minimal]{--hub-bg:#fff;--hub-card:#fff;--hub-text:#171717;--hub-border:#e5e5e5;--hub-muted:#666;--hub-control:#f7f7f7;--hub-accent:#171717}
 html[data-farm-theme=minimal][data-farm-mode=dark]{--hub-bg:#212121;--hub-card:#212121;--hub-text:#ececec;--hub-border:#424242;--hub-muted:#aaa;--hub-control:#303030;--hub-accent:#ececec}
 html[data-farm-theme=minimal] #cards .tile{box-shadow:none}
+#trialCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,16px)}
+#trialCards .tile{border:2px solid var(--hub-border);border-radius:16px;background:var(--hub-card);box-shadow:0 4px color-mix(in srgb,var(--hub-border),transparent 38%)}
+#trialCards .cover{display:block;aspect-ratio:1.55}
+#trialCards .tile:hover{border-color:var(--accent)}
+#trialCards .play{flex:none}
+#trialCards .num{font-weight:750;font-size:11px;letter-spacing:.04em}
+html[data-farm-theme=minimal] #trialCards .tile{box-shadow:none}
+@media(min-width:731px){
+ #trialCards .tile{display:grid;grid-template-columns:44% 56%;align-items:stretch}
+ #trialCards .cover{height:100%;min-height:110px}
+ #trialCards .row{border-top:0}
+ #trialCards .name{font-size:clamp(17px,2.1vw,21px)}
+}
+@media(max-width:359px){
+ #trialShelf .section-title span{font-size:11px}
+ #trialCards .record{gap:3px}
+ #trialCards .num{font-size:10px}
+}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -271,6 +289,7 @@ html[data-farm-theme=minimal] #cards .tile{box-shadow:none}
   <header>
     <div class="brand"><canvas width="32" height="24" id="logo" aria-hidden="true"></canvas><h1>农场游乐园</h1></div>
   </header>
+  <section id="trialShelf" hidden aria-label="开发者试玩"></section>
   <a class="game" href="cinderbound/index.html">
     <canvas id="ember" width="250" height="120" aria-hidden="true"></canvas>
     <div class="featured">
@@ -831,10 +850,50 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 for(const type of ['touchstart','touchmove','touchend','touchcancel']){
  room.addEventListener(type,event=>event.stopPropagation(),{passive:true});
 }
-// Keep the lobby mounted. Its existing edge gesture and close animation also
-// handle the same-origin tea game, without navigating the assistant itself.
-const teaPlay=$('#teaPlay'), teaWait=$('#teaWait'), cabinet=$('#cabinet');
-let teaFrame=null;
+// Same-origin iframe for full-screen games. The lobby stays mounted on return.
+const teaPlay=$('#teaPlay'),teaWait=$('#teaWait'),cabinet=$('#cabinet');
+let roomFrame=null,frameTrigger=null;
+const trials=[
+ {id:'lantern-river',name:'灯河夜航',type:'单指躲避',color:'#ffca72',key:'farm.trial.lantern.1'},
+ {id:'rainbud',name:'雨芽工坊',type:'接水解谜',color:'#82e1be',key:'farm.trial.rainbud.1'}
+];
+function trialMode(){
+ try{
+  if(localStorage.getItem('farmDevMode')!=='on')return false;
+  return parent===window||parent.document.documentElement.dataset.farmDev==='on';
+ }catch{return false}
+}
+function refreshTrials(){
+ const zone=$('#trialShelf');
+ if(!trialMode()){
+  zone.hidden=true;zone.replaceChildren();
+  if(roomFrame?.dataset.trial)leaveArcade();
+  return;
+ }
+ if(zone.hidden){
+  zone.innerHTML='<div class="section-title"><h2>开发者试玩</h2><span>R1 · 进度保存在本机</span></div><div id="trialCards"></div>';
+  for(const item of trials){
+   const btn=document.createElement('button');
+   btn.type='button';btn.dataset.trial=item.id;btn.className='tile';
+   btn.style.setProperty('--accent',item.color);
+   btn.innerHTML='<img width="780" height="504" class="cover" alt="" src="'+item.id+'/cover.webp">'+
+    '<span class="num">'+item.type+'</span><span class="row"><span><span class="name">'+item.name+
+    '</span><span class="record">'+icon('trophy')+'<span></span></span></span><span class="play">'+icon('play')+'</span></span>';
+   btn.onclick=()=>{if(trialMode())openEmbedded(btn,item)};
+   $('#trialCards').append(btn)
+  }
+  zone.hidden=false;
+ }
+ for(const item of trials){
+  let state;
+  try{state=JSON.parse(localStorage.getItem(item.key))}catch{}
+  const high=Number(state?.high)||0;
+  const stage=state?.run?.level,cleared=Array.isArray(state?.stars)?state.stars.filter(Boolean).length:0;
+  const status=item.id==='lantern-river'?(high?'最高 '+high:'尚未挑战'):
+   Number.isInteger(stage)?'继续第 '+(stage+1)+' 关':'通关 '+cleared+' / 36';
+  zone.querySelector('[data-trial="'+item.id+'"] .record span').textContent=status;
+ }
+}
 function refreshTea(){
  let label='开始游戏';
  try{
@@ -843,32 +902,49 @@ function refreshTea(){
  }catch{}
  teaPlay.querySelector('span').textContent=label;
 }
-teaPlay.onclick=()=>{
- if(closing||!room.hidden)return;
- cabinet.hidden=true;
- teaWait.querySelector('span').textContent='茶车正在出摊…';
+function openEmbedded(trigger,trial=null){
+ if(closing||!room.hidden||roomFrame||(trial&&!trialMode()))return;
+ frameTrigger=trigger;cabinet.hidden=true;
+ const status=teaWait.querySelector('span');
+ status.textContent=trial?'正在打开《'+trial.name+'》…':'茶车正在出摊…';
  teaWait.hidden=false;
- const frame=teaFrame=document.createElement('iframe');
- frame.id='teaFrame';frame.title='今晚爆单！';frame.style.visibility='hidden';
+ const frame=roomFrame=document.createElement('iframe');
+ frame.id='teaFrame';frame.title=trial?.name||'今晚爆单！';frame.style.visibility='hidden';
+ if(trial)frame.dataset.trial=trial.id;
  frame.onload=()=>{
-  if(frame!==teaFrame||closing)return;
-  if(!frame.contentDocument?.getElementById('home')){
-   teaWait.querySelector('span').textContent='茶车未能加载，请联网后重试。';
-   return;
+  if(frame!==roomFrame||closing)return;
+  if(trial&&!trialMode()){leaveArcade();return}
+  const ready=trial?'#art[data-ready]':'#home';
+  if(!frame.contentDocument?.querySelector(ready)){
+   status.textContent=trial?'试玩版未能加载，请联网后重试。':'茶车未能加载，请联网后重试。';return
   }
-  teaWait.hidden=true;
-  frame.style.visibility='visible';frame.focus({preventScroll:true});
+  teaWait.hidden=true;frame.style.visibility='visible';frame.focus({preventScroll:true});
+  if(trial)frame.contentWindow.focus()
  };
- frame.src='bobabloom/index.html';
- enterArcade();
- room.insertBefore(frame,teaWait);
-};
+ frame.src=(trial?.id||'bobabloom')+'/index.html';
+ enterArcade();room.insertBefore(frame,teaWait);
+}
+teaPlay.onclick=()=>openEmbedded(teaPlay);
 teaWait.querySelector('button').onclick=leaveArcade;
-window.closeFarmTea=source=>{
- if(!teaFrame||source!==teaFrame.contentWindow)return false;
- leaveArcade();return true;
+window.canPlayFarmTrial=(source,id)=>!!roomFrame&&!closing&&roomFrame.contentWindow===source&&roomFrame.dataset.trial===id&&trialMode();
+window.closeFarmTea=window.closeFarmMini=source=>{
+ if(!roomFrame||source!==roomFrame.contentWindow)return false;
+ leaveArcade();return true
 };
-refreshTea();
+function syncTrials(){
+ const wasHidden=$('#trialShelf').hidden;
+ refreshTrials();
+ if(wasHidden&&!$('#trialShelf').hidden)cacheTea().catch(()=>{});
+}
+function watchTrials(on){
+ try{if(parent!==window)parent.document[on?'addEventListener':'removeEventListener']('farmDevChanged',syncTrials)}catch{}
+}
+watchTrials(true);
+window.addEventListener('pagehide',()=>watchTrials(false));
+window.addEventListener('storage',e=>{if(!e.key||e.key==='farmDevMode')syncTrials()});
+window.addEventListener('pageshow',()=>{watchTrials(true);syncTrials()});
+refreshTea();refreshTrials();
+
 
 // The farm worker already falls back to exact Cache Storage paths offline.
 // Its ?check route bypasses stale entries when a new arcade version ships.
@@ -878,7 +954,7 @@ async function cacheTea(){
  const version=$('#hub footer').textContent;
  async function keep(path,marker){
   const key=new URL(path,location.href);
-  const fresh=new URL(key);fresh.searchParams.set('check',version);
+  const fresh=new URL(key);fresh.searchParams.set('check',path.startsWith('bobabloom/')?version:version+'-trial-r1');
   const saved=await cache.match(key);
   if(saved?.url===fresh.href)return;
   const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
@@ -890,7 +966,11 @@ async function cacheTea(){
  await Promise.allSettled([
   keep('index.html','<footer>'+version+'</footer>'),
   keep('bobabloom/index.html','单机版 v1.1.0'),
-  keep('bobabloom/cover.webp')
+  keep('bobabloom/cover.webp'),
+  ...(trialMode()?trials.flatMap(item=>[
+   keep(item.id+'/index.html','<meta name="farm-trial" content="'+item.id+'-r1">'),
+   keep(item.id+'/cover.webp')
+  ]):[])
  ]);
 }
 cacheTea().catch(()=>{});
@@ -904,17 +984,17 @@ function enterArcade(){
 function leaveArcade(){
  if(closing||room.hidden)return;
  closing=true;edgeStart=null;
- const trigger=teaFrame?teaPlay:document.querySelector('[data-pocket="'+spec.id+'"]');
- if(teaFrame){
-  teaFrame.inert=true;
-  try{teaFrame.contentWindow.checkpoint?.()}catch{}
+ const trigger=roomFrame?frameTrigger:document.querySelector('[data-pocket="'+spec.id+'"]');
+ if(roomFrame){
+  roomFrame.inert=true;
+  try{roomFrame.contentWindow.checkpoint?.()}catch{}
  }
  release();mode='hub';game=null;refresh();background=null;
  const done=()=>{
    clearTimeout(exitTimer);room.hidden=true;room.style.transform='';room.style.transition='';
    hub.inert=false;document.documentElement.style.overflow='';closing=false;
-   if(teaFrame){
-    teaFrame.remove();teaFrame=null;teaWait.hidden=true;cabinet.hidden=false;refreshTea();
+   if(roomFrame){
+    roomFrame.remove();roomFrame=null;frameTrigger=null;teaWait.hidden=true;cabinet.hidden=false;refreshTea();refreshTrials();
    }
    trigger?.focus({preventScroll:true});
  };
