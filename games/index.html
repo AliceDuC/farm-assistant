@@ -259,6 +259,17 @@ html[data-farm-theme=minimal] #cards .tile{box-shadow:none}
 #trialCards .play{flex:none}
 #trialCards .num{font-weight:750;font-size:11px;letter-spacing:.04em}
 html[data-farm-theme=minimal] #trialCards .tile{box-shadow:none}
+#trialCards [data-trial="mistkeep"]{display:grid;grid-template-columns:43% 57%;align-items:stretch;grid-column:1/-1}
+#trialCards [data-trial="mistkeep"] .cover{height:100%;min-height:98px;max-height:182px;object-fit:cover}
+#trialCards [data-trial="mistkeep"] .row{border-top:0}
+#trialCards [data-trial="mistkeep"] .name{font-size:clamp(16px,4.7vw,23px)}
+@media(min-width:731px){
+ #trialShelf #trialCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #trialShelf #trialCards .tile{display:block;grid-column:auto}
+ #trialShelf #trialCards .tile .cover{height:auto;max-height:none;min-height:0}
+ #trialShelf #trialCards .name{font-size:clamp(17px,2vw,21px)}
+ #trialShelf #trialCards .row{padding:14px 12px}
+}
 @media(min-width:731px){
  #trialCards .tile{display:grid;grid-template-columns:44% 56%;align-items:stretch}
  #trialCards .cover{height:100%;min-height:110px}
@@ -854,6 +865,7 @@ for(const type of ['touchstart','touchmove','touchend','touchcancel']){
 const teaPlay=$('#teaPlay'),teaWait=$('#teaWait'),cabinet=$('#cabinet');
 let roomFrame=null,frameTrigger=null;
 const trials=[
+ {id:'mistkeep',name:'雾岛守灯人',type:'策略塔防',color:'#ffd061',key:'farm.trial.mistkeep.1',cover:'cover.svg'},
  {id:'lantern-river',name:'灯河夜航',type:'单指躲避',color:'#ffca72',key:'farm.trial.lantern.1'},
  {id:'rainbud',name:'雨芽工坊',type:'接水解谜',color:'#82e1be',key:'farm.trial.rainbud.1'}
 ];
@@ -871,12 +883,12 @@ function refreshTrials(){
   return;
  }
  if(zone.hidden){
-  zone.innerHTML='<div class="section-title"><h2>开发者试玩</h2><span>R1 · 进度保存在本机</span></div><div id="trialCards"></div>';
+  zone.innerHTML='<div class="section-title"><h2>开发者试玩</h2><span>进度保存在本机</span></div><div id="trialCards"></div>';
   for(const item of trials){
    const btn=document.createElement('button');
    btn.type='button';btn.dataset.trial=item.id;btn.className='tile';
    btn.style.setProperty('--accent',item.color);
-   btn.innerHTML='<img width="780" height="504" class="cover" alt="" src="'+item.id+'/cover.webp">'+
+   btn.innerHTML='<img width="780" height="504" class="cover" alt="" src="'+item.id+'/'+(item.cover||'cover.webp')+'">'+
     '<span class="num">'+item.type+'</span><span class="row"><span><span class="name">'+item.name+
     '</span><span class="record">'+icon('trophy')+'<span></span></span></span><span class="play">'+icon('play')+'</span></span>';
    btn.onclick=()=>{if(trialMode())openEmbedded(btn,item)};
@@ -890,7 +902,8 @@ function refreshTrials(){
   const high=Number(state?.high)||0;
   const stage=state?.run?.level,cleared=Array.isArray(state?.stars)?state.stars.filter(Boolean).length:0;
   const status=item.id==='lantern-river'?(high?'最高 '+high:'尚未挑战'):
-   Number.isInteger(stage)?'继续第 '+(stage+1)+' 关':'通关 '+cleared+' / 36';
+   item.id==='mistkeep'&&state?.run?.endless?'无尽 · 第 '+(state.run.wave+1)+' 波':
+   Number.isInteger(stage)?'继续第 '+(stage+1)+' 关':'通关 '+cleared+' / '+(item.id==='mistkeep'?12:36);
   zone.querySelector('[data-trial="'+item.id+'"] .record span').textContent=status;
  }
 }
@@ -954,7 +967,7 @@ async function cacheTea(){
  const version=$('#hub footer').textContent;
  async function keep(path,marker){
   const key=new URL(path,location.href);
-  const fresh=new URL(key);fresh.searchParams.set('check',path.startsWith('bobabloom/')?version:version+'-trial-r1');
+  const fresh=new URL(key);fresh.searchParams.set('check',path.startsWith('bobabloom/')?version:version+'-trial-r2');
   const saved=await cache.match(key);
   if(saved?.url===fresh.href)return;
   const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
@@ -969,7 +982,7 @@ async function cacheTea(){
   keep('bobabloom/cover.webp'),
   ...(trialMode()?trials.flatMap(item=>[
    keep(item.id+'/index.html','<meta name="farm-trial" content="'+item.id+'-r1">'),
-   keep(item.id+'/cover.webp')
+   keep(item.id+'/'+(item.cover||'cover.webp'))
   ]):[])
  ]);
 }
