@@ -892,10 +892,12 @@ let roomFrame=null,frameTrigger=null;
 // Private, local-only trial. Do not add it to the downloadable trials/cache manifest.
 // The exact standalone build is pinned because it runs in the farm's origin.
 const racing=(()=>{
- const id='escape2012',name='2012 末日狂飙',build='0.7.3';
+ const id='escape2012',name='2012 末日狂飙',build='0.7.4';
  const legacy={build:'0.7.2-audio',size:52975624,sha:'1f69be4a81613bd3eed8fbe005f34afd9ee60abd65e035b3ad70124d759f2043'};
- const sha='a3e38a8fe1c114f77028f50136c7e2cd7f6b7a3f4c3d4e8634d15184a53360f5';
- const size=57587201,flag='farm.trial.escape2012.install',save='end-escape2012-cn13-audio-lab-072';
+ const previous={build:'0.7.3',size:57587201,sha:'a3e38a8fe1c114f77028f50136c7e2cd7f6b7a3f4c3d4e8634d15184a53360f5'};
+ const older=[previous,legacy];
+ const sha='fe509a3fa551908670feebc65d0c24770462f80a900148ab8ad5f3d6a0f959e7';
+ const size=57590901,flag='farm.trial.escape2012.install',save='end-escape2012-cn13-audio-lab-072';
  const cover=`<svg class="cover" aria-hidden="true" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <linearGradient id="es" x2="0" y2="1"><stop stop-color="#322050"/><stop offset=".3" stop-color="#c54a59"/><stop offset=".54" stop-color="#ffc45c"/><stop offset="1" stop-color="#56355a"/></linearGradient>
@@ -929,14 +931,14 @@ const racing=(()=>{
   if(!el||!trialMode())return;
   let best=0,installed=false;
   try{installed=localStorage.getItem(flag);best=Number(JSON.parse(localStorage.getItem(save))?.best)||0}catch{}
-  el.textContent=installed===legacy.sha?'可更新或继续旧版':installed===sha?(best>0?'纪录 '+Math.floor(best)+' 米':'开始游戏'):'从本机导入';
+  el.textContent=older.some(p=>installed===p.sha)?'可更新或继续旧版':installed===sha?(best>0?'纪录 '+Math.floor(best)+' 米':'开始游戏'):'从本机导入';
  }
  function card(){
   if(!trialMode())return;
   if(!$('#trialCards .race-card')){
    const b=document.createElement('button');
    b.className='tile race-card';b.type='button';b.dataset.trial=id;
-   b.innerHTML=cover+'<span class="num">竞速 · 0.7.3</span><span class="row"><span><span class="name">'+name+'</span><span class="record">'+icon('trophy')+'<span id="raceRecord"></span></span></span><span class="play">'+icon('play')+'</span></span>';
+   b.innerHTML=cover+'<span class="num">竞速 · 0.7.4</span><span class="row"><span><span class="name">'+name+'</span><span class="record">'+icon('trophy')+'<span id="raceRecord"></span></span></span><span class="play">'+icon('play')+'</span></span>';
    b.onclick=()=>startRace(b);$('#trialCards').append(b);
   }
   badge()
@@ -979,7 +981,7 @@ const racing=(()=>{
  }
  async function verify(s,bytes,fromFile){
   if(!live(s))return;
-  const pkg=bytes?.byteLength===legacy.size?legacy:{build,size,sha};
+  const pkg=older.find(p=>p.size===bytes?.byteLength)||{build,size,sha};
   if(bytes?.byteLength!==pkg.size){message(s,'文件不匹配。请选择下方单文件试玩版，无需解压或改名。',true);return}
   message(s,'正在本机核对游戏文件…');
   if(!window.crypto?.subtle){message(s,'请使用安全连接打开农场助手，再导入游戏。');return}
@@ -995,10 +997,10 @@ const racing=(()=>{
   }
   if(!live(s))return;
   try{if(stored)localStorage.setItem(flag,pkg.sha)}catch{}
-  if(!fromFile&&pkg===legacy){
-   message(s,'这台设备已安装 0.7.2。导入新版会保留本机存档，也可以继续玩旧版。',true);
+  if(!fromFile&&pkg.sha!==sha){
+   message(s,'这台设备已安装 '+pkg.build+'。导入新版会保留本机存档，也可以继续玩旧版。',true);
    s.panel.querySelector('.choose').textContent='选择新版文件';
-   const old=s.panel.querySelector('.legacy');old.hidden=false;
+   const old=s.panel.querySelector('.legacy');old.textContent='继续玩 '+pkg.build;old.hidden=false;
    old.onclick=()=>{if(!s.busy)mount(s,bytes,pkg)};
    return
   }
@@ -1060,7 +1062,7 @@ const racing=(()=>{
   home.innerHTML='<span>'+icon('back')+'大厅</span>';home.onclick=leaveArcade;
   panel.id='raceSetup';
   panel.innerHTML='<article>'+cover.replaceAll('id="e','id="modal-e').replaceAll('url(#e','url(#modal-e')+
-    '<div class="details"><h2>'+name+'</h2><p role="status">正在检查本机游戏…</p><code hidden>Escape2012-CN13-v'+build+'.html</code><input type="file" hidden><button type="button" class="choose" hidden>选择本机文件</button><button type="button" class="legacy" style="margin-bottom:9px" hidden>继续玩 0.7.2</button><button type="button" class="return">返回大厅</button></div></article>';
+    '<div class="details"><h2>'+name+'</h2><p role="status">正在检查本机游戏…</p><code hidden>Escape2012-CN13-v'+build+'.html</code><input type="file" hidden><button type="button" class="choose" hidden>选择本机文件</button><button type="button" class="legacy" style="margin-bottom:9px" hidden>继续玩旧版</button><button type="button" class="return">返回大厅</button></div></article>';
   const s=session={frame,home,panel};
   roomFrame=frame;frameTrigger=trigger;cabinet.hidden=true;teaWait.hidden=true;
   enterArcade();room.append(home,panel);
@@ -1070,7 +1072,7 @@ const racing=(()=>{
   input.onchange=async()=>{
    const file=input.files?.[0];input.value='';
    if(!live(s)||!file||s.started||s.busy)return;
-   if(file.size!==size&&file.size!==legacy.size){message(s,'请选择指定版本的 HTML 文件，新版约 58 MB。压缩包不能直接导入。',true);return}
+   if(file.size!==size&&!older.some(p=>p.size===file.size)){message(s,'请选择指定版本的 HTML 文件，新版约 58 MB。压缩包不能直接导入。',true);return}
    s.busy=true;
    try{message(s,'正在读取本机文件…');await verify(s,await file.arrayBuffer(),true)}
    catch{message(s,'未能读取文件，请确认已下载到本机后重试。',true)}
@@ -1199,7 +1201,7 @@ async function cacheTea(){
  const version=$('#hub footer').textContent;
  async function keep(path,marker){
   const key=new URL(path,location.href);
-  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race2':path.startsWith('bobabloom/')?version:version+'-trial-r2');
+  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race3':path.startsWith('bobabloom/')?version:version+'-trial-r2');
   const saved=await cache.match(key);
   if(saved?.url===fresh.href)return;
   const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
