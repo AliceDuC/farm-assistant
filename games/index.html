@@ -281,6 +281,31 @@ html[data-farm-theme=minimal] #trialCards .tile{box-shadow:none}
  #trialCards .record{gap:3px}
  #trialCards .num{font-size:10px}
 }
+/* Owner-installed racing trial, separate from the shared game catalogue. */
+#trialShelf #trialCards .race-card{display:grid;grid-column:1/-1;grid-template-columns:43% 57%;align-items:stretch;--accent:#ffc65c}
+#trialShelf #trialCards .race-card .cover{stroke:none;stroke-linecap:butt;stroke-linejoin:miter;width:100%;height:100%;min-height:104px;max-height:156px;object-fit:cover}
+#trialShelf #trialCards .race-card .row{border:0;justify-content:space-between;padding:12px;gap:5px}
+#trialShelf #trialCards .race-card .name{display:block;letter-spacing:0;font-size:clamp(16px,4.45vw,22px);white-space:nowrap}
+#trialShelf #trialCards .race-card .record{font-size:clamp(11px,3vw,13px);gap:4px}
+#trialShelf #trialCards .race-card .play{width:32px;height:32px}
+@media(max-width:374px){
+ #trialShelf #trialCards .race-card{grid-template-columns:39% 61%}
+ #trialShelf #trialCards .race-card .row{padding:8px}
+ #trialShelf #trialCards .race-card .name{font-size:15px}
+ #trialShelf #trialCards .race-card .play{width:26px;height:27px}
+}
+#raceSetup{position:absolute;inset:0;z-index:3;background:var(--hub-bg);color:var(--hub-text);display:flex;align-items:center;overflow:auto;touch-action:pan-y;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#raceSetup article{margin:auto;width:min(100%,380px);border-radius:22px;overflow:hidden;background:var(--hub-card);border:1px solid var(--hub-border);box-shadow:0 8px 28px #0e1e2417}
+#raceSetup .cover{display:block;width:100%;height:clamp(90px,23vh,182px)}
+#raceSetup .details{padding:20px}
+#raceSetup h2{font-weight:900;font-size:22px;margin:0 0 7px;letter-spacing:0}
+#raceSetup p{font-size:14px;line-height:1.6;color:var(--hub-muted);margin:0 0 12px}
+#raceSetup code{display:block;font:600 12px/1.6 system-ui;overflow-wrap:anywhere;padding:10px;border-radius:10px;background:var(--hub-control);margin:0 0 14px}
+#raceSetup button{display:block;width:100%;font-size:15px;font-weight:700;border-radius:12px;min-height:44px;color:var(--hub-text);background:var(--hub-control)}
+#raceSetup .choose{margin:0 0 9px;background:#ffcc68;color:#2e2110}
+#raceHome{position:absolute;z-index:6;top:max(0px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:56px;height:44px;display:grid;place-items:center;font:700 12px/1 system-ui;letter-spacing:0}
+#raceHome span{display:flex;align-items:center;justify-content:center;gap:1px;background:#101924de;color:#fff;border:1px solid #fff5;border-radius:14px;width:52px;height:26px;box-shadow:0 1px 5px #0004}
+#raceHome svg{width:13px;height:13px}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -864,6 +889,200 @@ for(const type of ['touchstart','touchmove','touchend','touchcancel']){
 // Same-origin iframe for full-screen games. The lobby stays mounted on return.
 const teaPlay=$('#teaPlay'),teaWait=$('#teaWait'),cabinet=$('#cabinet');
 let roomFrame=null,frameTrigger=null;
+// Private, local-only trial. Do not add it to the downloadable trials/cache manifest.
+// The exact standalone build is pinned because it runs in the farm's origin.
+const racing=(()=>{
+ const id='escape2012',name='2012 末日狂飙',build='0.7.2-audio';
+ const sha='1f69be4a81613bd3eed8fbe005f34afd9ee60abd65e035b3ad70124d759f2043';
+ const size=52975624,flag='farm.trial.escape2012.install',save='end-escape2012-cn13-audio-lab-072';
+ const cover=`<svg class="cover" aria-hidden="true" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="es" x2="0" y2="1"><stop stop-color="#322050"/><stop offset=".3" stop-color="#c54a59"/><stop offset=".54" stop-color="#ffc45c"/><stop offset="1" stop-color="#56355a"/></linearGradient>
+ <linearGradient id="er" x2="0" y2="1"><stop stop-color="#865066"/><stop offset=".43" stop-color="#312642"/><stop offset="1" stop-color="#131c36"/></linearGradient>
+ <linearGradient id="ec" x2="0" y2="1"><stop stop-color="#fff5ae"/><stop offset=".32" stop-color="#ffb632"/><stop offset=".7" stop-color="#e05922"/><stop offset="1" stop-color="#a62830"/></linearGradient>
+</defs>
+<path fill="url(#es)" d="M0 0H400V260H0z"/>
+<circle cx="235" cy="104" r="56" fill="#ffe486"/><path d="M176 99h119m-119 11h119m-118 12h116m-112 12h108" stroke="#ffaf54" stroke-width="5"/>
+<path fill="#883754" d="M0 44l36 25 18-8 32 30 15-6 39 31 14-6 19 15 48 10 69-31 24-28 17 5 33-34 36-21v137H0z"/>
+<path fill="#34213e" d="M0 41l45 38 21 2 19 21 22-1 36 28 77 11 64-11 27-32 15 6 42-33 32-7v101H0z"/>
+<path fill="#161b36" d="M0 91l74 24 13 11 86 8 127 2 100-51v175H0z"/>
+<path fill="url(#er)" d="M181 137h71l192 123H-70z"/>
+<path fill="#ff9050" d="M0 128l172 10h-33L0 135zm400-13l-142 22 39-2 103-12zM0 199l163-59L0 217zm400 36L267 142l133 77z"/>
+<path fill="#ffce74" d="M0 141l155-1L0 149zm400-9l-121 8 121-2zM44 260l124-101-93 101zm277 0l-73-96 101 96z"/>
+<path fill="#fffae8" d="M177 26l-43 44 29-25zm189-18l-71 59 50-47zm-62 35l-24 24 14-17z"/>
+<ellipse cx="203" cy="222" rx="127" ry="10" fill="#110f24"/>
+<path d="M106 172l22-10 24-29 13-4h76l13 4 24 29 22 10 3 37-6 15h-29l-3-12H141l-2 12h-30l-6-15z" fill="#140f22" stroke="#1b1327" stroke-width="5"/>
+<path fill="url(#ec)" d="M101 177l7-11 21-7 23-27 11-4h80l12 4 22 27 20 7 8 11-6 25-34 8H142l-34-8z"/>
+<path fill="#221732" d="M139 158l18-22 9-2h74l9 2 17 22z"/>
+<path fill="#695170" d="M159 137h57l-22 17h-48z"/><path fill="#bc6a67" d="M160 137h16l-19 17h-11z"/>
+<path fill="#ffec91" d="M108 168l35-8h121l34 8-94 3z"/>
+<path fill="#23182e" d="M115 151h176v7H115zm19 7h8v8h-8zm130 0h8v8h-8zM106 176h194l-9 21H115z"/>
+<path d="M116 183h51m72 0h51" stroke="#fa3541" stroke-width="11"/><path d="M116 181h49m76 0h49" stroke="#fff3a8" stroke-width="4"/>
+<path fill="#151730" d="M139 177h5v14h-5zm122 0h5v14h-5zm-148 24h180l-16 12H130z"/>
+<rect x="187" y="182" width="32" height="13" rx="2" fill="#ffdb92"/><path d="M116 206h18m138 0h18" stroke="#ffe596" stroke-width="5"/>
+<path fill="#ff702d" d="M115 208h19l-28 36zm157 0h18l13 36z"/><path fill="#fff6a6" d="M116 208h16l-20 22zm158 0h15l7 22z"/>
+</svg>`;
+ let session=null;
+ function badge(){
+  const el=$('#raceRecord');
+  if(!el||!trialMode())return;
+  let best=0,installed=false;
+  try{installed=localStorage.getItem(flag)===sha;best=Number(JSON.parse(localStorage.getItem(save))?.best)||0}catch{}
+  el.textContent=installed?(best>0?'纪录 '+Math.floor(best)+' 米':'开始游戏'):'从本机导入';
+ }
+ function card(){
+  if(!trialMode())return;
+  if(!$('#trialCards .race-card')){
+   const b=document.createElement('button');
+   b.className='tile race-card';b.type='button';b.dataset.trial=id;
+   b.innerHTML=cover+'<span class="num">竞速 · 0.7.2</span><span class="row"><span><span class="name">'+name+'</span><span class="record">'+icon('trophy')+'<span id="raceRecord"></span></span></span><span class="play">'+icon('play')+'</span></span>';
+   b.onclick=()=>startRace(b);$('#trialCards').append(b);
+  }
+  badge()
+ }
+ function live(s){return session===s&&roomFrame===s.frame&&!closing&&trialMode()}
+ function drop(immediate=true){
+  const s=session;if(!s)return;
+  session=null;clearTimeout(s.timer);s.watch?.disconnect();
+  s.frame.onload=null;s.frame.onerror=null;
+  if(immediate)s.frame.remove();
+  s.panel.remove();s.home.remove();
+  if(s.url)URL.revokeObjectURL(s.url);
+ }
+ function storage(s,bytes){
+  return new Promise((resolve,reject)=>{
+   const open=indexedDB.open('farm-private-trials',1);
+   let finished=false;
+   const timeout=setTimeout(()=>fail(),bytes?12000:5000);
+   function fail(){finished=true;clearTimeout(timeout);reject(new Error('local storage unavailable'))}
+   open.onblocked=open.onerror=fail;
+   open.onupgradeneeded=()=>open.result.createObjectStore('packages');
+   open.onsuccess=()=>{
+    const db=open.result;
+    if(finished||!live(s)){db.close();fail();return}
+    try{
+     const tx=db.transaction('packages',bytes?'readwrite':'readonly'),store=tx.objectStore('packages');
+     const req=bytes?store.put(bytes,id):store.get(id);
+     tx.oncomplete=()=>{finished=true;clearTimeout(timeout);resolve(req.result)};
+     tx.onabort=fail;
+    }catch{fail()}finally{db.close()}
+   }
+  })
+ }
+ function message(s,txt,choose=false){
+  if(!live(s))return;
+  s.panel.hidden=false;s.panel.querySelector('p').textContent=txt;
+  s.panel.querySelector('.choose').hidden=!choose;
+  s.panel.querySelector('code').hidden=!choose;
+ }
+ async function verify(s,bytes,fromFile){
+  if(!live(s))return;
+  if(bytes?.byteLength!==size){message(s,'文件不匹配。请选择下方单文件试玩版，无需解压或改名。',true);return}
+  message(s,'正在本机核对游戏文件…');
+  if(!window.crypto?.subtle){message(s,'请使用安全连接打开农场助手，再导入游戏。');return}
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(!live(s))return;
+  if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!==sha){
+   message(s,'文件内容与指定版本不符，请重新选择。',true);return
+  }
+  let stored=true;
+  if(fromFile){
+   message(s,'正在保存到这台设备…');
+   try{await storage(s,bytes)}catch{stored=false}
+  }
+  if(!live(s))return;
+  try{if(stored)localStorage.setItem(flag,sha);else localStorage.removeItem(flag)}catch{}
+  if(!stored){
+   message(s,'浏览器未能保留文件。本次仍可游玩，下次需要重新选择。',true);
+   s.panel.querySelector('code').hidden=true;
+   const play=s.panel.querySelector('.choose');
+   play.textContent='仅本次游玩';play.onclick=()=>{play.onclick=null;mount(s,bytes)};
+   return
+  }
+  mount(s,bytes)
+ }
+ function mount(s,bytes){
+  if(!live(s))return;
+  const f=s.frame;
+  message(s,'正在启动《'+name+'》…');
+  function fail(){
+   if(!live(s))return;
+   clearTimeout(s.timer);s.watch?.disconnect();
+   message(s,'游戏暂时无法启动。请返回大厅后重试，或检查浏览器是否支持 WebGL 2。')
+  }
+  s.timer=setTimeout(fail,45000);
+  f.onerror=fail;
+  f.onload=()=>{
+   if(!live(s))return;
+   try{
+    if(f.contentWindow.location.href!==s.url)return;
+    URL.revokeObjectURL(s.url);s.url='';
+    const doc=f.contentDocument,loading=doc.getElementById('loading'),game=doc.getElementById('game');
+    const hud=doc.getElementById('hud'),shade=doc.getElementById('shade'),progress=doc.getElementById('progress');
+    if(doc.querySelector('meta[name="escape-build"]')?.content!==build||!loading||!game||!hud||!shade||!progress)return fail();
+    function sync(){
+     if(!live(s))return;
+     if(progress.hidden&&!loading.hidden)return fail();
+     if(!loading.hidden)return;
+     if(f.style.visibility!=='visible'){
+      clearTimeout(s.timer);s.panel.hidden=true;f.style.visibility='visible';
+      f.focus({preventScroll:true});f.contentWindow.focus()
+     }
+     s.home.hidden=!hud.hidden&&shade.hidden;
+    }
+    s.watch=new MutationObserver(sync);
+    for(const el of [loading,progress,hud,shade])s.watch.observe(el,{attributes:true,attributeFilter:['hidden']});
+    sync()
+   }catch{fail()}
+  };
+  // A fresh immutable copy prevents changes to an external file after validation.
+  s.url=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}));
+  f.src=s.url;
+  room.insertBefore(f,s.home)
+ }
+ async function startRace(trigger){
+  if(!trialMode()||closing||!room.hidden||roomFrame||session)return;
+  const frame=document.createElement('iframe'),home=document.createElement('button'),panel=document.createElement('div');
+  frame.id='teaFrame';frame.title=name;frame.dataset.trial=id;frame.style.visibility='hidden';
+  frame.allow='accelerometer; gyroscope';frame.referrerPolicy='no-referrer';
+  home.id='raceHome';home.hidden=true;home.type='button';home.setAttribute('aria-label','返回游戏大厅');
+  home.innerHTML='<span>'+icon('back')+'大厅</span>';home.onclick=leaveArcade;
+  panel.id='raceSetup';
+  panel.innerHTML='<article>'+cover.replaceAll('id="e','id="modal-e').replaceAll('url(#e','url(#modal-e')+
+    '<div class="details"><h2>'+name+'</h2><p role="status">正在检查本机游戏…</p><code hidden>Escape2012-CN13-v'+build+'.html</code><input type="file" hidden><button type="button" class="choose" hidden>选择本机文件</button><button type="button" class="return">返回大厅</button></div></article>';
+  const s=session={frame,home,panel};
+  roomFrame=frame;frameTrigger=trigger;cabinet.hidden=true;teaWait.hidden=true;
+  enterArcade();room.append(home,panel);
+  const input=panel.querySelector('input');
+  panel.querySelector('.return').onclick=leaveArcade;
+  panel.querySelector('.choose').onclick=()=>{if(live(s))input.click()};
+  input.onchange=async()=>{
+   const file=input.files?.[0];input.value='';
+   if(!live(s)||!file||s.busy)return;
+   if(file.size!==size){message(s,'请选择指定版本的 HTML 文件，约 53 MB。压缩包不能直接导入。',true);return}
+   s.busy=true;
+   try{message(s,'正在读取本机文件…');await verify(s,await file.arrayBuffer(),true)}
+   catch{message(s,'未能读取文件，请确认已下载到本机后重试。',true)}
+   finally{s.busy=false}
+  };
+  try{
+   const bytes=await storage(s);
+   if(bytes){await verify(s,bytes,false);return}
+  }catch{}
+  if(!live(s))return;
+  try{localStorage.removeItem(flag)}catch{}
+  message(s,'首次游玩请选择已下载的 HTML 文件。游戏只保存在当前浏览器，下次点卡片即可开始。',true)
+ }
+ function revoke(){
+  if(!session||trialMode())return;
+  drop();leaveArcade()
+ }
+ window.addEventListener('pagehide',()=>{if(session){drop();leaveArcade()}});
+ window.addEventListener('pageshow',revoke);
+ document.addEventListener('visibilitychange',revoke);
+ return {card,drop,revoke}
+})();
+
 const trials=[
  {id:'mistkeep',name:'雾岛守灯人',type:'策略塔防',color:'#ffd061',key:'farm.trial.mistkeep.1',cover:'cover.svg'},
  {id:'lantern-river',name:'灯河夜航',type:'单指躲避',color:'#ffca72',key:'farm.trial.lantern.1'},
@@ -878,6 +1097,7 @@ function trialMode(){
 function refreshTrials(){
  const zone=$('#trialShelf');
  if(!trialMode()){
+  racing.revoke();
   zone.hidden=true;zone.replaceChildren();
   if(roomFrame?.dataset.trial)leaveArcade();
   return;
@@ -896,6 +1116,7 @@ function refreshTrials(){
   }
   zone.hidden=false;
  }
+ racing.card();
  for(const item of trials){
   let state;
   try{state=JSON.parse(localStorage.getItem(item.key))}catch{}
@@ -967,7 +1188,7 @@ async function cacheTea(){
  const version=$('#hub footer').textContent;
  async function keep(path,marker){
   const key=new URL(path,location.href);
-  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130':path.startsWith('bobabloom/')?version:version+'-trial-r2');
+  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race1':path.startsWith('bobabloom/')?version:version+'-trial-r2');
   const saved=await cache.match(key);
   if(saved?.url===fresh.href)return;
   const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
@@ -997,6 +1218,7 @@ function enterArcade(){
 function leaveArcade(){
  if(closing||room.hidden)return;
  closing=true;edgeStart=null;
+ if(roomFrame?.dataset.trial==='escape2012')racing.drop(false);
  const trigger=roomFrame?frameTrigger:document.querySelector('[data-pocket="'+spec.id+'"]');
  if(roomFrame){
   roomFrame.inert=true;
