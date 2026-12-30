@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "announcements": [
+    {
+      "id": "N20261231001",
+      "title": "2027 元旦活动公告",
+      "template": "farmNYNotice",
+      "audience": "newyear",
+      "enabled": true,
+      "priority": 100,
+      "startsAt": "2026-12-30T23:10:00+08:00",
+      "expiresAt": "2026-12-31T07:00:00+08:00",
+      "legacyId": "newyear-2027-activity"
+    },
+    {
+      "id": "N20261227001",
+      "title": "优化导入闹钟逻辑",
+      "template": "alarmNoticeDialog",
+      "audience": "all",
+      "enabled": true,
+      "priority": 20,
+      "startsAt": "2026-12-27T00:00:00+08:00",
+      "expiresAt": null,
+      "legacyId": "alarm-weekday-dec27"
+    }
+  ]
+}
