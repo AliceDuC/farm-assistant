@@ -79,23 +79,7 @@ function editAlarmPlan(items){
  };
 }
 
-(()=>{
- if(window.self!==window.top)return;
- // Only change this ID when publishing a new announcement.
- const noticeId='alarm-weekday-dec27';
- const key='farmDismissedAnnouncement';
- const d=$('alarmNoticeDialog');
- try{if(localStorage.getItem(key)===noticeId)return}catch{}
- $("alarmNoticeClose").onclick=()=>d.close();
- d.addEventListener('close',()=>{
-  try{localStorage.setItem(key,noticeId)}catch{}
- });
- function show(){
-  if(!$('farmGuide').hidden){setTimeout(show,500);return}
-  d.showModal();
- }
- show();
-})();
+;
 
 </script><style>#settingsCard .alarmSettingsRow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;margin-bottom:0}#settingsCard .alarmSettingsRow label{margin:0 0 2px}#settingsCard .alarmSettingsRow :is(a,button){box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;text-align:center;white-space:normal;word-break:normal;overflow-wrap:normal;min-height:44px;padding:10px 8px;font-size:15px;line-height:1.4;display:flex;align-items:center;justify-content:center}</style><style>#alarmSelectDialog{max-height:85dvh;overflow:auto}.alarmEditRow{display:grid;gap:5px;padding:10px 0;border-bottom:1px solid #8884}.alarmEditRow input{width:100%;box-sizing:border-box;min-width:0}</style><style>#alarmSelectDialog .alarmSelectHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}#alarmSelectDialog .alarmSelectHeading h2{margin:0}#alarmSelectDialog #alarmEditButton{width:auto;min-width:64px;flex:none;padding:7px 14px;margin:0;font-size:14px}#alarmSelectDialog [hidden]{display:none!important}#alarmSelectDialog .alarmEditLine{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:16px}#alarmSelectDialog .alarmEditLine .editNode{width:auto;flex:none;padding:2px 0;margin:0;color:inherit;font-weight:700;text-decoration:underline;background:transparent;border:0;border-radius:0}#alarmSelectDialog .alarmEditFields{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin-top:8px}#alarmSelectDialog .alarmEditFields input{appearance:auto;-webkit-appearance:auto;display:block;width:100%;min-width:0;max-width:100%;height:44px;padding:6px;box-sizing:border-box;font-size:15px;color:inherit}#alarmSelectDialog .alarmEditRow{padding:14px 0}</style><style>#alarmSelectDialog .alarmEditFields{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;padding:10px 0 2px;align-items:center}#alarmSelectDialog .alarmEditFields input{appearance:none;-webkit-appearance:none;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;height:42px;padding:0 8px!important;font-size:14px;line-height:normal;color:inherit!important;-webkit-text-fill-color:currentColor;text-align:center;display:block;overflow:hidden}#alarmSelectDialog .alarmEditFields input::-webkit-date-and-time-value{min-height:0;text-align:center;color:inherit;margin:0}#alarmSelectDialog .alarmEditFields input::-webkit-datetime-edit{padding:0;color:inherit}#alarmSelectDialog .alarmEditFields input::-webkit-calendar-picker-indicator{margin:0;padding:0}#alarmSelectDialog .alarmEditRow{padding:12px 0}#alarmSelectDialog .alarmEditLine .editNode{ text-underline-offset:4px}</style><style>#alarmSelectDialog .alarmNodePanel{display:grid;gap:8px}#alarmSelectDialog .alarmNodePanel .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0}#alarmSelectDialog .alarmNodePanel select,#alarmSelectDialog .alarmNodePanel input,#alarmSelectDialog .alarmNodePanel button{width:100%;min-width:0;box-sizing:border-box;margin:0;color:inherit;font-size:14px}#alarmSelectDialog .alarmNodePanel input{-webkit-text-fill-color:currentColor}#alarmSelectDialog .alarmNodePanel button{padding:10px 4px}</style><style>#alarmSelectDialog .alarmNodePanel input[type=time]{color:#243b2c!important;-webkit-text-fill-color:#243b2c!important;width:100%!important;max-width:100%;min-width:0;height:auto;box-sizing:border-box!important;appearance:none;-webkit-appearance:none;text-align:center}html[data-farm-mode=dark] #alarmSelectDialog .alarmNodePanel input[type=time]{color:#e4eee5!important;-webkit-text-fill-color:#e4eee5!important}html[data-farm-theme=christmas] #alarmSelectDialog .alarmNodePanel input[type=time]{color:var(--fest-text)!important;-webkit-text-fill-color:var(--fest-text)!important}#alarmSelectDialog .alarmNodePanel input[type=time]::-webkit-date-and-time-value{color:inherit;-webkit-text-fill-color:inherit;text-align:center;margin:0}#alarmSelectDialog .alarmNodePanel input[type=time]::-webkit-datetime-edit{color:inherit;-webkit-text-fill-color:inherit;padding:0}</style><style>#alarmSelectDialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#alarmSelectDialog .alarmEditRow{grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:start}#alarmSelectDialog .alarmEditRow .farmOrdinal{grid-column:1;grid-row:1;padding-top:3px}#alarmSelectDialog .alarmEditLine,#alarmSelectDialog .alarmNodePanel{grid-column:2;grid-row:1}.farmOrdinal{flex:none;font-weight:700}.alarmNode .farmOrdinal{margin-right:6px}</style><script>function lockAlarmScroll(dialog){const y=window.scrollY,b=document.body,old={position:b.style.position,top:b.style.top,width:b.style.width,overflow:b.style.overflow};b.style.position='fixed';b.style.top=-y+'px';b.style.width='100%';b.style.overflow='hidden';dialog.addEventListener('close',()=>{Object.assign(b.style,old);window.scrollTo(0,y)},{once:true})}</script><style>html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}</style><style>
 #betaDrawer{position:fixed;inset:0 auto 0 0;width:min(79vw,360px);padding:max(22px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;background:#e9eee5;color:#243b2c;z-index:90;visibility:hidden}html[data-farm-mode=dark] #betaDrawer{background:#17231c;color:#e4eee5}html[data-farm-theme=christmas] #betaDrawer{background:var(--fest-bg);color:var(--fest-text)}#betaDrawer button{flex:none;text-align:left;background:transparent;border:0;color:inherit}#betaDrawer .betaTool{display:flex;align-items:center;gap:12px;padding:12px 8px;font-weight:600}#betaDrawer .betaTool svg{width:22px;height:22px}#betaHistory{overflow:auto;min-height:0;flex:1;scrollbar-width:none;overscroll-behavior:contain}#betaHistory button{display:block;width:100%;padding:12px 8px}#betaHistory small{display:block;margin-top:4px}#betaDrawer #betaNew{background:#386b4c;color:white;border-radius:28px;align-self:flex-start;padding:12px 20px;font-weight:700}#betaDrawer #betaSearch{width:100%;margin:6px 0}#betaDrawer [hidden]{display:none!important}main{transition:transform .25s ease}html.betaOpen main{transform:translateX(min(79vw,360px));background:#f4f7ef;border-radius:26px;box-shadow:-8px 0 30px #0002}html.betaOpen[data-farm-mode=dark] main{background:#17231c}html.betaOpen[data-farm-theme=christmas] main{background:var(--fest-bg)}html.betaOpen #betaDrawer{visibility:visible}html.betaOpen,html.betaOpen body{overflow:hidden;overscroll-behavior:none}#betaShade{position:fixed;inset:0 0 0 min(79vw,360px);z-index:100;background:#0002}#betaShade[hidden]{display:none}#betaHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}#betaHeader button{flex:none;border:0;background:transparent;font-size:24px;padding:6px 10px}#betaHeader strong{font-size:17px}#betaGenerate{width:100%;margin:8px 0 12px}#betaDrawer .betaRecord{display:flex;align-items:center;gap:2px}#betaDrawer .betaRecord>button:first-child{flex:1;min-width:0}#betaDrawer .betaRecord>button:last-child{width:auto;padding:10px}#betaDrawer .betaRecord.current{background:#789b7930;border-radius:12px}
@@ -881,4 +865,157 @@ html[data-farm-dev=on][data-farm-theme=newyear] #farmNYNoticeEntry{display:block
 #farmNYNotice .nyNoticeRow{display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:12px;align-items:start}#farmNYNotice .nyNoticeThumb{display:block;width:100%;aspect-ratio:160/114;box-sizing:border-box;margin:4px 0 0;border-radius:8px;border:1px solid #b9965555;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#111c30}#farmNYNotice .nyNoticeShot0{background-image:url('./assets/newyear/notice-0680.webp?v=2')}#farmNYNotice .nyNoticeShot1{background-image:url('./assets/newyear/notice-0686.webp?v=2')}#farmNYNotice .nyNoticeShot2{background-image:url('./assets/newyear/notice-0688.webp?v=2')}#farmNYNotice .nyNoticeShot3{background-image:url('./assets/newyear/notice-0704.webp?v=3');background-size:contain;background-color:#f5f1e6}#farmNYNotice .nyNoticeRow p{margin:0;min-width:0;overflow-wrap:anywhere}#farmNYNotice h3{clear:both}#farmNYNotice .nyNoticeClose{clear:both}#farmNYNotice h2{font-size:25px;margin:6px 0 12px}#farmNYNotice h3{font-size:15px;margin:18px 0 6px}#farmNYNotice p{font-size:14px;line-height:1.7;margin:6px 0;color:#e1d6bf}
 #farmNYNotice .nyNoticeKicker{font-size:11px;letter-spacing:.2em}#farmNYNotice .nyNoticeClose{width:100%;margin-top:20px;padding:11px;border-radius:12px;border:1px solid #b99655;background:#e9c57e;color:#382a15;font:inherit}
 html[data-farm-mode=light] #farmNYNotice{background:#f7f1e4;color:#8e6729}html[data-farm-mode=light] #farmNYNotice p{color:#66563d}
-</style><script>(()=>{const root=document.documentElement,anchor=document.getElementById('farmNYDayPreview');if(!anchor)return;const b=document.createElement('button');b.id='farmNYNoticeEntry';b.type='button';b.textContent='2027 元旦活动公告';anchor.before(b);const d=document.createElement('dialog');d.id='farmNYNotice';d.setAttribute('aria-labelledby','farmNYNoticeTitle');d.innerHTML='<div class="nyNoticeKicker">HAPPY NEW YEAR · 2027</div><h2 id="farmNYNoticeTitle">新岁启程，万物生长</h2><p>新的一年即将到来，农场也准备了一场属于你的新年庆典。欢迎在不同的时间回到农场，感受节日的变化。</p><h3>12月31日 · 静候新年</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot0" role="img" aria-label="12月31日 · 静候新年真实截图预览"></span><p>元旦主题于12月30日23:10提前启用，跨年倒计时同步开启。早上7点迎来新年欢迎界面与轻柔音效。下午5点，夜幕降临，五彩烟花将点亮农场。</p></div><h3>跨年零点 · 欢庆2027</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot1" role="img" aria-label="跨年零点 · 欢庆2027真实截图预览"></span><p>最后60秒进入特别倒计时，零点迎来专属庆祝动画与音乐。更多惊喜，留到新年到来的那一刻。</p></div><h3>1月1日 · 新年的第一天</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot2" role="img" aria-label="1月1日 · 新年的第一天真实截图预览"></span><p>早上7点至下午5点，彩色气球与两首新年音乐陪伴你开启新的一年。夜晚烟花再次绽放。错过零点的朋友也可以重看庆典。</p></div><h3>1月2日 · 节日尾声</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot3" role="img" aria-label="1月2日 · 节日尾声真实截图预览"></span><p>早上7点后，庆典动画与音乐结束；元旦主题配色保留至1月3日零点。</p></div><p>以上时间均为北京时间。节日期间，种植规划与闹钟功能照常使用。</p><button class="nyNoticeClose" type="button">期待新年</button>';document.body.append(d);const isTutorial=()=>window.farmTutorial===true||root.dataset.farmTutorial==='on'||root.dataset.farmExperience==='tutorial';if(isTutorial())return;const eligible=()=>!isTutorial()&&(root.dataset.farmDev==='on'||root.hasAttribute('data-farm-ny-lock'))&&root.dataset.farmTheme==='newyear';const inWindow=()=>{const n=window.farmNYClock?.()??Date.now();return n>=Date.UTC(2026,11,30,15,10)&&n<Date.UTC(2026,11,30,23)};const noticeId='newyear-2027-activity';const noticeKey='farmDismissedNewYearNotice';let seen=false;try{seen=localStorage.getItem(noticeKey)===noticeId||localStorage.getItem('farmNYNotice2027Dismissed')==='1'||localStorage.getItem('farmNYNotice2027PublicDismissed')==='1'}catch{}function sync(){if(!eligible()||!inWindow()){if(d.open)d.close();return}if(!seen&&!d.open&&!document.hidden&&!document.querySelector('dialog[open]')&&!document.getElementById('farmGameLayer')){d.showModal();seen=true}}b.onclick=()=>{if(eligible()&&inWindow()&&!d.open){d.showModal();seen=true}};d.querySelector('button').onclick=()=>{seen=true;try{localStorage.setItem(noticeKey,noticeId)}catch{}d.close()};d.addEventListener('cancel',e=>e.preventDefault());setInterval(()=>{b.style.display=eligible()&&inWindow()?'block':'none';sync()},250);sync()})();</script>
+</style><script>(()=>{const root=document.documentElement,anchor=document.getElementById('farmNYDayPreview');if(!anchor)return;const b=document.createElement('button');b.id='farmNYNoticeEntry';b.type='button';b.textContent='2027 元旦活动公告';anchor.before(b);const d=document.createElement('dialog');d.id='farmNYNotice';d.setAttribute('aria-labelledby','farmNYNoticeTitle');d.innerHTML='<div class="nyNoticeKicker">HAPPY NEW YEAR · 2027</div><h2 id="farmNYNoticeTitle">新岁启程，万物生长</h2><p>新的一年即将到来，农场也准备了一场属于你的新年庆典。欢迎在不同的时间回到农场，感受节日的变化。</p><h3>12月31日 · 静候新年</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot0" role="img" aria-label="12月31日 · 静候新年真实截图预览"></span><p>元旦主题于12月30日23:10提前启用，跨年倒计时同步开启。早上7点迎来新年欢迎界面与轻柔音效。下午5点，夜幕降临，五彩烟花将点亮农场。</p></div><h3>跨年零点 · 欢庆2027</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot1" role="img" aria-label="跨年零点 · 欢庆2027真实截图预览"></span><p>最后60秒进入特别倒计时，零点迎来专属庆祝动画与音乐。更多惊喜，留到新年到来的那一刻。</p></div><h3>1月1日 · 新年的第一天</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot2" role="img" aria-label="1月1日 · 新年的第一天真实截图预览"></span><p>早上7点至下午5点，彩色气球与两首新年音乐陪伴你开启新的一年。夜晚烟花再次绽放。错过零点的朋友也可以重看庆典。</p></div><h3>1月2日 · 节日尾声</h3><div class="nyNoticeRow"><span class="nyNoticeThumb nyNoticeShot3" role="img" aria-label="1月2日 · 节日尾声真实截图预览"></span><p>早上7点后，庆典动画与音乐结束；元旦主题配色保留至1月3日零点。</p></div><p>以上时间均为北京时间。节日期间，种植规划与闹钟功能照常使用。</p><button class="nyNoticeClose" type="button">期待新年</button>';document.body.append(d);})();</script>
+
+<style>
+#farmNoticeManageRow{display:none}
+html[data-farm-dev=on] #farmNoticeManageRow{display:grid}
+#farmNoticeManageRow button{width:100%;min-height:42px}
+#farmNoticeManageDialog{box-sizing:border-box;width:min(92vw,460px);max-height:80dvh;overflow:auto;border:1px solid #899b91;border-radius:20px;padding:18px;background:#f8faf6;color:#243b2c}
+#farmNoticeManageDialog::backdrop{background:#0008}
+html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3eee5;border-color:#52685a}
+#farmNoticeManageDialog .farmNoticeList{display:grid;gap:10px}
+#farmNoticeManageDialog .farmNoticeItem{border:1px solid #889a9070;border-radius:14px;padding:12px;display:grid;gap:7px}
+#farmNoticeManageDialog .farmNoticeMeta{font-size:12px;line-height:1.55;opacity:.75;overflow-wrap:anywhere}
+#farmNoticeManageDialog .farmNoticeTop{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#farmNoticeManageDialog .farmNoticeTop strong{font-size:15px}
+#farmNoticeManageDialog .farmNoticeTop span{font-size:12px;white-space:nowrap}
+#farmNoticeManageDialog .farmNoticeItem button{justify-self:start;width:auto;padding:7px 14px;min-height:36px}
+#farmNoticeManageDialog .farmNoticeHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#farmNoticeManageDialog .farmNoticeHeading button{width:auto;min-height:36px}
+#farmNoticeManageDialog [hidden]{display:none!important}
+</style>
+<script>
+(()=>{
+ if(window.self!==window.top||window.farmTutorial)return;
+ const root=document.documentElement;
+ const key='farmNoticeReadIdsV1';
+ const catalogUrl='announcements.json';
+ let catalog=null,read=new Set(),loadError='',viewing=null,reading=false;
+ const currentTime=()=>Date.now();
+ const noticeTime=n=>n.audience==='newyear'&&typeof window.farmNYClock==='function'?window.farmNYClock():currentTime();
+ const validDate=v=>v===null||v===undefined||typeof v==='string'&&Number.isFinite(Date.parse(v));
+ const isExpired=(n,t)=>!!n.expiresAt&&t>=Date.parse(n.expiresAt);
+ const isStarted=(n,t)=>!n.startsAt||t>=Date.parse(n.startsAt);
+ const timeLabel=v=>v?new Date(v).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' 北京时间':'长期有效';
+ const isEligible=n=>n.audience==='all'||n.audience==='newyear'&&root.dataset.farmTheme==='newyear'&&(root.dataset.farmDev==='on'||root.hasAttribute('data-farm-ny-lock'));
+ const isActive=n=>n.enabled&&isStarted(n,noticeTime(n))&&!isExpired(n,noticeTime(n));
+ function readSaved(){
+  try{
+   const v=JSON.parse(localStorage.getItem(key)||'[]');
+   if(Array.isArray(v))for(const id of v)if(typeof id==='string')read.add(id);
+   if(localStorage.getItem('farmDismissedAnnouncement')==='alarm-weekday-dec27')read.add('N20261227001');
+   if(localStorage.getItem('farmDismissedNewYearNotice')==='newyear-2027-activity'||localStorage.getItem('farmNYNotice2027Dismissed')==='1'||localStorage.getItem('farmNYNotice2027PublicDismissed')==='1')read.add('N20261231001');
+  }catch{}
+ }
+ function saveRead(){
+  try{localStorage.setItem(key,JSON.stringify([...read]))}catch{}
+ }
+ function markRead(id){
+  if(!id||read.has(id))return;
+  read.add(id);saveRead();render();
+ }
+ function setupDialogs(){
+  if(!catalog)return;
+  for(const n of catalog){
+   const d=document.getElementById(n.template);
+   if(!d||d.dataset.farmNoticeBound)return;
+   d.dataset.farmNoticeBound='1';
+   d.addEventListener('close',()=>{if(viewing===n.id){viewing=null;markRead(n.id)}queueMicrotask(maybeShow)});
+   if(n.template==='alarmNoticeDialog'){
+    const close=document.getElementById('alarmNoticeClose');
+    if(close)close.onclick=()=>d.close();
+   }
+   if(n.template==='farmNYNotice'){
+    const close=d.querySelector('.nyNoticeClose');
+    if(close)close.onclick=()=>d.close();
+    d.addEventListener('cancel',e=>e.preventDefault());
+   }
+  }
+ }
+ function openNotice(n){
+  const d=document.getElementById(n.template);
+  if(!d||d.open||document.querySelector('dialog[open]'))return false;
+  try{viewing=n.id;d.showModal();return true}catch{viewing=null;return false}
+ }
+ function maybeShow(){
+  if(!catalog||reading||document.hidden||document.getElementById('farmGuide')?.hidden===false||document.getElementById('farmGameLayer')||document.querySelector('dialog[open]'))return;
+  const item=catalog.find(n=>isActive(n)&&isEligible(n)&&!read.has(n.id)&&document.getElementById(n.template));
+  if(item)openNotice(item);
+ }
+ function syncManualEntry(){
+  const b=document.getElementById('farmNYNoticeEntry');
+  if(!b)return;
+  const n=catalog?.find(x=>x.template==='farmNYNotice');
+  b.style.display=n&&isActive(n)&&isEligible(n)?'block':'none';
+  b.onclick=()=>{if(n&&isActive(n)&&isEligible(n))openNotice(n)};
+ }
+ function status(n){
+  const now=currentTime();
+  return !n.enabled?'已停用':!isStarted(n,now)?'未开始':isExpired(n,now)?'已过期':'有效期内';
+ }
+ const card=document.getElementById('settingsCard');
+ const manager=document.createElement('dialog');
+ manager.id='farmNoticeManageDialog';
+ manager.setAttribute('aria-label','公告管理');
+ const heading=document.createElement('div');heading.className='farmNoticeHeading';
+ const title=document.createElement('strong');title.textContent='公告管理 · 只读';
+ const close=document.createElement('button');close.type='button';close.textContent='关闭';close.onclick=()=>manager.close();
+ heading.append(title,close);
+ const list=document.createElement('div');list.className='farmNoticeList';
+ manager.append(heading,list);document.body.append(manager);
+ if(card){
+  const row=document.createElement('div');row.id='farmNoticeManageRow';row.className='themeRow';
+  const label=document.createElement('label');label.textContent='公告管理';
+  const button=document.createElement('button');button.type='button';button.textContent='查看公告列表';
+  button.onclick=()=>{if(root.dataset.farmDev!=='on')return;render();manager.showModal()};
+  row.append(label,button);card.append(row);
+ }
+ function render(){
+  list.replaceChildren();
+  if(loadError){const p=document.createElement('p');p.textContent='公告目录加载失败：'+loadError;list.append(p);return}
+  if(!catalog){const p=document.createElement('p');p.textContent='正在读取公告目录…';list.append(p);return}
+  if(!catalog.length){const p=document.createElement('p');p.textContent='当前没有公告。';list.append(p);return}
+  for(const n of catalog){
+   const item=document.createElement('div');item.className='farmNoticeItem';
+   const top=document.createElement('div');top.className='farmNoticeTop';
+   const name=document.createElement('strong');name.textContent=n.title;
+   const state=document.createElement('span');state.textContent=status(n);
+   top.append(name,state);
+   const info=document.createElement('div');info.className='farmNoticeMeta';
+   info.textContent='编号：'+n.id+' · '+(n.audience==='newyear'?'元旦主题用户':'全体用户')+' · '+(read.has(n.id)?'已读':'未读')+'\n开始：'+(n.startsAt?timeLabel(n.startsAt):'立即')+'\n过期：'+timeLabel(n.expiresAt);
+   info.style.whiteSpace='pre-line';
+   const view=document.createElement('button');view.type='button';view.textContent='查看内容';
+   view.disabled=!document.getElementById(n.template);
+   view.onclick=()=>{if(root.dataset.farmDev!=='on')return;manager.close();openNotice(n)};
+   item.append(top,info,view);list.append(item);
+  }
+ }
+ async function load(){
+  if(reading)return;
+  reading=true;
+  try{
+   const response=await fetch(catalogUrl,{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();
+   if(data?.schemaVersion!==1||!Array.isArray(data.announcements))throw new Error('公告数据格式不匹配');
+   const ids=new Set();
+   const incoming=data.announcements.map(n=>{
+    if(!n||typeof n.id!=='string'||!/^N\d{11}$/.test(n.id)||ids.has(n.id)||typeof n.title!=='string'||typeof n.template!=='string'||!['all','newyear'].includes(n.audience)||typeof n.enabled!=='boolean'||!validDate(n.startsAt)||!validDate(n.expiresAt))throw new Error('公告配置无效');
+    ids.add(n.id);return n;
+   }).sort((a,b)=>(b.priority||0)-(a.priority||0));
+   catalog=incoming;loadError='';
+   readSaved();
+   const retained=new Set(incoming.filter(n=>n.enabled&&!isExpired(n,currentTime())).map(n=>n.id));
+   read=new Set([...read].filter(id=>retained.has(id)));
+   saveRead();
+   setupDialogs();
+  }catch(e){loadError=String(e?.message||e);catalog=null}
+  finally{reading=false;render();syncManualEntry();maybeShow()}
+ }
+ window.addEventListener('pageshow',()=>{syncManualEntry();maybeShow()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncManualEntry();maybeShow()}});
+ setInterval(()=>{syncManualEntry();maybeShow()},1500);
+ render();load();
+})();
+</script>
