@@ -889,6 +889,29 @@ for(const type of ['touchstart','touchmove','touchend','touchcancel']){
 // Same-origin iframe for full-screen games. The lobby stays mounted on return.
 const teaPlay=$('#teaPlay'),teaWait=$('#teaWait'),cabinet=$('#cabinet');
 let roomFrame=null,frameTrigger=null;
+// The hub, the purple arcade cabinet and full-screen games share one document theme.
+const barMeta=document.querySelector('meta[name=theme-color]');
+function syncArcadeBar(){
+ const hubColor=getComputedStyle(document.documentElement).getPropertyValue('--hub-bg').trim();
+ let color=hubColor;
+ if(!room.hidden){
+  if(!roomFrame)color='#282243';
+  else if(roomFrame.style.visibility==='visible'){
+   const doc=roomFrame.contentDocument;
+   const tint=doc?.querySelector('meta[name=theme-color]')?.content;
+   // Rainbud has a cyan sky on phones and a green margin on tall screens.
+   if(roomFrame.dataset.trial==='rainbud'&&doc?.getElementById('art')?.getBoundingClientRect().top<=1)color='#8dd8df';
+   else if(roomFrame.dataset.trial==='escape2012')color='#343434';
+   else color=/^#[0-9a-f]{6}$/i.test(tint)?tint:'#2a2456';
+  }else if(!teaWait.hidden)color='#2a2456';
+ }
+ if(barMeta.content!==color)barMeta.content=color;
+}
+window.addEventListener('resize',()=>{
+ if(!room.hidden&&roomFrame?.dataset.trial==='rainbud')requestAnimationFrame(syncArcadeBar);
+});
+new MutationObserver(syncArcadeBar).observe(document.documentElement,{attributes:true,attributeFilter:['data-farm-theme','data-farm-mode']});
+syncArcadeBar();
 // Private, local-only trial. Do not add it to the downloadable trials/cache manifest.
 // The exact standalone build is pinned because it runs in the farm's origin.
 const racing=(()=>{
@@ -1039,7 +1062,7 @@ const racing=(()=>{
      if(progress.hidden&&!loading.hidden)return fail();
      if(!loading.hidden)return;
      if(f.style.visibility!=='visible'){
-      clearTimeout(s.timer);s.panel.hidden=true;f.style.visibility='visible';
+      clearTimeout(s.timer);s.panel.hidden=true;f.style.visibility='visible';syncArcadeBar();
       f.focus({preventScroll:true});f.contentWindow.focus()
      }
      s.home.hidden=!hud.hidden&&shade.hidden;
@@ -1166,7 +1189,7 @@ function openEmbedded(trigger,trial=null){
   if(!frame.contentDocument?.querySelector(ready)){
    status.textContent=trial?'试玩版未能加载，请联网后重试。':'茶车未能加载，请联网后重试。';return
   }
-  teaWait.hidden=true;frame.style.visibility='visible';frame.focus({preventScroll:true});
+  teaWait.hidden=true;frame.style.visibility='visible';syncArcadeBar();frame.focus({preventScroll:true});
   if(trial)frame.contentWindow.focus()
  };
  frame.src=(trial?.id||'bobabloom')+'/index.html';
@@ -1202,7 +1225,7 @@ async function cacheTea(){
  const version=$('#hub footer').textContent;
  async function keep(path,marker){
   const key=new URL(path,location.href);
-  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race4':path.startsWith('bobabloom/')?version:version+'-trial-r2');
+  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race4-bar1':path.startsWith('bobabloom/')?version:version+'-trial-r2');
   const saved=await cache.match(key);
   if(saved?.url===fresh.href)return;
   const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
@@ -1226,7 +1249,7 @@ cacheTea().catch(()=>{});
 function enterArcade(){
  hub.inert=true;
  document.documentElement.style.overflow='hidden';
- room.hidden=false;room.style.transition='none';room.style.transform='';
+ room.hidden=false;syncArcadeBar();room.style.transition='none';room.style.transform='';
  if(!reduced()&&room.animate)room.animate([{transform:'translateX(12%)',opacity:.6},{transform:'translateX(0)',opacity:1}],{duration:175,easing:'ease-out'});
 }
 function leaveArcade(){
@@ -1240,7 +1263,7 @@ function leaveArcade(){
  }
  release();mode='hub';game=null;refresh();background=null;
  const done=()=>{
-   clearTimeout(exitTimer);room.hidden=true;room.style.transform='';room.style.transition='';
+   clearTimeout(exitTimer);room.hidden=true;syncArcadeBar();room.style.transform='';room.style.transition='';
    hub.inert=false;document.documentElement.style.overflow='';closing=false;
    if(roomFrame){
     roomFrame.remove();roomFrame=null;frameTrigger=null;teaWait.hidden=true;cabinet.hidden=false;refreshTea();refreshTrials();
