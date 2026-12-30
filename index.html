@@ -891,7 +891,7 @@ html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3ee
  const root=document.documentElement;
  const key='farmNoticeReadIdsV1';
  const catalogUrl='announcements.json';
- let catalog=null,read=new Set(),loadError='',viewing=null,reading=false;
+ let catalog=null,read=new Set(),loadError='',viewing=null,viewingManual=false,reading=false;
  const currentTime=()=>Date.now();
  const noticeTime=n=>n.audience==='newyear'&&typeof window.farmNYClock==='function'?window.farmNYClock():currentTime();
  const validDate=v=>v===null||v===undefined||typeof v==='string'&&Number.isFinite(Date.parse(v));
@@ -915,13 +915,19 @@ html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3ee
   if(!id||read.has(id))return;
   read.add(id);saveRead();render();
  }
+ function pruneRead(){
+  if(!catalog)return;
+  const live=new Set(catalog.filter(n=>n.enabled&&!isExpired(n,currentTime())).map(n=>n.id));
+  const kept=new Set([...read].filter(id=>live.has(id)));
+  if(kept.size!==read.size){read=kept;saveRead();render()}
+ }
  function setupDialogs(){
   if(!catalog)return;
   for(const n of catalog){
    const d=document.getElementById(n.template);
    if(!d||d.dataset.farmNoticeBound)continue;
    d.dataset.farmNoticeBound='1';
-   d.addEventListener('close',()=>{if(viewing===n.id){viewing=null;markRead(n.id)}queueMicrotask(maybeShow)});
+   d.addEventListener('close',()=>{if(viewing===n.id){viewing=null;viewingManual=false;markRead(n.id)}queueMicrotask(maybeShow)});
    if(n.template==='alarmNoticeDialog'){
     const close=document.getElementById('alarmNoticeClose');
     if(close)close.onclick=()=>d.close();
@@ -933,10 +939,15 @@ html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3ee
    }
   }
  }
- function openNotice(n){
+ function openNotice(n,manual=false){
   const d=document.getElementById(n.template);
   if(!d||d.open||document.querySelector('dialog[open]'))return false;
-  try{viewing=n.id;d.showModal();return true}catch{viewing=null;return false}
+  try{viewing=n.id;viewingManual=manual;d.showModal();return true}catch{viewing=null;viewingManual=false;return false}
+ }
+ function closeExpired(){
+  if(!catalog||!viewing||viewingManual)return;
+  const n=catalog.find(x=>x.id===viewing);
+  if(n&&(!isActive(n)||!isEligible(n))){const d=document.getElementById(n.template);if(d?.open)d.close()}
  }
  function maybeShow(){
   if(!catalog||reading||document.hidden||document.getElementById('farmGuide')?.hidden===false||document.getElementById('farmGameLayer')||document.querySelector('dialog[open]'))return;
@@ -948,7 +959,7 @@ html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3ee
   if(!b)return;
   const n=catalog?.find(x=>x.template==='farmNYNotice');
   b.style.display=n&&isActive(n)&&isEligible(n)?'block':'none';
-  b.onclick=()=>{if(n&&isActive(n)&&isEligible(n))openNotice(n)};
+  b.onclick=()=>{if(n&&isActive(n)&&isEligible(n))openNotice(n,true)};
  }
  function status(n){
   const now=currentTime();
@@ -987,7 +998,7 @@ html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3ee
    info.style.whiteSpace='pre-line';
    const view=document.createElement('button');view.type='button';view.textContent='查看内容';
    view.disabled=!document.getElementById(n.template);
-   view.onclick=()=>{if(root.dataset.farmDev!=='on')return;manager.close();openNotice(n)};
+   view.onclick=()=>{if(root.dataset.farmDev!=='on')return;manager.close();openNotice(n,true)};
    item.append(top,info,view);list.append(item);
   }
  }
@@ -1015,7 +1026,7 @@ html[data-farm-mode=dark] #farmNoticeManageDialog{background:#1f2e26;color:#e3ee
  }
  window.addEventListener('pageshow',()=>{syncManualEntry();maybeShow()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncManualEntry();maybeShow()}});
- setInterval(()=>{syncManualEntry();maybeShow()},1500);
+ setInterval(()=>{pruneRead();closeExpired();syncManualEntry();maybeShow()},1500);
  render();load();
 })();
 </script>
