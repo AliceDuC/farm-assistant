@@ -96,8 +96,11 @@ function file(side, f) {
   return v;
 }
 const engine = process.env.ENGINE === 'firefox' ? 'firefox' : 'chromium';
+const headed = process.env.HEADED === '1';
+const density = Number(process.env.NATIVE_DPR || 1);
+if (![1, 2, 3].includes(density)) throw Error('Unsupported native pixel density');
 const browser = await { chromium, firefox }[engine].launch({
-  headless: true,
+  headless: !headed,
   ...(engine === 'chromium' && process.env.USE_FULL_CHROMIUM === '1'
     ? { channel: 'chromium' }
     : {}),
@@ -529,7 +532,7 @@ const sampleAnimations = async (p, phase = 400) => {
 async function run(cfg, side, controlPass = false) {
   const c = await browser.newContext({
     viewport: views[cfg.view],
-    deviceScaleFactor: 1,
+    deviceScaleFactor: density,
     isMobile: engine === 'chromium' && cfg.view !== 'desktop',
     hasTouch: cfg.view !== 'desktop',
     serviceWorkers: 'block',
@@ -1359,7 +1362,8 @@ async function worker() {
         process.env.GITHUB_SHA || git('rev-parse', 'HEAD').toString().trim(),
       browser: engine + ' ' + browser.version(),
       actualHardware: false,
-      renderer:
+      nativePixelRatio: density,
+      renderer: headed ? 'Browser with a real window on a private Linux X display' :
         engine === 'chromium'
           ? process.env.USE_FULL_CHROMIUM === '1'
             ? 'Chromium unified-headless (full binary)'

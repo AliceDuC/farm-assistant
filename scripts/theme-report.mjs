@@ -147,6 +147,16 @@ fs.writeFileSync(
     rows.join('') +
     '</tbody></table></html>',
 );
+// Actual iframe paint state is reported separately; matching r9 is not the same thing as inheriting the host.
+function tutorialAppearance(x) {
+  return ['tutorial-live-frame', 'tutorial-embedded-settings'].flatMap(scene => {
+    const current=x.candidateResult.samples.find(s=>s.name===scene)?.frame;
+    if(!current)return [];
+    const old=x.r9.samples.find(s=>s.name===scene)?.frame;
+    const capture=v=>v?{theme:v.theme,mode:v.mode,visibleNodes:v.nodes}:null;
+    return [{scene,baseline:capture(old),candidate:capture(current),matchesHost:current.theme===x.theme&&current.mode===x.mode}];
+  });
+}
 const shard = all.map((x) => ({
   id: x.id,
   theme: x.theme,
@@ -164,6 +174,7 @@ const shard = all.map((x) => ({
   events: [...(x.r9.events || []), ...(x.candidateResult.events || [])],
   r9: x.r9.samples.length,
   current: x.candidateResult.samples.length,
+  tutorialAppearance: tutorialAppearance(x),
   resolvedRoles: Object.keys(x.candidateResult.roleAudit?.values || {}).length,
   roleContrast: x.candidateResult.roleAudit?.profile || [],
   paintProbe:

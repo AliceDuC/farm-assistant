@@ -1,0 +1,53 @@
+name: Isolated native window diagnostics (not a release gate)
+on:
+  push:
+    branches: [theme-visual-equivalence]
+    paths: ['.github/workflows/theme-native-display.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        density: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/newyear/audio/
+      - run: git fetch --no-tags --depth=1 --filter=blob:none origin 4384ce698b39a03be9e540579737a9d124ddaf5e
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium --no-shell
+      - run: sudo apt-get install -y xvfb xauth fonts-noto-cjk fonts-dejavu-core fonts-noto-color-emoji
+      - name: Exact screenshots on an isolated real window, r9 against itself and the candidate
+        shell: bash
+        env:
+          CASE: '^classic-dark-landscape-default$|^newyear-light-desktop-default$|^garden-dark-landscape-default$'
+          STAGES: 'profile,alarms,touch'
+          HEADED: '1'
+          USE_FULL_CHROMIUM: '1'
+          NATIVE_DPR: ${{ matrix.density }}
+          WORKERS: '1'
+          CONTROLS: '0'
+        run: |
+          failed=0
+          for side in self candidate; do
+            unset BASELINE_CONTROL
+            if [ "$side" = self ]; then export BASELINE_CONTROL=1; fi
+            export EVIDENCE="native-diagnostic/$side"
+            xvfb-run -a --server-args="-screen 0 1600x1000x24 -nolisten tcp" node scripts/theme-visual-check.mjs || failed=1
+            node scripts/theme-report.mjs "$EVIDENCE" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'native-window-dpr-${{ matrix.density }}', path: native-diagnostic, retention-days: 3}

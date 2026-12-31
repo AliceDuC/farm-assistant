@@ -1,7 +1,7 @@
 {
   "scope": {
     "games/*": "The separately designed games and arcade lobby preserve original art, not brandable dashboard controls.",
-    "install.html": "Standalone public install guide uses system light/dark, independent of the application state."
+    "install.html": "The six legacy palettes preserve the standalone installation guide’s original system light/dark appearance. Registered author palettes share the app catalog and are verified separately by the installation checker and actual offline navigation."
   },
   "scriptPaints": {
     "fd9af3c8e787096d6517e798ef9456322c08e201ee1704d1abab4c855a3836c2": {

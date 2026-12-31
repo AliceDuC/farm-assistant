@@ -90,6 +90,14 @@ for (const r of rows) {
     failures.push(
       key + ': semantic type, contrast or per-view paint evidence missing',
     );
+  if (t === 'r9' || t === 'probe') {
+    const frames=r.tutorialAppearance||[];
+    const names=new Set(frames.map(f=>f.scene));
+    if(frames.length!==2||!['tutorial-live-frame','tutorial-embedded-settings'].every(n=>names.has(n))||
+      frames.some(f=>!f.candidate?.visibleNodes||(t==='probe' ? !f.matchesHost||f.baseline!==null :
+        !f.baseline?.visibleNodes||f.baseline.theme!==f.candidate.theme||f.baseline.mode!==f.candidate.mode)))
+      failures.push(key+': tutorial iframe paint inheritance/equivalence not verified');
+  }
   if (
     !r.pass ||
     r.missing.length ||
@@ -202,6 +210,11 @@ const md = [
           x.diffs +
           '|',
       ),
+    '',
+    '### 教程继承要分两件事',
+    '',
+    '普通主题在北京时间 2026-12-25 12:00 的 r9 教程是独立的沙盒实例。宿主为田园深色时，内页与嵌套设置实际为圣诞浅色；候选如实保留这一旧行为，而非暗改基准。matrix.json 中的 tutorialAppearance 逐状态记录宿主与两端实测主题、明暗和可见节点数。',
+    '新增的变量主题单独验收：打开实战页和内部设置后必须真正继承宿主。跨日期、系统外观改变时的嵌套设置保持测试另见同一提交的 service-worker-evidence。',
     '',
     '打开对应证据包的 report.html，可离线并排查看原图、候选图、差图和状态数据。',
     '',
