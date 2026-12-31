@@ -1,5 +1,5 @@
 // Shared, synchronous, same-origin palette catalog and typed registry for both app and installation guide.
-(function prepareThemeRegistry(keys){
+(function prepareThemeRegistry(keys,templates){
  const core=['bg','surface','text','muted','border','control','primary','on-primary','accent'];
  const inherits={raised:'surface',inset:'control',divider:'border',selected:'control','selected-text':'accent',output:'accent',link:'accent',focus:'accent','control-track':'border','control-thumb':'surface','chart-warm':'primary','chart-cool':'accent','edit-surface':'control','edit-text':'text','edit-border':'border','tutorial-mark':'accent'};
  const constants={'bg-image':'none','surface-image':'none','primary-image':'none',overlay:'rgba(0,0,0,.5)','shadow-color':'rgba(0,0,0,.18)',radius:'20px','radius-scale':'1',shadow:'0 8px 40px var(--theme-shadow-color)','disabled-opacity':'.45'};
@@ -41,7 +41,6 @@
   else {for(const [k,v]of Object.entries(found[mode]))root.style.setProperty('--theme-'+k,v);root.setAttribute('data-farm-palette',id)}
   active=state;return !!found;
  }
- Object.defineProperty(window,'FarmThemePalettes',{value:Object.freeze({register,apply,has:id=>data.has(id),list:()=>[...data].map(([id,x])=>({id,label:x.label})),snapshot:id=>data.get(id)||null})});
- const templates = Object.freeze(/* farm-palette-catalog */{});
+ Object.defineProperty(window,'FarmThemePalettes',{value:Object.freeze({register,apply,has:id=>data.has(id),list:()=>[...data].map(([id,x])=>({id,label:x.label})),snapshot:id=>data.get(id)||null,forTutorial:()=>'('+prepareThemeRegistry.toString()+')('+JSON.stringify(keys)+',{});'})});
  for(const [id,definition]of Object.entries(templates))register(id,definition);
-})(["bg","surface","raised","inset","control","text","muted","border","divider","accent","primary","on-primary","selected","selected-text","output","link","focus","overlay","shadow-color","control-track","control-thumb","chart-warm","chart-cool","edit-surface","edit-text","edit-border","tutorial-mark","radius","radius-scale","shadow","disabled-opacity","bg-image","surface-image","primary-image"]);
+})(["bg","surface","raised","inset","control","text","muted","border","divider","accent","primary","on-primary","selected","selected-text","output","link","focus","overlay","shadow-color","control-track","control-thumb","chart-warm","chart-cool","edit-surface","edit-text","edit-border","tutorial-mark","radius","radius-scale","shadow","disabled-opacity","bg-image","surface-image","primary-image"],Object.freeze(/* farm-palette-catalog */{}));

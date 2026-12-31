@@ -181,7 +181,7 @@ export async function assertTestPalette(page, scene, mode, state) {
       scene === 'tutorial-embedded-settings') &&
     (await doc.locator('html').getAttribute('data-farm-theme')) !== id
   )
-    throw Error('Native tutorial did not inherit registered palette');
+    throw Error('Native tutorial did not inherit registered palette: '+JSON.stringify(await doc.locator('html').evaluate(el=>({theme:el.dataset.farmTheme,mode:el.dataset.farmMode,palette:el.dataset.farmPalette,registered:window.FarmThemePalettes?.list(),tutorial:el.dataset.farmTutorial,hostSelection:window.farmTutorialPalette,selection:document.getElementById('farmTheme')?.value,locked:el.hasAttribute('data-farm-ny-lock'),childUTC:new Date(Date.now()).toISOString(),registrySource:document.getElementById('farmPaletteRegistry')?.getAttribute('src')}))));
   for (const [q, prop, key] of checks[scene] || []) {
     const expected = key === 'link' ? palette[mode].accent : palette[mode][key];
     const rendered = await doc.locator(q).all();

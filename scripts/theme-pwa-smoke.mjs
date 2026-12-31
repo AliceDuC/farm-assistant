@@ -155,6 +155,28 @@ try {
         await page.locator('html').getAttribute('data-farm-palette'),
         id,
       );
+      // A native srcdoc tutorial has an opaque origin and its own calendar/isolated storage.
+      // Even if the frame believes the mandatory public New Year window is active at midnight,
+      // the host's selected author palette (including requested light mode) must remain authoritative.
+      await page.locator('#betaMenu').click();
+      await page.locator('#betaTools button').filter({hasText:'使用教程'}).click();
+      const frameNode=page.locator('iframe.guideNative');
+      const frame=await (await frameNode.elementHandle()).contentFrame();
+      await frame.locator('html[data-farm-tutorial=on]').waitFor({state:'attached'});
+      await frame.waitForFunction(()=>!!document.getElementById('farmDisplayMode'));
+      const hostClock=await page.evaluate(()=>Date.now());
+      await frame.evaluate(()=>{Date.now=()=>Date.UTC(2026,11,31,16,12)});
+      await page.locator('#guideNext').click();
+      await frame.waitForFunction(id=>document.documentElement.dataset.farmTheme===id&&document.documentElement.dataset.farmMode==='light'&&window.farmTutorialPalette?.id===id,id);
+      const isolated=await frame.evaluate(()=>({origin:self.origin,theme:document.documentElement.dataset.farmTheme,mode:document.documentElement.dataset.farmMode,catalog:document.getElementById('farmPaletteRegistry').getAttribute('src'),ink:getComputedStyle(document.documentElement).getPropertyValue('--theme-text').trim(),childClock:Date.now()}));
+      assert.equal(isolated.origin,'null');
+      assert.equal(isolated.catalog,null,'The native opaque document must not depend on a second catalog fetch');
+      assert.equal(isolated.ink,palette.light.text);
+      assert.equal(isolated.childClock,Date.UTC(2026,11,31,16,12));
+      assert.equal(await page.evaluate(()=>Date.now()),hostClock);
+      assert.ok(!(await frameNode.getAttribute('sandbox')).includes('allow-same-origin'));
+      out.push({case:'native-tutorial-isolation',hostClock,isolated});
+      await page.locator('#guideClose').click();
     }
     online = false;
     await context.setOffline(true);
