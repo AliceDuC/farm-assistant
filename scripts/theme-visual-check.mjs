@@ -1154,6 +1154,7 @@ const selected = tasks.filter(
     (x) => !process.env.CASE || new RegExp(process.env.CASE).test(x.id),
   ),
   summary = [];
+if(!selected.length)throw Error('No test configurations matched CASE; there is no visual verdict');
 let jobs = [...selected],
   workers = Math.max(1, Math.min(6, Number(process.env.WORKERS) || 1));
 const must = [
@@ -1337,6 +1338,10 @@ async function worker() {
           }
         }
       }
+    if (!b.samples.length || (cfg.theme !== probeID && !a.samples.length)) {
+      r.pass = false;
+      r.errors.push('No visible screenshots were captured on a required side; an empty stage filter is not a passing run');
+    }
     if (missing.length) {
       r.pass = false;
       r.errors.push('Missing expected actual scenes: ' + missing.join(', '));

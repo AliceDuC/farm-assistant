@@ -150,6 +150,8 @@ try {
         .locator('#farmUnifiedMenu [role=option]')
         .filter({ hasText: palette.label })
         .click();
+      const display=page.locator('#farmDisplayMode');const mi=await display.evaluate(e=>Array.from(e.options).filter(o=>!o.disabled&&!o.hidden).findIndex(o=>o.value==='system'));assert.ok(mi>=0);
+      await page.locator('#farmDisplayModeUnified').click();await page.locator('#farmUnifiedMenu [role=option]').nth(mi).click();
       await page.locator('#settingsClose').click();
       assert.equal(
         await page.locator('html').getAttribute('data-farm-palette'),
@@ -176,6 +178,17 @@ try {
       assert.equal(await page.evaluate(()=>Date.now()),hostClock);
       assert.ok(!(await frameNode.getAttribute('sandbox')).includes('allow-same-origin'));
       out.push({case:'native-tutorial-isolation',hostClock,isolated});
+      await page.locator('#guideDots button').last().click();
+      await frame.locator('#betaTools button').filter({hasText:'设置'}).click();
+      assert.ok(await frame.locator('#settingsClose').isVisible());
+      const currentStep=()=>page.locator('#guideDots button[aria-current="page"]').getAttribute('aria-label');
+      const before=await currentStep();assert.equal(before,'其他功能');await page.emulateMedia({colorScheme:'dark'});
+      await page.waitForFunction(()=>document.documentElement.dataset.farmMode==='dark');
+      await frame.waitForFunction(()=>document.documentElement.dataset.farmMode==='dark',null,{timeout:5000});
+      const osChange=await frame.evaluate(()=>({theme:document.documentElement.dataset.farmTheme,mode:document.documentElement.dataset.farmMode,ink:getComputedStyle(document.documentElement).getPropertyValue('--theme-text').trim()}));
+      out.push({case:'live-system-mode-in-open-tutorial',beforeStep:before,osChange});
+      assert.equal(osChange.mode,'dark');assert.equal(osChange.ink,palette.dark.text);assert.equal(await currentStep(),before);assert.ok(await frame.locator('#settingsClose').isVisible(),'Appearance change closed an in-progress embedded dialog');
+
       await page.locator('#guideClose').click();
     }
     online = false;
