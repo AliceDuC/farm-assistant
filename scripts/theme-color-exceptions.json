@@ -225,5 +225,11 @@
     "--s": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
     "--t": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
     "--x": "festSnow per-flake CSS custom property supplied in JS cssText, never user data"
+  },
+  "svgArt": {
+    "f5425144a6ed96c307fea4229f5138e5c53c5850741eef6bd0adc5eec6102449": {
+      "count": 1,
+      "reason": "Original garden title emblem: gold, jade and carved petal illustration; not a public button color."
+    }
   }
 }

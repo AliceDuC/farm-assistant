@@ -19,20 +19,25 @@ jobs:
           sparse-checkout: |
             /*
             !/assets/newyear/audio/
+      - run: git fetch --no-tags --depth=1 --filter=blob:none origin 4384ce698b39a03be9e540579737a9d124ddaf5e
       - uses: actions/setup-node@v4
         with: {node-version: '22', cache: npm}
       - run: npm ci --ignore-scripts
-      - run: node scripts/check-theme.mjs
+      - run: npm run test:theme
   visual:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 5
       matrix:
         theme: [classic, christmas, newyear, garden, minimal, spring, theme-visual-probe]
         mode: [light, dark]
+        include:
+          - {theme: public-calendar, mode: portrait}
+          - {theme: public-calendar, mode: landscape}
+          - {theme: public-calendar, mode: desktop}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +55,9 @@ jobs:
       - name: Actual visible views, strict pixels and resolved styles
         run: node scripts/theme-visual-check.mjs
         env:
-          CASE: ^${{ matrix.theme }}-${{ matrix.mode }}-
+          CASE: ${{ matrix.theme == 'public-calendar' && format('-{0}$', matrix.mode) || format('^{0}-{1}-', matrix.theme, matrix.mode) }}
+          EVENTS: ${{ matrix.theme == 'public-calendar' && '1' || '0' }}
+          CONTROLS: ${{ matrix.theme != 'public-calendar' && '1' || '0' }}
           WORKERS: 2
           PROBE: ${{ matrix.theme == 'theme-visual-probe' && '1' || '0' }}
       - name: Index the unfiltered results and PNG/CSS evidence
