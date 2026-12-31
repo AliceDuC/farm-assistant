@@ -50,7 +50,21 @@ jobs:
           - {theme: public-calendar, mode: landscape}
           - {theme: public-calendar, mode: desktop}
           - {theme: firefox-calendar, mode: portrait}
-          - {theme: firefox-reference, mode: three-views}
+          - {theme: firefox-classic, mode: complete, filter: '^classic-'}
+          - {theme: firefox-christmas, mode: complete, filter: '^christmas-'}
+          - {theme: firefox-newyear, mode: complete, filter: '^newyear-'}
+          - {theme: firefox-garden, mode: complete, filter: '^garden-'}
+          - {theme: firefox-spring, mode: complete, filter: '^spring-'}
+          - {theme: firefox-minimal-blue, mode: complete, filter: '^minimal-.*-blue$'}
+          - {theme: firefox-minimal-cyan, mode: complete, filter: '^minimal-.*-cyan$'}
+          - {theme: firefox-minimal-green, mode: complete, filter: '^minimal-.*-green$'}
+          - {theme: firefox-minimal-lime, mode: complete, filter: '^minimal-.*-lime$'}
+          - {theme: firefox-minimal-yellow, mode: complete, filter: '^minimal-.*-yellow$'}
+          - {theme: firefox-minimal-orange, mode: complete, filter: '^minimal-.*-orange$'}
+          - {theme: firefox-minimal-pink, mode: complete, filter: '^minimal-.*-pink$'}
+          - {theme: firefox-minimal-magenta, mode: complete, filter: '^minimal-.*-magenta$'}
+          - {theme: firefox-minimal-purple, mode: complete, filter: '^minimal-.*-purple$'}
+          - {theme: firefox-minimal-neutral, mode: complete, filter: '^minimal-.*-neutral$'}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,12 +85,12 @@ jobs:
       - name: Actual visible views, strict pixels and resolved styles
         run: node scripts/theme-visual-check.mjs
         env:
-          CASE: ${{ matrix.filter || matrix.theme == 'firefox-reference' && '^(classic-dark-landscape-default|newyear-light-portrait-default|minimal-dark-desktop-neutral)$' || contains(matrix.theme, 'calendar') && format('-{0}$', matrix.mode) || format('^{0}-{1}-', matrix.theme, matrix.mode) }}
+          CASE: ${{ matrix.filter || contains(matrix.theme, 'calendar') && format('-{0}$', matrix.mode) || format('^{0}-{1}-', matrix.theme, matrix.mode) }}
           ENGINE: ${{ startsWith(matrix.theme, 'firefox-') && 'firefox' || 'chromium' }}
           EVENTS: ${{ contains(matrix.theme, 'calendar') && '1' || '0' }}
           CONTROLS: ${{ (!contains(matrix.theme, 'calendar') && !startsWith(matrix.theme, 'firefox-')) && '1' || '0' }}
           USE_FULL_CHROMIUM: '1'
-          WORKERS: 2
+          WORKERS: 1 # Active browser/output is isolated; concurrent shards run on different VMs.
           PROBE: ${{ matrix.theme == 'theme-visual-probe' && '1' || '0' }}
       - name: Index the unfiltered results and PNG/CSS evidence
         if: always()

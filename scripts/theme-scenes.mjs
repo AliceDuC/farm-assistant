@@ -1,66 +1,641 @@
 // Use only controls in the product. No showModal(), toggling hidden, forced clicks or synthetic class changes.
-export async function tour(p, capture, options={}){
- const sel=q=>p.locator(q).first(),show=async q=>await sel(q).isVisible(),tap=async q=>{await sel(q).click({timeout:4000});};
- const tool=t=>'#betaTools button:has-text("'+t+'")';
- const drawer=async()=>{if(!await p.locator('html').evaluate(e=>e.classList.contains('betaOpen')))await tap('#betaMenu');};
- const settings=async()=>{await drawer();await tap(tool('设置'));};
- const sample=async(name,q,assert)=>{await sel(q).waitFor({state:'visible',timeout:4000});if(name==='planner-folded'||name==='planner-expanded')await p.waitForFunction(()=>!document.querySelector('#farmPlanInputs').style.height);await sel(q).evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));if(assert){let success=false;for(let n=0;n<25;n++){if(await sel(q).evaluate(assert)){success=true;break}await p.waitForTimeout(60)}if(!success)throw Error('Wrong state: '+name+' '+q);}if(name==='planner-folded'||name==='planner-expanded')await p.waitForFunction(()=>!document.querySelector('#farmPlanInputs').style.height);await capture(name,q);};
- const failed=[],seen=new Set(), group=async(name,work,initial=false)=>{if(process.env.STAGES&&!process.env.STAGES.split(',').includes(name))return;try{if(!initial){const url=new URL(p.url());url.searchParams.set('visual-scenario',name);await p.goto(url.href,{waitUntil:'load'});await p.evaluate(async()=>{await document.fonts.ready;scrollTo({top:0,behavior:'instant'})}); if(options.afterReload)await options.afterReload();if(await show('#alarmNoticeDialog[open]'))await tap('#alarmNoticeClose');if(await show('#farmNYNotice[open]'))await tap('#farmNYNotice .nyNoticeClose');}await work();}catch(e){failed.push(name+': '+String(e));if(process.env.TRACE_STEPS)console.log('BLOCKED',name,String(e).slice(0,160))}};
- await group('plan',async()=>{
- if(await show('#alarmNoticeDialog[open]')){await sample('alarm-announcement','#alarmNoticeClose');await tap('#alarmNoticeClose')}
- if(await show('#farmNYNotice[open]')){await sample('newyear-auto-announcement','#farmNYNotice .nyNoticeClose');await tap('#farmNYNotice .nyNoticeClose')}
- await sample('home','#betaMenu');await sample('planner-inputs','#pc');
- await tap('#farmPlanInputs .farmFoldToggle');await sample('planner-folded','#farmPlanInputs .farmFoldToggle',e=>e.closest('#farmPlanInputs').classList.contains('farmModuleFolded'));
- await tap('#farmPlanInputs .farmFoldToggle');await sample('planner-expanded','#pc');
- await sample('planner-results','#farmPlanEdit');await tap('#farmPlanEdit');await sample('planner-editing','#farmPlanEdit',e=>e.textContent==='完成调整'&&e.closest('#po').classList.contains('farmPlanEditing'));await tap('#farmPlanEdit');
- },true);
- await group('alarms',async()=>{await tap('#farmImportAlarms');await sample('alarm-setup','#alarmSetupContinue',e=>e.closest('dialog').open);
- await tap('#alarmSetupContinue');await sample('alarm-select','#alarmSelectCancel',e=>e.closest('dialog').open);
- const disabled=p.locator('#alarmSelectList input[type=checkbox]:disabled');if(await disabled.count())await sample('alarm-node-disabled','#alarmSelectList input:disabled',e=>e.disabled);await sample('alarm-node-checked','#alarmSelectList input:checked',e=>e.checked);await tap('#alarmEditButton');await sample('alarm-edit','#alarmSelectList .editNode');await tap('#alarmSelectList .editNode');await sample('alarm-node-time','#alarmSelectList .alarmNodePanel input[type=time]');await tap('#alarmSelectCancel');
- const toggles=p.locator('#alarmSelectList input[type="checkbox"]:enabled');if(await toggles.count()){await toggles.first().click();await sample('alarm-selection-toggled','#alarmSelectList input[type="checkbox"]:enabled');}
- await tap('#alarmSelectCancel');});
- await group('history',async()=>{await tap('#farmPlanSave');await p.waitForFunction(()=>!document.querySelector('#farmPlanInputs').style.height&&!document.documentElement.classList.contains('farmFoldMotion'));await drawer();await sample('drawer','#betaNew');
- await sample('history-saved','#betaHistory .betaRecord button');
- const record=sel('#betaHistory .betaRecord button');await record.click();await sample('historical-plan-reopened','#farmPlanEdit');await drawer();await tap('#betaHistory .betaRecord button:last-child');await sample('history-delete-cancelled','#betaHistory .betaRecord button');});
- await group('record-details',async()=>{const now=await p.evaluate(()=>Date.now());await p.evaluate(now=>{const k='farmHistoryV1',a=JSON.parse(localStorage.getItem(k)||'[]');a.unshift({planId:'qa-legacy-history',crop:16,duration:'16 小时',harvest:now+3600000,items:[{ms:now-3600000,label:'种植'},{ms:now+3600000,label:'收菜'}]});localStorage.setItem(k,JSON.stringify(a))},now);await drawer();await p.locator('#betaHistory .betaRecord button').filter({hasText:'16小时作物'}).first().click();await sample('legacy-record-details','#planHistory details[open] .historyDelete',e=>e.closest('details').dataset.key==='qa-legacy-history');await tap('#planHistory details[open] summary');await sample('legacy-record-folded','#planHistory details[data-key=qa-legacy-history] summary',e=>!e.parentElement.open);});
- await group('profile',async()=>{await drawer();await tap('#farmProfileEntry');await sample('profile','#farmProfileInput');
- await tap('#farmProfileReset');await sample('profile-reset','#farmProfileInput');
- const title=p.locator('#farmTitleChoices button').last();await title.click();await sample('titles-selected','#farmTitleChoices button[aria-pressed=true]');
- await sample('certification-badge','#farmProfileCard .farmAvatarV');await sample('special-title','#farmProfileTitlePreview .farmTitleChip');await tap('#farmProfileCancel');});
- await group('calculator',async()=>{await drawer();await tap(tool('成熟计算器'));await sample('calculator','#closeCalc',e=>e.closest('dialog').open);
- await sample('calculator-parameters','#crop');await tap('#closeCalc');
- });
- await group('settings',async()=>{await settings();await sample('settings','#farmThemeUnified');
- await tap('#farmThemeUnified');await sample('theme-menu-open','#farmUnifiedMenu [role="option"],#farmUnifiedMenu button');
- await p.keyboard.press('Escape');if(await sel('#farmThemeUnified').getAttribute('aria-expanded')==='true')await p.locator('#farmUnifiedMenu [aria-selected=true]').click();
- await sample('menu-closed','#farmThemeUnified',e=>e.getAttribute('aria-expanded')==='false');
- if(options.theme==='minimal'){await tap('#farmAccentUnified');await sample('minimal-accent-menu','#farmUnifiedMenu [role="option"],#farmUnifiedMenu button');await p.keyboard.press('Escape');if(await sel('#farmAccentUnified').getAttribute('aria-expanded')==='true')await p.locator('#farmUnifiedMenu [aria-selected=true]').click()}
- await tap('#farmHistorySettings summary');await sample('history-preferences','#farmHistoryLimitUnified');await tap('#farmHistorySettings summary');
- await sample('developer','#farmDevMode',e=>e.getAttribute('aria-checked')==='true');
- await sample('developer-deployment','#farmDeployLink');await tap('#farmNoticeManageRow button');
- await sample('notice-manager','#farmNoticeManageDialog .farmNoticeItem',e=>e.closest('dialog').open);
- await p.locator('#farmNoticeManageDialog .farmNoticeItem').filter({hasText:'优化导入闹钟逻辑'}).getByRole('button',{name:'查看内容'}).click();await sample('alarm-announcement-details','#alarmNoticeClose',e=>e.closest('dialog').open);await tap('#alarmNoticeClose');
- await tap('#farmNoticeManageRow button');await p.locator('#farmNoticeManageDialog .farmNoticeItem').filter({hasText:'2027 元旦活动公告'}).getByRole('button',{name:'查看内容'}).click();await sample('newyear-announcement-details','#farmNYNotice .nyNoticeClose',e=>e.closest('dialog').open);await tap('#farmNYNotice .nyNoticeClose');await tap('#settingsClose');
- if(options.theme==='newyear'&&await show('#farmNYNoticeEntry')){await tap('#farmNYNoticeEntry');await sample('newyear-read','#farmNYNotice .nyNoticeClose',e=>e.closest('dialog').open);await tap('.nyNoticeClose')}
- });
- await group('tutorial',async()=>{await drawer();await tap(tool('使用教程'));await p.frameLocator('iframe.guideNative').locator('html[data-farm-tutorial=on]').waitFor({state:'attached',timeout:12000});const intro=p.frameLocator('iframe.guideNative');if(!await intro.locator('#pc').isVisible()&&await intro.locator('#farmPlanInputs .farmFoldToggle[aria-expanded=false]').isVisible())await intro.locator('#farmPlanInputs .farmFoldToggle').click();await intro.locator('#pc').waitFor({state:'visible',timeout:12000});await p.frameLocator('iframe.guideNative').locator('html').evaluate(async e=>{await e.ownerDocument.fonts.ready});await sample('tutorial-dialog','#guideClose');await sample('tutorial-prev-disabled','#guidePrev',e=>e.disabled);
- const frame=p.frameLocator('iframe.guideNative');await frame.locator('#pc').waitFor({state:'visible',timeout:4500});await capture('tutorial-live-frame','iframe.guideNative',{frame:'iframe.guideNative',inner:'#pc'});
- await tap('#guideNext');await sample('tutorial-next','#guidePrev',e=>!e.disabled);await p.locator('#guideDots button').last().click();await frame.locator('#betaTools button').last().waitFor({state:'attached'});await frame.locator('#betaTools button').filter({hasText:'设置'}).click();await frame.locator('#settingsClose').waitFor({state:'visible'});await capture('tutorial-embedded-settings','iframe.guideNative',{frame:'iframe.guideNative',inner:'#settingsClose'});
- await tap('#guideClose');});
- await group('gestures',async()=>{await drawer();await tap(tool('设置'));const close=sel('#settingsClose');await close.focus();await sample('keyboard-focus','#settingsClose',e=>e===document.activeElement);const box=await close.boundingBox();if(!box)throw Error('Missing close button');await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await sample('pointer-pressed','#settingsClose',e=>e.matches(':active'));await p.mouse.up();});
- await group('motion',async()=>{const toggle=sel('#farmPlanInputs .farmFoldToggle');await toggle.scrollIntoViewIfNeeded();const height=()=>p.locator('#farmPlanInputs').evaluate(e=>e.getBoundingClientRect().height);const first=await height();await p.evaluate(()=>{const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window);let q=new Map(),n=0,now=performance.now();window.requestAnimationFrame=f=>{const i=-(++n);q.set(i,f);return i};window.cancelAnimationFrame=i=>{i<0?q.delete(i):caf(i)};window.__farmTestRaf={advance:steps=>{for(let i=0;i<steps;i++){now+=1000/60;const b=q;q=new Map();for(const f of b.values())f(now)}},end:()=>{window.requestAnimationFrame=raf;window.cancelAnimationFrame=caf;for(const f of q.values())raf(f);delete window.__farmTestRaf}};});
- try{await toggle.click();await p.evaluate(()=>window.__farmTestRaf.advance(8));const a=await height();await capture('fold-motion-early','#farmPlanInputs .farmFoldToggle');await p.evaluate(()=>window.__farmTestRaf.advance(12));const b=await height();await capture('fold-motion-late','#farmPlanInputs .farmFoldToggle');await p.evaluate(()=>window.__farmTestRaf.advance(12));const end=await height();if(!(first>a&&a>b&&b>end))throw Error('Fold failed to interpolate: '+[first,a,b,end]);}
- finally{await p.evaluate(()=>window.__farmTestRaf.end())}await toggle.click();await p.waitForFunction(()=>!document.querySelector('#farmPlanInputs').style.height);
- await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.mouse.move(75,150);await p.mouse.wheel(0,170);await p.waitForFunction(()=>scrollY>0);await capture('page-scrolled','body');await p.mouse.wheel(0,-340);await p.waitForFunction(()=>scrollY===0);await capture('page-scroll-returned','#betaMenu');});
- if(options.view!=='desktop')await group('touch',async()=>{let w=p.viewportSize().width;await p.locator('#betaMenu').tap();await sample('touch-drawer-open','#betaNew',e=>e.ownerDocument.documentElement.classList.contains('betaOpen'));const shade=await p.locator('#betaShade').boundingBox(),r=await p.locator('#betaDrawer').boundingBox();if(!shade||!r)throw Error('Actual touch scrim is unavailable');const x=Math.min(w-5,Math.max(r.x+r.width+10,shade.x+shade.width-12)),y=Math.max(shade.y+5,Math.min(100,shade.y+shade.height-5));const target=await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.id,[x,y]);if(target!=='betaShade')throw Error('Touch close is occluded: '+target);await p.touchscreen.tap(x,y);await p.waitForFunction(()=>!document.documentElement.classList.contains('betaOpen'));await sample('touch-drawer-dismissed','#betaMenu');});
- await group('public-controls',async()=>{
-  const toggle=sel('#farmPlanInputs .farmFoldToggle');if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
-  const busy=sel('#busyOn');await busy.check();await sample('busy-open','#busyAdd',e=>!e.closest('#busyPanel').hidden);const old=await p.locator('#busyRows input[type=time]').count();await tap('#busyAdd');if(await p.locator('#busyRows input[type=time]').count()!==old+2)throw Error('Busy-time row was not added');await sample('busy-added','#busyRows .row:last-child input[type=time]');await busy.uncheck();if(await p.locator('#busyAdd').isVisible())throw Error('Busy list did not fold');
-  await sel('#pm').selectOption('custom');const day=sel('div.row:has(+ #pt) select'),tm=sel('div.row:has(+ #pt) input[type=time]');await day.selectOption({index:0});await tm.fill('12:01');await tm.press('Tab');
-  await sample('plan-warning','#po p:has-text("无法按目标收菜")',e=>e.textContent.includes('推迟'));await sel('#pm').selectOption('regular');
-  const shortcut=sel('#alarmSetupCard>summary');if(!await p.locator('#alarmSetupCard').evaluate(e=>e.open))await shortcut.click();await sample('shortcut-expanded','#alarmSetupCard>summary',e=>e.parentElement.open);await shortcut.click();await sample('shortcut-collapsed','#alarmSetupCard>summary',e=>!e.parentElement.open);await shortcut.click();
- });
- await group('calc-controls',async()=>{await drawer();await tap(tool('成熟计算器'));const maturity=sel('#matureSlider');await maturity.focus();await maturity.press('Home');await maturity.press('ArrowRight');await sample('calculator-maturity-slider','#matureSlider',e=>Number(e.value)===1);await tap('#dry');await sample('calculator-water-empty','#waterSlider',e=>Number(e.value)===0);await tap('#full');await sample('calculator-water-full','#waterSlider',e=>Number(e.value)>0);await sel('#mode').selectOption('date');await sample('calculator-date-mode','div.row:has(+ #date) input[type=time]');await sel('#mode').selectOption('duration');await tap('#closeCalc');});
- await group('lobby',async()=>{await drawer();await tap('#farmGamesEntry');await sample('arcade-shell','#farmGameLayer iframe');const fr=p.frameLocator('#farmGameLayer iframe');await fr.locator('#hub').waitFor({state:'visible'});await capture('arcade-independent-art','#farmGameLayer iframe',{frame:'#farmGameLayer iframe',inner:'#hub'});});
- if(failed.length)throw Error(failed.join(' | '));
+export async function tour(p, capture, options = {}) {
+  const sel = (q) => p.locator(q).first(),
+    show = async (q) => await sel(q).isVisible(),
+    tap = async (q) => {
+      await sel(q).click({ timeout: 4000 });
+    };
+  const tool = (t) => '#betaTools button:has-text("' + t + '")';
+  const drawer = async () => {
+    if (
+      !(await p
+        .locator('html')
+        .evaluate((e) => e.classList.contains('betaOpen')))
+    )
+      await tap('#betaMenu');
+  };
+  const settings = async () => {
+    await drawer();
+    await tap(tool('设置'));
+  };
+  const sample = async (name, q, assert) => {
+    await sel(q).waitFor({ state: 'visible', timeout: 4000 });
+    if (name === 'planner-folded' || name === 'planner-expanded')
+      await p.waitForFunction(
+        () => !document.querySelector('#farmPlanInputs').style.height,
+      );
+    await sel(q).evaluate((e) =>
+      e.scrollIntoView({
+        block: 'center',
+        inline: 'nearest',
+        behavior: 'instant',
+      }),
+    );
+    if (assert) {
+      let success = false;
+      for (let n = 0; n < 25; n++) {
+        if (await sel(q).evaluate(assert)) {
+          success = true;
+          break;
+        }
+        await p.waitForTimeout(60);
+      }
+      if (!success) throw Error('Wrong state: ' + name + ' ' + q);
+    }
+    if (name === 'planner-folded' || name === 'planner-expanded')
+      await p.waitForFunction(
+        () => !document.querySelector('#farmPlanInputs').style.height,
+      );
+    await capture(name, q);
+  };
+  const failed = [],
+    seen = new Set(),
+    group = async (name, work, initial = false) => {
+      if (process.env.STAGES && !process.env.STAGES.split(',').includes(name))
+        return;
+      try {
+        if (!initial) {
+          const url = new URL(p.url());
+          url.searchParams.set('visual-scenario', name);
+          await p.goto(url.href, { waitUntil: 'load' });
+          await p.evaluate(async () => {
+            await document.fonts.ready;
+            scrollTo({ top: 0, behavior: 'instant' });
+          });
+          if (options.afterReload) await options.afterReload();
+          if (await show('#alarmNoticeDialog[open]'))
+            await tap('#alarmNoticeClose');
+          if (await show('#farmNYNotice[open]'))
+            await tap('#farmNYNotice .nyNoticeClose');
+        }
+        await work();
+      } catch (e) {
+        failed.push(name + ': ' + String(e));
+        if (process.env.TRACE_STEPS)
+          console.log('BLOCKED', name, String(e).slice(0, 160));
+      }
+    };
+  await group(
+    'plan',
+    async () => {
+      if (await show('#alarmNoticeDialog[open]')) {
+        await sample('alarm-announcement', '#alarmNoticeClose');
+        await tap('#alarmNoticeClose');
+      }
+      if (await show('#farmNYNotice[open]')) {
+        await sample(
+          'newyear-auto-announcement',
+          '#farmNYNotice .nyNoticeClose',
+        );
+        await tap('#farmNYNotice .nyNoticeClose');
+      }
+      await sample('home', '#betaMenu');
+      await sample('planner-inputs', '#pc');
+      await tap('#farmPlanInputs .farmFoldToggle');
+      await sample('planner-folded', '#farmPlanInputs .farmFoldToggle', (e) =>
+        e.closest('#farmPlanInputs').classList.contains('farmModuleFolded'),
+      );
+      await tap('#farmPlanInputs .farmFoldToggle');
+      await sample('planner-expanded', '#pc');
+      await sample('planner-results', '#farmPlanEdit');
+      await tap('#farmPlanEdit');
+      await sample(
+        'planner-editing',
+        '#farmPlanEdit',
+        (e) =>
+          e.textContent === '完成调整' &&
+          e.closest('#po').classList.contains('farmPlanEditing'),
+      );
+      await tap('#farmPlanEdit');
+    },
+    true,
+  );
+  await group('alarms', async () => {
+    await tap('#farmImportAlarms');
+    await sample(
+      'alarm-setup',
+      '#alarmSetupContinue',
+      (e) => e.closest('dialog').open,
+    );
+    await tap('#alarmSetupContinue');
+    await sample(
+      'alarm-select',
+      '#alarmSelectCancel',
+      (e) => e.closest('dialog').open,
+    );
+    const disabled = p.locator(
+      '#alarmSelectList input[type=checkbox]:disabled',
+    );
+    if (await disabled.count())
+      await sample(
+        'alarm-node-disabled',
+        '#alarmSelectList input:disabled',
+        (e) => e.disabled,
+      );
+    await sample(
+      'alarm-node-checked',
+      '#alarmSelectList input:checked',
+      (e) => e.checked,
+    );
+    if (options.view === 'desktop')
+      await sample(
+        'alarm-checkbox-hover',
+        '#alarmSelectList input[type=checkbox]:enabled',
+      );
+    await tap('#alarmEditButton');
+    await sample('alarm-edit', '#alarmSelectList .editNode');
+    await tap('#alarmSelectList .editNode');
+    await sample(
+      'alarm-node-time',
+      '#alarmSelectList .alarmNodePanel input[type=time]',
+    );
+    await tap('#alarmSelectCancel');
+    const toggles = p.locator(
+      '#alarmSelectList input[type="checkbox"]:enabled',
+    );
+    if (await toggles.count()) {
+      await toggles.first().click();
+      await sample(
+        'alarm-selection-toggled',
+        '#alarmSelectList input[type="checkbox"]:enabled',
+      );
+    }
+    await tap('#alarmSelectCancel');
+  });
+  await group('history', async () => {
+    await tap('#farmPlanSave');
+    await p.waitForFunction(
+      () =>
+        !document.querySelector('#farmPlanInputs').style.height &&
+        !document.documentElement.classList.contains('farmFoldMotion'),
+    );
+    await drawer();
+    await sample('drawer', '#betaNew');
+    await sample('history-saved', '#betaHistory .betaRecord button');
+    const record = sel('#betaHistory .betaRecord button');
+    await record.click();
+    await sample('historical-plan-reopened', '#farmPlanEdit');
+    await drawer();
+    await tap('#betaHistory .betaRecord button:last-child');
+    await sample('history-delete-cancelled', '#betaHistory .betaRecord button');
+  });
+  await group('record-details', async () => {
+    const now = await p.evaluate(() => Date.now());
+    await p.evaluate((now) => {
+      const k = 'farmHistoryV1',
+        a = JSON.parse(localStorage.getItem(k) || '[]');
+      a.unshift({
+        planId: 'qa-legacy-history',
+        crop: 16,
+        duration: '16 小时',
+        harvest: now + 3600000,
+        items: [
+          { ms: now - 3600000, label: '种植' },
+          { ms: now + 3600000, label: '收菜' },
+        ],
+      });
+      localStorage.setItem(k, JSON.stringify(a));
+    }, now);
+    await drawer();
+    await p
+      .locator('#betaHistory .betaRecord button')
+      .filter({ hasText: '16小时作物' })
+      .first()
+      .click();
+    await sample(
+      'legacy-record-details',
+      '#planHistory details[open] .historyDelete',
+      (e) => e.closest('details').dataset.key === 'qa-legacy-history',
+    );
+    await tap('#planHistory details[open] summary');
+    await sample(
+      'legacy-record-folded',
+      '#planHistory details[data-key=qa-legacy-history] summary',
+      (e) => !e.parentElement.open,
+    );
+  });
+  await group('profile', async () => {
+    await drawer();
+    await tap('#farmProfileEntry');
+    await sample('profile', '#farmProfileInput');
+    await tap('#farmProfileReset');
+    await sample('profile-reset', '#farmProfileInput');
+    const title = p.locator('#farmTitleChoices button').last();
+    await title.click();
+    await sample(
+      'titles-selected',
+      '#farmTitleChoices button[aria-pressed=true]',
+    );
+    await sample('certification-badge', '#farmProfileCard .farmAvatarV');
+    await sample('special-title', '#farmProfileTitlePreview .farmTitleChip');
+    await tap('#farmProfileCancel');
+  });
+  await group('calculator', async () => {
+    await drawer();
+    await tap(tool('成熟计算器'));
+    await sample('calculator', '#closeCalc', (e) => e.closest('dialog').open);
+    await sample('calculator-parameters', '#crop');
+    await tap('#closeCalc');
+  });
+  await group('settings', async () => {
+    await settings();
+    await sample('settings', '#farmThemeUnified');
+    await tap('#farmThemeUnified');
+    await sample(
+      'theme-menu-open',
+      '#farmUnifiedMenu [role="option"],#farmUnifiedMenu button',
+    );
+    await p.keyboard.press('Escape');
+    if (
+      (await sel('#farmThemeUnified').getAttribute('aria-expanded')) === 'true'
+    )
+      await p.locator('#farmUnifiedMenu [aria-selected=true]').click();
+    await sample(
+      'menu-closed',
+      '#farmThemeUnified',
+      (e) => e.getAttribute('aria-expanded') === 'false',
+    );
+    if (options.theme === 'minimal') {
+      await tap('#farmAccentUnified');
+      await sample(
+        'minimal-accent-menu',
+        '#farmUnifiedMenu [role="option"],#farmUnifiedMenu button',
+      );
+      await p.keyboard.press('Escape');
+      if (
+        (await sel('#farmAccentUnified').getAttribute('aria-expanded')) ===
+        'true'
+      )
+        await p.locator('#farmUnifiedMenu [aria-selected=true]').click();
+    }
+    await tap('#farmHistorySettings summary');
+    await sample('history-preferences', '#farmHistoryLimitUnified');
+    await tap('#farmHistorySettings summary');
+    await sample(
+      'developer',
+      '#farmDevMode',
+      (e) => e.getAttribute('aria-checked') === 'true',
+    );
+    await sample('developer-deployment', '#farmDeployLink');
+    await tap('#farmNoticeManageRow button');
+    await sample(
+      'notice-manager',
+      '#farmNoticeManageDialog .farmNoticeItem',
+      (e) => e.closest('dialog').open,
+    );
+    await p
+      .locator('#farmNoticeManageDialog .farmNoticeItem')
+      .filter({ hasText: '优化导入闹钟逻辑' })
+      .getByRole('button', { name: '查看内容' })
+      .click();
+    await sample(
+      'alarm-announcement-details',
+      '#alarmNoticeClose',
+      (e) => e.closest('dialog').open,
+    );
+    await tap('#alarmNoticeClose');
+    await tap('#farmNoticeManageRow button');
+    await p
+      .locator('#farmNoticeManageDialog .farmNoticeItem')
+      .filter({ hasText: '2027 元旦活动公告' })
+      .getByRole('button', { name: '查看内容' })
+      .click();
+    await sample(
+      'newyear-announcement-details',
+      '#farmNYNotice .nyNoticeClose',
+      (e) => e.closest('dialog').open,
+    );
+    await tap('#farmNYNotice .nyNoticeClose');
+    await tap('#settingsClose');
+    if (options.theme === 'newyear' && (await show('#farmNYNoticeEntry'))) {
+      await tap('#farmNYNoticeEntry');
+      await sample(
+        'newyear-read',
+        '#farmNYNotice .nyNoticeClose',
+        (e) => e.closest('dialog').open,
+      );
+      await tap('.nyNoticeClose');
+    }
+  });
+  if (options.theme === 'classic' || options.theme === 'theme-visual-probe')
+    await group('theme-switch', async () => {
+      await settings();
+      const choose = async (field, target, attr) => {
+        const select = sel('#' + field);
+        const eligible = await select.evaluate((e) =>
+          [...e.options]
+            .filter((o) => !o.hidden && !o.disabled)
+            .map((o) => o.value),
+        );
+        const i = eligible.indexOf(target);
+        if (i < 0) throw Error(field + ': missing menu option ' + target);
+        await tap('#' + field + 'Unified');
+        const choices = p.locator('#farmUnifiedMenu [role=option]');
+        if ((await choices.count()) !== eligible.length)
+          throw Error(field + ': menu model mismatch');
+        await choices.nth(i).click();
+        await p.waitForFunction(
+          ([attr, target]) => document.documentElement.dataset[attr] === target,
+          [attr, target],
+          { timeout: 4000 },
+        );
+      };
+      const opposite = options.mode === 'light' ? 'dark' : 'light';
+      await choose('farmTheme', 'garden', 'farmTheme');
+      if (
+        await p
+          .locator('html')
+          .evaluate(
+            (e) =>
+              e.hasAttribute('data-farm-palette') ||
+              e.style.getPropertyValue('--theme-primary'),
+          )
+      )
+        throw Error('Custom palette leaked into a legacy theme');
+      await choose('farmTheme', options.theme, 'farmTheme');
+      await choose('farmDisplayMode', opposite, 'farmMode');
+      await choose('farmDisplayMode', options.mode, 'farmMode');
+      if (
+        options.theme === 'theme-visual-probe' &&
+        !(await p
+          .locator('html')
+          .evaluate(
+            (e) =>
+              e.getAttribute('data-farm-palette') === 'theme-visual-probe' &&
+              e.style.getPropertyValue('--theme-primary'),
+          ))
+      )
+        throw Error(
+          'Registered palette did not survive a legacy/mode round trip',
+        );
+      await sample(
+        'settings-switch-roundtrip',
+        '#farmThemeUnified',
+        (e) => e.getAttribute('aria-expanded') === 'false',
+      );
+      await tap('#settingsClose');
+    });
+  await group('tutorial', async () => {
+    await drawer();
+    await tap(tool('使用教程'));
+    await p
+      .frameLocator('iframe.guideNative')
+      .locator('html[data-farm-tutorial=on]')
+      .waitFor({ state: 'attached', timeout: 12000 });
+    const intro = p.frameLocator('iframe.guideNative');
+    if (
+      !(await intro.locator('#pc').isVisible()) &&
+      (await intro
+        .locator('#farmPlanInputs .farmFoldToggle[aria-expanded=false]')
+        .isVisible())
+    )
+      await intro.locator('#farmPlanInputs .farmFoldToggle').click();
+    await intro.locator('#pc').waitFor({ state: 'visible', timeout: 12000 });
+    await p
+      .frameLocator('iframe.guideNative')
+      .locator('html')
+      .evaluate(async (e) => {
+        await e.ownerDocument.fonts.ready;
+      });
+    await sample('tutorial-dialog', '#guideClose');
+    await sample('tutorial-prev-disabled', '#guidePrev', (e) => e.disabled);
+    const frame = p.frameLocator('iframe.guideNative');
+    await frame.locator('#pc').waitFor({ state: 'visible', timeout: 4500 });
+    await capture('tutorial-live-frame', 'iframe.guideNative', {
+      frame: 'iframe.guideNative',
+      inner: '#pc',
+    });
+    await tap('#guideNext');
+    await sample('tutorial-next', '#guidePrev', (e) => !e.disabled);
+    await p.locator('#guideDots button').last().click();
+    await frame
+      .locator('#betaTools button')
+      .last()
+      .waitFor({ state: 'attached' });
+    await frame
+      .locator('#betaTools button')
+      .filter({ hasText: '设置' })
+      .click();
+    await frame.locator('#settingsClose').waitFor({ state: 'visible' });
+    await capture('tutorial-embedded-settings', 'iframe.guideNative', {
+      frame: 'iframe.guideNative',
+      inner: '#settingsClose',
+    });
+    await tap('#guideClose');
+  });
+  await group('gestures', async () => {
+    await drawer();
+    await tap(tool('设置'));
+    const close = sel('#settingsClose');
+    await close.focus();
+    await sample(
+      'keyboard-focus',
+      '#settingsClose',
+      (e) => e === document.activeElement,
+    );
+    const box = await close.boundingBox();
+    if (!box) throw Error('Missing close button');
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await p.mouse.down();
+    await sample('pointer-pressed', '#settingsClose', (e) =>
+      e.matches(':active'),
+    );
+    await p.mouse.up();
+  });
+  await group('motion', async () => {
+    const toggle = sel('#farmPlanInputs .farmFoldToggle');
+    await toggle.scrollIntoViewIfNeeded();
+    const height = () =>
+      p
+        .locator('#farmPlanInputs')
+        .evaluate((e) => e.getBoundingClientRect().height);
+    const first = await height();
+    await p.evaluate(() => {
+      const raf = window.requestAnimationFrame.bind(window),
+        caf = window.cancelAnimationFrame.bind(window);
+      let q = new Map(),
+        n = 0,
+        now = performance.now();
+      window.requestAnimationFrame = (f) => {
+        const i = -++n;
+        q.set(i, f);
+        return i;
+      };
+      window.cancelAnimationFrame = (i) => {
+        i < 0 ? q.delete(i) : caf(i);
+      };
+      window.__farmTestRaf = {
+        advance: (steps) => {
+          for (let i = 0; i < steps; i++) {
+            now += 1000 / 60;
+            const b = q;
+            q = new Map();
+            for (const f of b.values()) f(now);
+          }
+        },
+        end: () => {
+          window.requestAnimationFrame = raf;
+          window.cancelAnimationFrame = caf;
+          for (const f of q.values()) raf(f);
+          delete window.__farmTestRaf;
+        },
+      };
+    });
+    try {
+      await toggle.click();
+      await p.evaluate(() => window.__farmTestRaf.advance(8));
+      const a = await height();
+      await capture('fold-motion-early', '#farmPlanInputs .farmFoldToggle');
+      await p.evaluate(() => window.__farmTestRaf.advance(12));
+      const b = await height();
+      await capture('fold-motion-late', '#farmPlanInputs .farmFoldToggle');
+      await p.evaluate(() => window.__farmTestRaf.advance(12));
+      const end = await height();
+      if (!(first > a && a > b && b > end))
+        throw Error('Fold failed to interpolate: ' + [first, a, b, end]);
+    } finally {
+      await p.evaluate(() => window.__farmTestRaf.end());
+    }
+    await toggle.click();
+    await p.waitForFunction(
+      () => !document.querySelector('#farmPlanInputs').style.height,
+    );
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.mouse.move(75, 150);
+    await p.mouse.wheel(0, 170);
+    await p.waitForFunction(() => scrollY > 0);
+    await capture('page-scrolled', 'body');
+    await p.mouse.wheel(0, -340);
+    await p.waitForFunction(() => scrollY === 0);
+    await capture('page-scroll-returned', '#betaMenu');
+  });
+  if (options.view !== 'desktop')
+    await group('touch', async () => {
+      let w = p.viewportSize().width;
+      await p.locator('#betaMenu').tap();
+      await sample('touch-drawer-open', '#betaNew', (e) =>
+        e.ownerDocument.documentElement.classList.contains('betaOpen'),
+      );
+      const shade = await p.locator('#betaShade').boundingBox(),
+        r = await p.locator('#betaDrawer').boundingBox();
+      if (!shade || !r) throw Error('Actual touch scrim is unavailable');
+      const x = Math.min(
+          w - 5,
+          Math.max(r.x + r.width + 10, shade.x + shade.width - 12),
+        ),
+        y = Math.max(shade.y + 5, Math.min(100, shade.y + shade.height - 5));
+      const target = await p.evaluate(
+        ([x, y]) => document.elementFromPoint(x, y)?.id,
+        [x, y],
+      );
+      if (target !== 'betaShade')
+        throw Error('Touch close is occluded: ' + target);
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction(
+        () => !document.documentElement.classList.contains('betaOpen'),
+      );
+      await sample('touch-drawer-dismissed', '#betaMenu');
+    });
+  await group('public-controls', async () => {
+    const toggle = sel('#farmPlanInputs .farmFoldToggle');
+    if ((await toggle.getAttribute('aria-expanded')) === 'false')
+      await toggle.click();
+    const busy = sel('#busyOn');
+    await busy.check();
+    await sample(
+      'busy-open',
+      '#busyAdd',
+      (e) => !e.closest('#busyPanel').hidden,
+    );
+    const old = await p.locator('#busyRows input[type=time]').count();
+    await tap('#busyAdd');
+    if ((await p.locator('#busyRows input[type=time]').count()) !== old + 2)
+      throw Error('Busy-time row was not added');
+    await sample('busy-added', '#busyRows .row:last-child input[type=time]');
+    await busy.uncheck();
+    if (await p.locator('#busyAdd').isVisible())
+      throw Error('Busy list did not fold');
+    await sel('#pm').selectOption('custom');
+    const day = sel('div.row:has(+ #pt) select'),
+      tm = sel('div.row:has(+ #pt) input[type=time]');
+    await day.selectOption({ index: 0 });
+    await tm.fill('12:01');
+    await tm.press('Tab');
+    await sample('plan-warning', '#po p:has-text("无法按目标收菜")', (e) =>
+      e.textContent.includes('推迟'),
+    );
+    await sel('#pm').selectOption('regular');
+    const shortcut = sel('#alarmSetupCard>summary');
+    if (!(await p.locator('#alarmSetupCard').evaluate((e) => e.open)))
+      await shortcut.click();
+    await sample(
+      'shortcut-expanded',
+      '#alarmSetupCard>summary',
+      (e) => e.parentElement.open,
+    );
+    await shortcut.click();
+    await sample(
+      'shortcut-collapsed',
+      '#alarmSetupCard>summary',
+      (e) => !e.parentElement.open,
+    );
+    await shortcut.click();
+  });
+  await group('calc-controls', async () => {
+    await drawer();
+    await tap(tool('成熟计算器'));
+    const maturity = sel('#matureSlider');
+    await maturity.focus();
+    await maturity.press('Home');
+    await maturity.press('ArrowRight');
+    await sample(
+      'calculator-maturity-slider',
+      '#matureSlider',
+      (e) => Number(e.value) === 1,
+    );
+    await tap('#dry');
+    await sample(
+      'calculator-water-empty',
+      '#waterSlider',
+      (e) => Number(e.value) === 0,
+    );
+    await tap('#full');
+    await sample(
+      'calculator-water-full',
+      '#waterSlider',
+      (e) => Number(e.value) > 0,
+    );
+    await sel('#mode').selectOption('date');
+    await sample(
+      'calculator-date-mode',
+      'div.row:has(+ #date) input[type=time]',
+    );
+    await sel('#mode').selectOption('duration');
+    await tap('#closeCalc');
+  });
+  if (['christmas', 'spring'].includes(options.theme))
+    await group('season-art', async () => {
+      const layer = options.theme === 'spring' ? '#farmSpringFx' : '#festSnow';
+      await p.locator(layer).waitFor({ state: 'visible' });
+      await capture('seasonal-motion-a', '#betaMenu', {
+        phase: 700,
+        decorativeLayer: layer,
+      });
+      await capture('seasonal-motion-b', '#betaMenu', {
+        phase: 1800,
+        decorativeLayer: layer,
+      });
+    });
+  await group('lobby', async () => {
+    await drawer();
+    await tap('#farmGamesEntry');
+    await sample('arcade-shell', '#farmGameLayer iframe');
+    const fr = p.frameLocator('#farmGameLayer iframe');
+    await fr.locator('#hub').waitFor({ state: 'visible' });
+    await capture('arcade-independent-art', '#farmGameLayer iframe', {
+      frame: '#farmGameLayer iframe',
+      inner: '#hub',
+    });
+  });
+  if (failed.length) throw Error(failed.join(' | '));
 }

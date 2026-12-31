@@ -22,3 +22,24 @@ npm run test:visual 使用内存静态站点、锁定的 Chromium、北京时区
 
 ### 颜色和纹理是两种不同的类型
 primary / surface / bg 始终为可同时给文字、边框、背景色使用的 CSS 颜色。可另给 primary-image / surface-image / bg-image 无外链的 CSS 渐变；默认 none，保留纯色作为底。田园金色按钮的金色前景与渐变颜料分别提供，不再用一个渐变值充当文字或边框颜色。新主题不必改一个公共组件。
+
+#### 最小配色示例（文档示例，不会出现在用户端）
+只把以下对象作为 `farmPaletteDefinitions` 的一个条目。必需九项以外的角色会从同模式的相应语义值推导。勿把测试 ID 或测试数据写入线上配置。需要金属/纸张质感时再添加无外链的 gradient；不需要复制组件 CSS。
+```json
+{
+  "harbor-paper": {
+    "label": "港湾信纸",
+    "light": {
+      "bg": "#edf4f1", "surface": "#ffffff", "control": "#e2ece7",
+      "text": "#172c25", "muted": "#425b50", "border": "#607b6f",
+      "primary": "#235b49", "on-primary": "#ffffff", "accent": "#275a88"
+    },
+    "dark": {
+      "bg": "#152821", "surface": "#243a32", "control": "#2d443b",
+      "text": "#edf7f1", "muted": "#c4d4cb", "border": "#789486",
+      "primary": "#a6d6b9", "on-primary": "#11271c", "accent": "#a8cced"
+    }
+  }
+}
+```
+原生 iOS 菜单和特殊称号的圆角、蓝 V 与状态标识一样，是有明确理由的固定设计；普通卡片的圆角、浮层阴影、禁用透明度可按新主题变化。开发时先看 `npm run test:theme`，再查样式和截图配对，合并前核验整个 CI，不能跳过后两步。
