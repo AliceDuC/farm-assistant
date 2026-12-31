@@ -915,16 +915,17 @@ syncArcadeBar();
 // Private, local-only trial. Do not add it to the downloadable trials/cache manifest.
 // The exact standalone build is pinned because it runs in the farm's origin.
 const racing=(()=>{
- const id='escape2012',name='2012 末日狂飙',build='0.7.8';
+ const id='escape2012',name='2012 末日狂飙',build='0.7.9';
  const legacy={build:'0.7.2-audio',size:52975624,sha:'1f69be4a81613bd3eed8fbe005f34afd9ee60abd65e035b3ad70124d759f2043'};
  const previous={build:'0.7.3',size:57587201,sha:'a3e38a8fe1c114f77028f50136c7e2cd7f6b7a3f4c3d4e8634d15184a53360f5'};
  const audio74={build:'0.7.4',size:57590901,sha:'fe509a3fa551908670feebc65d0c24770462f80a900148ab8ad5f3d6a0f959e7'};
  const impact75={build:'0.7.5',size:60239590,sha:'0378296c78725e38bd7363f4b576c4019f13d44f03689e37a2f731b34d104756'};
  const skill76={build:'0.7.6',size:60539787,sha:'7f3a236bcfc4eacd991a15cb192b9603b98d9d551b7e1c3a67d32d65cf539a4b'};
  const hazard77={build:'0.7.7',size:60864118,sha:'44c2ac01a25a7d77eb472b436743b345b27fb5bc1315cb4295bc79b0e5792a44'};
- const older=[hazard77,skill76,impact75,audio74,previous,legacy];
- const sha='502103826fd886fc9cbb045b022ceabbe6c5a625c17db4575c055d0aabb2fea1';
- const size=60870623,flag='farm.trial.escape2012.install',save='end-escape2012-cn13-audio-lab-072';
+ const collision78={build:'0.7.8',size:60870623,sha:'502103826fd886fc9cbb045b022ceabbe6c5a625c17db4575c055d0aabb2fea1'};
+ const older=[collision78,hazard77,skill76,impact75,audio74,previous,legacy];
+ const sha='edfb79a96c11112697415ac0ba15437323cf60a036a412002f0ed91423e6f5d0';
+ const size=61015319,flag='farm.trial.escape2012.install',save='end-escape2012-cn13-audio-lab-072';
  const cover=`<svg class="cover" aria-hidden="true" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <linearGradient id="es" x2="0" y2="1"><stop stop-color="#322050"/><stop offset=".3" stop-color="#c54a59"/><stop offset=".54" stop-color="#ffc45c"/><stop offset="1" stop-color="#56355a"/></linearGradient>
@@ -965,7 +966,7 @@ const racing=(()=>{
   if(!$('#trialCards .race-card')){
    const b=document.createElement('button');
    b.className='tile race-card';b.type='button';b.dataset.trial=id;
-   b.innerHTML=cover+'<span class="num">竞速 · 0.7.8</span><span class="row"><span><span class="name">'+name+'</span><span class="record">'+icon('trophy')+'<span id="raceRecord"></span></span></span><span class="play">'+icon('play')+'</span></span>';
+   b.innerHTML=cover+'<span class="num">竞速 · 0.7.9</span><span class="row"><span><span class="name">'+name+'</span><span class="record">'+icon('trophy')+'<span id="raceRecord"></span></span></span><span class="play">'+icon('play')+'</span></span>';
    b.onclick=()=>startRace(b);$('#trialCards').append(b);
   }
   badge()
@@ -1228,7 +1229,7 @@ async function cacheTea(){
  const version=$('#hub footer').textContent;
  async function keep(path,marker){
   const key=new URL(path,location.href);
-  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race7-bar1':path.startsWith('bobabloom/')?version:version+'-trial-r2');
+  const fresh=new URL(key);fresh.searchParams.set('check',path==='index.html'?version+'-brick-130-dev-race8-bar1':path.startsWith('bobabloom/')?version:version+'-trial-r2');
   const saved=await cache.match(key);
   if(saved?.url===fresh.href)return;
   const response=await fetch(fresh,{cache:'no-store',mode:'same-origin',redirect:'error'});
