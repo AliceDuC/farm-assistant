@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
       - run: node scripts/check-theme.mjs
   visual:
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -55,7 +55,7 @@ jobs:
           PROBE: ${{ matrix.theme == 'theme-visual-probe' && '1' || '0' }}
       - name: Index the unfiltered results and PNG/CSS evidence
         if: always()
-        run: node scripts/theme-report.mjs
+        run: mkdir -p theme-evidence && node scripts/theme-report.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
