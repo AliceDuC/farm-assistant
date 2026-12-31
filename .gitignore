@@ -1,0 +1,8 @@
+node_modules/
+.theme-migrate.cjs
+.theme-runtime.cjs
+.theme-probe*
+theme-evidence/
+artifacts/
+test-results/
+.theme-exceptions.cjs

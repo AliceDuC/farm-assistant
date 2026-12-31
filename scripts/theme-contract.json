@@ -1,0 +1,2475 @@
+{
+  "roles": [
+    "bg",
+    "surface",
+    "raised",
+    "inset",
+    "control",
+    "text",
+    "muted",
+    "border",
+    "divider",
+    "accent",
+    "primary",
+    "on-primary",
+    "selected",
+    "selected-text",
+    "output",
+    "link",
+    "focus",
+    "overlay",
+    "shadow-color",
+    "control-track",
+    "control-thumb",
+    "chart-warm",
+    "chart-cool",
+    "edit-surface",
+    "edit-text",
+    "edit-border",
+    "tutorial-mark",
+    "radius",
+    "radius-scale",
+    "shadow",
+    "disabled-opacity"
+  ],
+  "paints": [
+    {
+      "name": "--fa-surface",
+      "role": "surface",
+      "example": "html.farmBooting background",
+      "cases": 3
+    },
+    {
+      "name": "--fa-surface-2",
+      "role": "surface",
+      "example": "html.farmBooting[data-farm-mode=dark] background",
+      "cases": 4
+    },
+    {
+      "name": "--fa-bg",
+      "role": "bg",
+      "example": "body background",
+      "cases": 3
+    },
+    {
+      "name": "--fa-text",
+      "role": "text",
+      "example": "body color",
+      "cases": 15
+    },
+    {
+      "name": "--fa-surface-3",
+      "role": "surface",
+      "example": "section background",
+      "cases": 6
+    },
+    {
+      "name": "--fa-border",
+      "role": "border",
+      "example": "select,input,button border",
+      "cases": 7
+    },
+    {
+      "name": "--fa-control",
+      "role": "control",
+      "example": "select,input,button background",
+      "cases": 3
+    },
+    {
+      "name": "--fa-output",
+      "role": "output",
+      "example": "output color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-muted",
+      "role": "muted",
+      "example": "small color",
+      "cases": 4
+    },
+    {
+      "name": "--fa-bg-2",
+      "role": "bg",
+      "example": "html[data-farm-mode=\"dark\"] body background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-2",
+      "role": "text",
+      "example": "html[data-farm-mode=\"dark\"] body color",
+      "cases": 10
+    },
+    {
+      "name": "--fa-surface-4",
+      "role": "surface",
+      "example": "html[data-farm-mode=\"dark\"] section background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-2",
+      "role": "control",
+      "example": "html[data-farm-mode=\"dark\"] input,html[data-farm-mode=\"dark\"] select,html[data-farm-mode=\"dark\"] but",
+      "cases": 3
+    },
+    {
+      "name": "--fa-border-2",
+      "role": "border",
+      "example": "html[data-farm-mode=\"dark\"] input,html[data-farm-mode=\"dark\"] select,html[data-farm-mode=\"dark\"] but",
+      "cases": 6
+    },
+    {
+      "name": "--fa-output-2",
+      "role": "output",
+      "example": "html[data-farm-mode=\"dark\"] output color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-muted-2",
+      "role": "muted",
+      "example": "html[data-farm-mode=\"dark\"] small color",
+      "cases": 4
+    },
+    {
+      "name": "--fa-fixed-mask",
+      "role": "!mask",
+      "example": ".wheel mask-image",
+      "cases": 6
+    },
+    {
+      "name": "--fa-primary",
+      "role": "primary",
+      "example": "#tabcalc[aria-pressed=\"true\"],#tabplan[aria-pressed=\"true\"],#tabhistory[aria-pressed=\"true\"] backgro",
+      "cases": 14
+    },
+    {
+      "name": "--fa-on-primary",
+      "role": "on-primary",
+      "example": "#tabcalc[aria-pressed=\"true\"],#tabplan[aria-pressed=\"true\"],#tabhistory[aria-pressed=\"true\"] color",
+      "cases": 27
+    },
+    {
+      "name": "--fa-chart-warm",
+      "role": "chart-warm",
+      "example": ".farmRange --accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-track",
+      "role": "control-track",
+      "example": ".farmRange --track",
+      "cases": 1
+    },
+    {
+      "name": "--fa-chart-cool",
+      "role": "chart-cool",
+      "example": ".farmRange.blue --accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-track-2",
+      "role": "control-track",
+      "example": ".farmRange.blue --track",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-thumb",
+      "role": "control-thumb",
+      "example": ".farmRange input::-webkit-slider-thumb background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-shadow-color",
+      "role": "shadow-color",
+      "example": ".farmRange input::-webkit-slider-thumb box-shadow",
+      "cases": 5
+    },
+    {
+      "name": "--fa-chart-warm-2",
+      "role": "chart-warm",
+      "example": "html[data-farm-mode=\"dark\"] .farmRange --accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-track-3",
+      "role": "control-track",
+      "example": "html[data-farm-mode=\"dark\"] .farmRange --track",
+      "cases": 1
+    },
+    {
+      "name": "--fa-chart-cool-2",
+      "role": "chart-cool",
+      "example": "html[data-farm-mode=\"dark\"] .farmRange.blue --accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-track-4",
+      "role": "control-track",
+      "example": "html[data-farm-mode=\"dark\"] .farmRange.blue --track",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-thumb-2",
+      "role": "control-thumb",
+      "example": "html[data-farm-mode=\"dark\"] .farmRange input::-webkit-slider-thumb background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-overlay",
+      "role": "overlay",
+      "example": "#farmGuide background",
+      "cases": 5
+    },
+    {
+      "name": "--fa-raised",
+      "role": "raised",
+      "example": "#guideCard background",
+      "cases": 4
+    },
+    {
+      "name": "--fa-surface-5",
+      "role": "surface",
+      "example": "#guideDemo background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-3",
+      "role": "control",
+      "example": "#guideDemo input,#guideDemo select background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-raised-2",
+      "role": "raised",
+      "example": "html[data-farm-mode=\"dark\"] #guideCard background",
+      "cases": 3
+    },
+    {
+      "name": "--fa-primary-2",
+      "role": "primary",
+      "example": "html[data-farm-mode=\"dark\"] #guideCard button.primary border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-3",
+      "role": "muted",
+      "example": "html[data-farm-mode=\"dark\"] #guideCard small[style*=\"b86b27\"] color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-3",
+      "role": "bg",
+      "example": "html[data-farm-theme=christmas] --fest-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-6",
+      "role": "surface",
+      "example": "html[data-farm-theme=christmas] --fest-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-3",
+      "role": "text",
+      "example": "html[data-farm-theme=christmas] --fest-text",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-4",
+      "role": "control",
+      "example": "html[data-farm-theme=christmas] --fest-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-3",
+      "role": "border",
+      "example": "html[data-farm-theme=christmas] --fest-border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-4",
+      "role": "muted",
+      "example": "html[data-farm-theme=christmas] --fest-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-3",
+      "role": "primary",
+      "example": "html[data-farm-theme=christmas] --fest-red",
+      "cases": 2
+    },
+    {
+      "name": "--fa-primary-4",
+      "role": "primary",
+      "example": "html[data-farm-theme=christmas] --fest-gold",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-5",
+      "role": "primary",
+      "example": "html[data-farm-theme=christmas] --fest-green",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-4",
+      "role": "bg",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-7",
+      "role": "surface",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-4",
+      "role": "text",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-text",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-5",
+      "role": "control",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-4",
+      "role": "border",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-5",
+      "role": "muted",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-6",
+      "role": "primary",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-red",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-7",
+      "role": "primary",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-gold",
+      "cases": 2
+    },
+    {
+      "name": "--fa-primary-8",
+      "role": "primary",
+      "example": "html[data-farm-mode=\"dark\"][data-farm-theme=christmas] --fest-green",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-5",
+      "role": "text",
+      "example": "html[data-farm-theme=christmas] #pg color",
+      "cases": 5
+    },
+    {
+      "name": "--fa-bg-5",
+      "role": "bg",
+      "example": "html[data-farm-theme=christmas] body background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-bg-6",
+      "role": "bg",
+      "example": "html[data-farm-mode=light][data-farm-theme=christmas] body background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-shadow-color-2",
+      "role": "shadow-color",
+      "example": "#festSnow i box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status",
+      "role": "!status",
+      "example": "#historyPanel .historyDelete color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-status-2",
+      "role": "!status",
+      "example": "#historyPanel .historyDelete border-color",
+      "cases": 3
+    },
+    {
+      "name": "--fa-fixed-status-3",
+      "role": "!status",
+      "example": "html[data-farm-mode=dark] #historyPanel .historyDelete color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-status-4",
+      "role": "!status",
+      "example": "#planHistory .historyStatus background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-5",
+      "role": "!status",
+      "example": "#planHistory .historyStatus.active background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-6",
+      "role": "!status",
+      "example": "#planHistory .historyStatus.active color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-status-7",
+      "role": "!status",
+      "example": "html[data-farm-mode=dark] #planHistory .historyStatus.active color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-8",
+      "role": "!status",
+      "example": "#planHistory .historyStatus.pending background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-9",
+      "role": "!status",
+      "example": "#planHistory .historyStatus.pending color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-status-10",
+      "role": "!status",
+      "example": "html[data-farm-mode=dark] #planHistory .historyStatus.pending color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-overlay-2",
+      "role": "overlay",
+      "example": "#farmCalculator::backdrop background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-5",
+      "role": "border",
+      "example": ".guideReal border",
+      "cases": 2
+    },
+    {
+      "name": "--fa-primary-9",
+      "role": "primary",
+      "example": "html[data-farm-theme=christmas] #alarmSetupDialog .alarmPrimary background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-control-6",
+      "role": "control",
+      "example": "html[data-farm-mode=dark] :is(#alarmSelectDialog,#alarmNoticeDialog) background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-divider",
+      "role": "divider",
+      "example": "#alarmSelectDialog label border-bottom",
+      "cases": 2
+    },
+    {
+      "name": "--fa-accent",
+      "role": "accent",
+      "example": "#alarmSelectDialog input,#alarmNoticeDialog input accent-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-3",
+      "role": "raised",
+      "example": "#betaDrawer background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-4",
+      "role": "raised",
+      "example": "html[data-farm-mode=dark] #betaDrawer background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-3",
+      "role": "shadow-color",
+      "example": "html.betaOpen main box-shadow",
+      "cases": 5
+    },
+    {
+      "name": "--fa-overlay-3",
+      "role": "overlay",
+      "example": "#betaShade background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-selected",
+      "role": "selected",
+      "example": "#betaDrawer .betaRecord.current background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-overlay-4",
+      "role": "overlay",
+      "example": "#betaShade background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-2",
+      "role": "on-primary",
+      "example": "#betaPullHint button color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-10",
+      "role": "primary",
+      "example": "#betaPullHint button background",
+      "cases": 3
+    },
+    {
+      "name": "--fa-border-6",
+      "role": "border",
+      "example": "#drawerSpin border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-11",
+      "role": "!status",
+      "example": ".farmPlanError color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-12",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.active color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-13",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.ended color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-14",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.pending color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-15",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.active color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-16",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.ended color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-17",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.pending color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-18",
+      "role": "!status",
+      "example": "#betaDrawer .farmRecordState.ended color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-19",
+      "role": "!status",
+      "example": "html[data-farm-mode=dark] #betaDrawer .farmRecordState.active color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-20",
+      "role": "!status",
+      "example": "html[data-farm-mode=dark] #betaDrawer .farmRecordState.ended color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-7",
+      "role": "bg",
+      "example": "html[data-farm-theme=newyear] --ny-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-8",
+      "role": "surface",
+      "example": "html[data-farm-theme=newyear] --ny-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-7",
+      "role": "control",
+      "example": "html[data-farm-theme=newyear] --ny-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-6",
+      "role": "text",
+      "example": "html[data-farm-theme=newyear] --ny-text",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-6",
+      "role": "muted",
+      "example": "html[data-farm-theme=newyear] --ny-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-7",
+      "role": "border",
+      "example": "html[data-farm-theme=newyear] --ny-border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-11",
+      "role": "primary",
+      "example": "html[data-farm-theme=newyear] --ny-gold",
+      "cases": 3
+    },
+    {
+      "name": "--fa-bg-8",
+      "role": "bg",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-9",
+      "role": "surface",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-8",
+      "role": "control",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-7",
+      "role": "text",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-text",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-7",
+      "role": "muted",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-8",
+      "role": "border",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-12",
+      "role": "primary",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --ny-gold",
+      "cases": 2
+    },
+    {
+      "name": "--fa-bg-9",
+      "role": "bg",
+      "example": "html[data-farm-theme=newyear] body background-image",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-10",
+      "role": "bg",
+      "example": "html[data-farm-theme=newyear] body background-image",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-2",
+      "role": "accent",
+      "example": "html[data-farm-theme=newyear] input[type=checkbox] accent-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-theme-art",
+      "role": "!theme-art",
+      "example": "#farmNewYearSpark i color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-5",
+      "role": "raised",
+      "example": "#settingsCard #farmDevMode background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-13",
+      "role": "primary",
+      "example": "#settingsCard #farmDevMode[aria-checked=true] background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-on-primary-3",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=newyear] #betaPullHint color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-14",
+      "role": "primary",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] #betaPullHint background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-4",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] #betaPullHint color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-9",
+      "role": "border",
+      "example": "html[data-farm-theme=newyear] #drawerSpin border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-15",
+      "role": "primary",
+      "example": "html[data-farm-theme=christmas] #betaPullHint background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-5",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=christmas] #betaPullHint color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-8",
+      "role": "text",
+      "example": "html[data-farm-theme=christmas] #drawerSpin color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-10",
+      "role": "border",
+      "example": "html[data-farm-theme=christmas] #drawerSpin border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-11",
+      "role": "border",
+      "example": ".guideSample border",
+      "cases": 3
+    },
+    {
+      "name": "--fa-surface-10",
+      "role": "surface",
+      "example": ".farmAvatar background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-overlay-5",
+      "role": "overlay",
+      "example": "#farmProfileDialog background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-11",
+      "role": "surface",
+      "example": "html[data-farm-mode=dark] #farmProfileCard background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-9",
+      "role": "text",
+      "example": "html[data-farm-mode=dark] #farmProfileCard color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-divider-2",
+      "role": "divider",
+      "example": "#farmIdentity border-top",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-10",
+      "role": "text",
+      "example": "#farmIdentityStatus color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-11",
+      "role": "text",
+      "example": "#farmProfileTitlePreview color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-12",
+      "role": "border",
+      "example": "#farmProfileCard .farmProfileGroup border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity",
+      "role": "!identity",
+      "example": ".farmTitleChip background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-2",
+      "role": "!identity",
+      "example": ".farmTitleChip color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-3",
+      "role": "!identity",
+      "example": ".farmTitleChip border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-4",
+      "role": "!identity",
+      "example": ".farmTitleChip.cert color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-identity-5",
+      "role": "!identity",
+      "example": ".farmTitleChip.cert background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-6",
+      "role": "!identity",
+      "example": ".farmTitleChip.cert border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-7",
+      "role": "!identity",
+      "example": ".farmAvatarV border",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-identity-8",
+      "role": "!identity",
+      "example": ".farmAvatarV background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-9",
+      "role": "!identity",
+      "example": "html[data-farm-mode=dark] .farmAvatarV border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-16",
+      "role": "primary",
+      "example": "#farmProfileCard #farmTitleChoices button[aria-pressed=true] background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-10",
+      "role": "!identity",
+      "example": "#farmProfileTitlePreview .farmTitleRainbow color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-identity-11",
+      "role": "!identity",
+      "example": "#farmProfileTitlePreview .farmTitleRainbow background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-12",
+      "role": "!identity",
+      "example": "#farmProfileTitlePreview .farmTitleGuangguai color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-identity-13",
+      "role": "!identity",
+      "example": "#farmProfileTitlePreview .farmTitleGuangguai background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-14",
+      "role": "!identity",
+      "example": "html[data-farm-mode=light] #farmProfileTitlePreview .farmTitleRainbow color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-identity-15",
+      "role": "!identity",
+      "example": "html[data-farm-mode=light] #farmProfileTitlePreview .farmTitleGuangguai color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-game-shell",
+      "role": "!game-shell",
+      "example": "#farmGameLayer background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-game-shell-2",
+      "role": "!game-shell",
+      "example": "#farmGameLayer box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-17",
+      "role": "primary",
+      "example": "html :is(#farmJustPlanted,#farmImportAlarms) background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-6",
+      "role": "on-primary",
+      "example": "html :is(#farmJustPlanted,#farmImportAlarms) color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-18",
+      "role": "primary",
+      "example": "html :is(#farmJustPlanted,#farmImportAlarms) border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-4",
+      "role": "shadow-color",
+      "example": "html :is(#farmJustPlanted,#farmImportAlarms) box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-19",
+      "role": "primary",
+      "example": "html :is(#farmJustPlanted,#farmImportAlarms):active background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-20",
+      "role": "primary",
+      "example": "html[data-farm-mode=dark] :is(#farmJustPlanted,#farmImportAlarms) background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-on-primary-7",
+      "role": "on-primary",
+      "example": "html[data-farm-mode=dark] :is(#farmJustPlanted,#farmImportAlarms) color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-11",
+      "role": "bg",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-12",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-12",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-13",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-9",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-8",
+      "role": "muted",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-21",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-gold",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-3",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-blue",
+      "cases": 2
+    },
+    {
+      "name": "--fa-accent-4",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-brown",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-5",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-paper",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-6",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-paper",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-7",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-paper",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-22",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-23",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-24",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-10",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-secondary",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-11",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-secondary",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-5",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-12",
+      "role": "bg",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-13",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-13",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-14",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-12",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-9",
+      "role": "muted",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-25",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-gold",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-8",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-brown",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-9",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-paper",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-10",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-paper",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-6",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-shadow",
+      "cases": 2
+    },
+    {
+      "name": "--fa-bg-13",
+      "role": "bg",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] body background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-15",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#farmPlanInputs,#farmPlanResults)::before border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-14",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #po>output background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-surface-15",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #po>output background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-16",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #po .alarmNode border",
+      "cases": 2
+    },
+    {
+      "name": "--fa-raised-6",
+      "role": "raised",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-7",
+      "role": "raised",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-14",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-7",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(select,input):not([type=checkbox]):not([type=rang",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-13",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #farmPlanInputs label:has(input[type=checkbox]) backg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-14",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #farmPlanInputs label:has(input[type=checkbox]) backg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-11",
+      "role": "accent",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] input[type=checkbox] accent-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-8",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#pg,#betaNew,#alarmSelectConfirm,#farmJustPlanted",
+      "cases": 3
+    },
+    {
+      "name": "--fa-primary-26",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#pg,#betaNew,#alarmSelectConfirm,#farmJustPlanted",
+      "cases": 2
+    },
+    {
+      "name": "--fa-shadow-color-8",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#pg,#betaNew,#alarmSelectConfirm,#farmJustPlanted",
+      "cases": 2
+    },
+    {
+      "name": "--fa-shadow-color-9",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#pg,#betaNew,#alarmSelectConfirm,#farmJustPlanted",
+      "cases": 2
+    },
+    {
+      "name": "--fa-link",
+      "role": "link",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#alarmSelectCancel,#guidePrev,#farmProfileCancel,",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-17",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#alarmSelectCancel,#guidePrev,#farmProfileCancel,",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-10",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#alarmSelectCancel,#guidePrev,#farmProfileCancel,",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-11",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#alarmSelectCancel,#guidePrev,#farmProfileCancel,",
+      "cases": 1
+    },
+    {
+      "name": "--fa-chart-warm-3",
+      "role": "chart-warm",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] .farmRange --accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-track-5",
+      "role": "control-track",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] .farmRange --track",
+      "cases": 1
+    },
+    {
+      "name": "--fa-chart-cool-3",
+      "role": "chart-cool",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] .farmRange.blue --accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-track-6",
+      "role": "control-track",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] .farmRange.blue --track",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-9",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer button:not(#betaNew) color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-8",
+      "role": "raised",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .betaTool background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-divider-3",
+      "role": "divider",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .betaTool border-bottom",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-10",
+      "role": "muted",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer small color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-21",
+      "role": "!status",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .farmRecordState.pending color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-10",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaPullHint button color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-27",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaPullHint button border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-15",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #drawerSpin color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-18",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #drawerSpin border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-divider-4",
+      "role": "divider",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #drawerSpin border-top-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-22",
+      "role": "!status",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .farmRecordState.active color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-status-23",
+      "role": "!status",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .farmRecordState.ended color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-inset",
+      "role": "inset",
+      "example": "html --farm-under",
+      "cases": 1
+    },
+    {
+      "name": "--fa-inset-2",
+      "role": "inset",
+      "example": "html[data-farm-mode=dark] --farm-under",
+      "cases": 1
+    },
+    {
+      "name": "--fa-inset-3",
+      "role": "inset",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] --farm-under",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-28",
+      "role": "primary",
+      "example": "html[data-farm-mode=dark] --profile-accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-11",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] --profile-action-ink",
+      "cases": 5
+    },
+    {
+      "name": "--fa-text-16",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=garden] #farmProfileCard #farmProfileCancel color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-14",
+      "role": "bg",
+      "example": "html[data-farm-theme=minimal] --farm-page",
+      "cases": 1
+    },
+    {
+      "name": "--fa-inset-4",
+      "role": "inset",
+      "example": "html[data-farm-theme=minimal] --farm-under",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-17",
+      "role": "text",
+      "example": "html[data-farm-theme=minimal] --minimal-ink",
+      "cases": 4
+    },
+    {
+      "name": "--fa-muted-11",
+      "role": "muted",
+      "example": "html[data-farm-theme=minimal] --minimal-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-19",
+      "role": "border",
+      "example": "html[data-farm-theme=minimal] --minimal-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-15",
+      "role": "control",
+      "example": "html[data-farm-theme=minimal] --minimal-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-29",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-15",
+      "role": "bg",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --farm-page",
+      "cases": 1
+    },
+    {
+      "name": "--fa-inset-5",
+      "role": "inset",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --farm-under",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-18",
+      "role": "text",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-12",
+      "role": "muted",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-20",
+      "role": "border",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-16",
+      "role": "control",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-16",
+      "role": "surface",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-30",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-12",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark] --minimal-action-ink",
+      "cases": 8
+    },
+    {
+      "name": "--fa-primary-31",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=blue] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-32",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=blue][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-33",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=green] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-34",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=green][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-35",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=yellow] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-36",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=yellow][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-37",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=pink] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-38",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=pink][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-39",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=orange] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-40",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=orange][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-41",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=purple] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-42",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=purple][data-farm-mode=dark] --minimal-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-43",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=blue],html[data-farm-theme=minimal][data-farm-accent=",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-13",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=blue],html[data-farm-theme=minimal][data-farm-accent=",
+      "cases": 10
+    },
+    {
+      "name": "--fa-primary-44",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=cyan],html[data-farm-theme=minimal][data-farm-accent=",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-45",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=green],html[data-farm-theme=minimal][data-farm-accent",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-46",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=lime],html[data-farm-theme=minimal][data-farm-accent=",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-47",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=yellow],html[data-farm-theme=minimal][data-farm-accen",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-48",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=orange],html[data-farm-theme=minimal][data-farm-accen",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-49",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=pink],html[data-farm-theme=minimal][data-farm-accent=",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-50",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=magenta],html[data-farm-theme=minimal][data-farm-acce",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-51",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=purple],html[data-farm-theme=minimal][data-farm-accen",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-52",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=neutral],html[data-farm-theme=minimal][data-farm-acce",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-17",
+      "role": "control",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=yellow][data-farm-mode=light] --minimal-tint",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-19",
+      "role": "text",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=yellow][data-farm-mode=light] --minimal-tint-ink",
+      "cases": 3
+    },
+    {
+      "name": "--fa-control-18",
+      "role": "control",
+      "example": "html[data-farm-theme=minimal][data-farm-accent=yellow][data-farm-mode=light] --minimal-tint",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-21",
+      "role": "border",
+      "example": "#settingsCard .farmAccentMenu border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-9",
+      "role": "raised",
+      "example": "html[data-farm-mode=dark] #settingsCard .farmAccentMenu background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-22",
+      "role": "border",
+      "example": "html[data-farm-mode=dark] #settingsCard .farmAccentMenu border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-17",
+      "role": "surface",
+      "example": "#farmThemePicker background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-20",
+      "role": "text",
+      "example": "#farmThemePicker color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-18",
+      "role": "surface",
+      "example": "html[data-farm-mode=dark] #farmThemePicker background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-12",
+      "role": "shadow-color",
+      "example": "#farmThemePicker .themePreview box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu",
+      "role": "!native-menu",
+      "example": "#settingsCard #farmThemePicker,#settingsCard .farmAccentMenu background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-native-menu-2",
+      "role": "!native-menu",
+      "example": "#settingsCard #farmThemePicker,#settingsCard .farmAccentMenu color",
+      "cases": 5
+    },
+    {
+      "name": "--fa-fixed-native-menu-3",
+      "role": "!native-menu",
+      "example": "#settingsCard #farmThemePicker,#settingsCard .farmAccentMenu box-shadow",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-native-menu-4",
+      "role": "!native-menu",
+      "example": "html[data-farm-mode=dark] #settingsCard :is(#farmThemePicker,.farmAccentMenu) background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-native-menu-5",
+      "role": "!native-menu",
+      "example": "#settingsCard :is(#farmThemePicker,.farmAccentMenu) button+button border-top",
+      "cases": 4
+    },
+    {
+      "name": "--fa-focus",
+      "role": "focus",
+      "example": "#settingsCard :is(#farmThemeTrigger,#farmAccentTrigger)[aria-expanded=true] outline",
+      "cases": 1
+    },
+    {
+      "name": "--fa-focus-2",
+      "role": "focus",
+      "example": "#settingsCard .farmUnifiedTrigger[aria-expanded=true] outline",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-6",
+      "role": "!native-menu",
+      "example": "#farmUnifiedMenu .unifiedPreview box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-7",
+      "role": "!native-menu",
+      "example": "#farmUnifiedMenu .unifiedSwatch box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-8",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-9",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-10",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-11",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu --menu-separator",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-12",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu --menu-pressed",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-13",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-14",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu --menu-separator",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-15",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu --menu-pressed",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-native-menu-16",
+      "role": "!native-menu",
+      "example": "html #settingsCard #farmUnifiedMenu box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-53",
+      "role": "primary",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark][data-farm-accent=neutral] #settingsCard #farmDevM",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-19",
+      "role": "surface",
+      "example": "html[data-farm-theme=minimal][data-farm-mode=dark].betaOpen main::before background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-fixed-theme-art-2",
+      "role": "!theme-art",
+      "example": ".nyCelebrationYear background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-3",
+      "role": "!theme-art",
+      "example": ".nyCelebrationYear background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-4",
+      "role": "!theme-art",
+      "example": ".nyCelebrationYear background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-5",
+      "role": "!theme-art",
+      "example": ".nyCelebrationYear background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-6",
+      "role": "!theme-art",
+      "example": ".nyCelebrationYear background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-7",
+      "role": "!theme-art",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] .nyCelebrationYear background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-8",
+      "role": "!theme-art",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] .nyCelebrationYear background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-9",
+      "role": "!theme-art",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] .nyCelebrationYear background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-10",
+      "role": "!theme-art",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] .nyCelebrationYear background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-fixed-theme-art-11",
+      "role": "!theme-art",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] .nyCelebrationYear background-image",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-21",
+      "role": "text",
+      "example": "#settingsCard .farmDeploySuccess color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-22",
+      "role": "text",
+      "example": "html[data-farm-mode=dark] #settingsCard .farmDeploySuccess color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface",
+      "role": "edit-surface",
+      "example": "html #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text",
+      "role": "edit-text",
+      "example": "html #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border",
+      "role": "edit-border",
+      "example": "html #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-54",
+      "role": "primary",
+      "example": "html #po #farmPlanEdit --edit-done",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-2",
+      "role": "edit-surface",
+      "example": "html[data-farm-mode=dark] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-2",
+      "role": "edit-text",
+      "example": "html[data-farm-mode=dark] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-2",
+      "role": "edit-border",
+      "example": "html[data-farm-mode=dark] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-55",
+      "role": "primary",
+      "example": "html[data-farm-mode=dark] #po #farmPlanEdit --edit-done",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-14",
+      "role": "on-primary",
+      "example": "html[data-farm-mode=dark] #po #farmPlanEdit --edit-done-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-3",
+      "role": "edit-surface",
+      "example": "html[data-farm-theme=newyear] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-3",
+      "role": "edit-text",
+      "example": "html[data-farm-theme=newyear] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-3",
+      "role": "edit-border",
+      "example": "html[data-farm-theme=newyear] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-56",
+      "role": "primary",
+      "example": "html[data-farm-theme=newyear] #po #farmPlanEdit --edit-done",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-4",
+      "role": "edit-surface",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-4",
+      "role": "edit-text",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-4",
+      "role": "edit-border",
+      "example": "html[data-farm-theme=newyear][data-farm-mode=dark] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-5",
+      "role": "edit-surface",
+      "example": "html[data-farm-theme=christmas] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-5",
+      "role": "edit-text",
+      "example": "html[data-farm-theme=christmas] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-5",
+      "role": "edit-border",
+      "example": "html[data-farm-theme=christmas] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-6",
+      "role": "edit-surface",
+      "example": "html[data-farm-theme=christmas][data-farm-mode=dark] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-6",
+      "role": "edit-text",
+      "example": "html[data-farm-theme=christmas][data-farm-mode=dark] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-6",
+      "role": "edit-border",
+      "example": "html[data-farm-theme=christmas][data-farm-mode=dark] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-15",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=christmas][data-farm-mode=dark] #po #farmPlanEdit --edit-done-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-7",
+      "role": "edit-text",
+      "example": "html[data-farm-theme=garden] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-7",
+      "role": "edit-border",
+      "example": "html[data-farm-theme=garden] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-16",
+      "role": "on-primary",
+      "example": "html[data-farm-theme=garden] #po #farmPlanEdit --edit-done-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-7",
+      "role": "edit-surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-8",
+      "role": "edit-text",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-8",
+      "role": "edit-border",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] #po #farmPlanEdit --edit-line",
+      "cases": 2
+    },
+    {
+      "name": "--fa-primary-57",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] #po #farmPlanEdit --edit-done",
+      "cases": 3
+    },
+    {
+      "name": "--fa-on-primary-17",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] #po #farmPlanEdit --edit-done-ink",
+      "cases": 2
+    },
+    {
+      "name": "--fa-edit-surface-8",
+      "role": "edit-surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-9",
+      "role": "edit-text",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-58",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] #po #farmPlanEdit --edit-done",
+      "cases": 2
+    },
+    {
+      "name": "--fa-on-primary-18",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] #po #farmPlanEdit --edit-done-in",
+      "cases": 2
+    },
+    {
+      "name": "--fa-bg-16",
+      "role": "bg",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-20",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-19",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-23",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-text",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-13",
+      "role": "muted",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-muted",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-23",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-59",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-gold",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-60",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-action",
+      "cases": 1
+    },
+    {
+      "name": "--fa-on-primary-19",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] --ny-action-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-61",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] :is(#betaDrawer #betaNew,#farm",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-13",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] :is(#betaDrawer #betaNew,#farm",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-surface-9",
+      "role": "edit-surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] #po #farmPlanEdit --edit-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-text-10",
+      "role": "edit-text",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] #po #farmPlanEdit --edit-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-edit-border-9",
+      "role": "edit-border",
+      "example": "html[data-farm-dev=on][data-farm-theme=newyear][data-farm-mode=light] #po #farmPlanEdit --edit-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-accent-12",
+      "role": "accent",
+      "example": "#farmNYTestControlsRow input accent-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-24",
+      "role": "border",
+      "example": "#farmNYWelcome border",
+      "cases": 4
+    },
+    {
+      "name": "--fa-surface-21",
+      "role": "surface",
+      "example": "#farmNYWelcome background",
+      "cases": 3
+    },
+    {
+      "name": "--fa-text-24",
+      "role": "text",
+      "example": "#farmNYWelcome color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-shadow-color-14",
+      "role": "shadow-color",
+      "example": "#farmNYWelcome box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-overlay-6",
+      "role": "overlay",
+      "example": "#farmNYWelcome::backdrop background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-muted-14",
+      "role": "muted",
+      "example": "#farmNYWelcome p,#farmNYWelcome small color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-20",
+      "role": "control",
+      "example": "#farmNYWelcome button background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-25",
+      "role": "text",
+      "example": "#farmNYWelcome button color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-26",
+      "role": "text",
+      "example": "#farmNYWelcome button[data-silent] color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-22",
+      "role": "surface",
+      "example": "html[data-farm-mode=light] #farmNYWelcome background",
+      "cases": 2
+    },
+    {
+      "name": "--fa-text-27",
+      "role": "text",
+      "example": "html[data-farm-mode=light] #farmNYWelcome color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-muted-15",
+      "role": "muted",
+      "example": "html[data-farm-mode=light] #farmNYWelcome p,html[data-farm-mode=light] #farmNYWelcome small,html[dat",
+      "cases": 1
+    },
+    {
+      "name": "--fa-focus-3",
+      "role": "focus",
+      "example": "#farmNYWelcome button:focus-visible outline",
+      "cases": 1
+    },
+    {
+      "name": "--fa-overlay-7",
+      "role": "overlay",
+      "example": "#farmNYNotice::backdrop background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-25",
+      "role": "border",
+      "example": "#farmNYNotice .nyNoticeThumb border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-23",
+      "role": "surface",
+      "example": "#farmNYNotice .nyNoticeShot3 background-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-28",
+      "role": "text",
+      "example": "#farmNYNotice p color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-24",
+      "role": "surface",
+      "example": "#farmNYNotice .nyNoticeClose background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-29",
+      "role": "text",
+      "example": "html[data-farm-mode=light] #farmNYNotice p color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-26",
+      "role": "border",
+      "example": "#farmNoticeManageDialog border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-10",
+      "role": "raised",
+      "example": "#farmNoticeManageDialog background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-raised-11",
+      "role": "raised",
+      "example": "html[data-farm-mode=dark] #farmNoticeManageDialog background",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-30",
+      "role": "text",
+      "example": "html[data-farm-mode=dark] #farmNoticeManageDialog color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-27",
+      "role": "border",
+      "example": "html[data-farm-mode=dark] #farmNoticeManageDialog border-color",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-28",
+      "role": "border",
+      "example": "#farmNoticeManageDialog .farmNoticeItem border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-17",
+      "role": "bg",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] --sp-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-25",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] --sp-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-21",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] --sp-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-31",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] --sp-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-29",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] --sp-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-62",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring] --sp-gold",
+      "cases": 1
+    },
+    {
+      "name": "--fa-bg-18",
+      "role": "bg",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] --sp-bg",
+      "cases": 1
+    },
+    {
+      "name": "--fa-surface-26",
+      "role": "surface",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] --sp-card",
+      "cases": 1
+    },
+    {
+      "name": "--fa-control-22",
+      "role": "control",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] --sp-control",
+      "cases": 1
+    },
+    {
+      "name": "--fa-text-32",
+      "role": "text",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] --sp-ink",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-30",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] --sp-line",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-63",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] --sp-gold",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-31",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=light] main section border",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-15",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=light] main section box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-shadow-color-16",
+      "role": "shadow-color",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=light] main section box-shadow",
+      "cases": 1
+    },
+    {
+      "name": "--fa-border-32",
+      "role": "border",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=light] #farmSpringBanner border-block",
+      "cases": 1
+    },
+    {
+      "name": "--fa-primary-64",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] :is(#betaNew,#farmJustPlanted,#f",
+      "cases": 2
+    },
+    {
+      "name": "--fa-on-primary-20",
+      "role": "on-primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] :is(#betaNew,#farmJustPlanted,#f",
+      "cases": 2
+    },
+    {
+      "name": "--fa-primary-65",
+      "role": "primary",
+      "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=dark] :is(#betaNew,#farmJustPlanted,#f",
+      "cases": 3
+    },
+    {
+      "name": "--fa-fixed-status-24",
+      "role": "!status",
+      "example": "plan-warning color",
+      "cases": 2
+    },
+    {
+      "name": "--fa-divider-5",
+      "role": "divider",
+      "example": "history-page border",
+      "cases": 2
+    },
+    {
+      "name": "--fa-tutorial-mark",
+      "role": "tutorial-mark",
+      "example": "tutorial-highlight outline",
+      "cases": 1
+    }
+  ],
+  "exceptions": {
+    "identity": "Certification and player title branding",
+    "status": "Planner/warning state never conveys brand semantics",
+    "mask": "Mask uses alpha, not a visible paint",
+    "native-menu": "iOS menu follows system appearance",
+    "theme-art": "Intentional seasonal artwork",
+    "game-shell": "Independent arcade art"
+  }
+}

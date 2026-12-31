@@ -1,0 +1,229 @@
+{
+  "scope": {
+    "games/*": "The separately designed games and arcade lobby preserve original art, not brandable dashboard controls.",
+    "install.html": "Standalone public install guide uses system light/dark, independent of the application state."
+  },
+  "scriptPaints": {
+    "fd9af3c8e787096d6517e798ef9456322c08e201ee1704d1abab4c855a3836c2": {
+      "reason": "Fallback values in central palette registration",
+      "count": 1
+    },
+    "22ba49161c00126178a43e56793b9d41d793a1d32a642788cb147a70b89c7043": {
+      "reason": "Fallback values in central palette registration",
+      "count": 1
+    },
+    "f5425144a6ed96c307fea4229f5138e5c53c5850741eef6bd0adc5eec6102449": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "227566fa2160513354e5c136a95f55199a3c14bda1cd21e55ad3243981488f7f": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "a74b017c8cdc9a3ceea2f43bdfb77b5540d58b03a2b87db1be65e6581ab3f228": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "2976aa1e6076448b6cc95b6fc28ced3fafe21a86a14e7abaa110add6ee11a787": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "f2074b6cef37b673311280d849d98b109a95413e0df8f8f9800dc1db789638b0": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "c2288dd89c4591379396900a746544b70dbe75e325ea4a72b28091505c31dffd": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "aa8119fc3ebe733769ff728b9f949cc0778bad2618f99094a4fe7d8164b62f3f": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "e1a5b7e596bb98c441e43a9d1e5f5018e16b979da88c03cf26805769437e614b": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "a3a35aa6dc0b0c47628704ebf7033f4cf285135b3a8d29ffc39616c8a0f28ba6": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "5d85a19ba69140103d545e8cd71fb56fe1f6b99ca68072af1adbbb71d568950d": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "a662ce91f5c13c1f0ddfc7a25dcb436fd27a359940f43b58b09bf88253b4127c": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "9b15d96067e33f762300781bdbdea290ba6b0d893b3c638529bfc95e47c7de06": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "b232e302a259a33648f806d16d6e7baa83b95ed1921ae042dc462c1aba99ae12": {
+      "reason": "Fixed garden emblem / system meta colors",
+      "count": 1
+    },
+    "5d07b9ee12baf60a57fc6121f045a54cbb280cc8cc93bceb3c9352ceaf1661cd": {
+      "reason": "Independent arcade transition/art",
+      "count": 2
+    },
+    "d14ae0bd261fcd33b30546ca389d942b35467dd7712b51474e787c092f0c70e5": {
+      "reason": "Independent arcade transition/art",
+      "count": 1
+    },
+    "e4831dcbdd94f44f045bfa99c035927e87ccfb52f9d7c68c8144cdf6a419bf21": {
+      "reason": "Independent arcade transition/art",
+      "count": 1
+    },
+    "eaa3d288093c5380a4c5a645f147f86af66740f5e4758f946ce588a630430f73": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "74382c310c777690728f2b1bb389c8226fb50ccee75629b0a5292f283157ccbb": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "9af95f8d37790007f11a0b07e8d50c9c94b9ef7e591206329691a619d638a544": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "363d64cf8f8898b16357402f41c4a07fa7eb34b61117a20ca8c6486973f9b046": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "db6a2e671b3a799f131579c50cc8465f73ef7c6c2f0ad4dea90660318e11b30d": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "8c1c264478585ee2ec794287dd3094bfdd927305d406bd5c02136edc29ab1f6a": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "63c5b7525402de0ec740ca9363a6f3ee233082cac8da3fa438cdb37b4e274b7e": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "c2e1432bebfee7840b551e76f5f51f4b605f2cc8893a5e0f6b9b8e8e51833bf1": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "7be4baf9edb0a5383518e60f2f285d73c2f85158137cfde8511c522e87a46ea6": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "33e8d91a45ed39321b700eb71c4cc35a3d8dde33b0ea4120f0f0cda47d936dd9": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "e08de713877c54e8baa8ce96b625ee58827e797a71cb79c8ab2569c366074d0a": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 3
+    },
+    "01155f9f146330ed41ef2df341ff42c94a57c8d6b2e6a84d809a9406c817f366": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "9b3812c8bc8d174141b9cac64df127e90330e3603330101e2703398fe9d06c40": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "8e0b0b14d8e42ae077d612e883b2685ce217b04505322e5566612fb248584f05": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "5a61691d242982bef193b45769a4e017f0a749071cd8db6e6317698280631fb4": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "18d8d00466c06a27d0ba09170a218ebde037e9e06f577d6439c3b4e9a250ba2e": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "afc694349922aeb8f489958ab5989538871efef81f18c399982c86abb899247e": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 2
+    },
+    "4d32d7d0c02e483e82168a76f1c144d8d4df1c73304a3b9311d72ca241bf3eb0": {
+      "reason": "Visual swatches depict their respective themes / accents",
+      "count": 1
+    },
+    "fa19a2ab9ca3d706acd599f1c31d2aab73ee023ab23cf9eac481cfdd4259718c": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 2
+    },
+    "1c79fb198b0ebeba4e647f44905912446fd344cdd6d75d5d114dd96acff83d79": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 2
+    },
+    "a9d9e234cf3828bf4d0caa14eb168aaa88b0924b8c4aa73901891ea854a2b26f": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 2
+    },
+    "ad1b312cb625170e48d4401f2c2b4a61cd719b287062c306dc7a0910aaf6b577": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 2
+    },
+    "c4b32936c5e2bfd86a39ebf6da8132336791eedfcdb90ee333fda8d4f5fb194e": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 2
+    },
+    "e729aa8f0b353fbb2bb6fa558bdb03e2538e1d03f13e6379a3e91c0bd310c7a3": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "7fa0b476b1be6ae5b1d0cff21bbede63d32afdc265c581c3a487e113a0882094": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "21f7b9888e71776f23adf7d7c743225d1d5e54620ec7e05f5d36c73d08b59da5": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "e35efe73c1bed7db738df6efb5353a3525852cc92d466723f7c426708df24e13": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "2440654dd354d362c43c1d32364a93ba557430e716e069bc5b171285e0f8aabb": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "1c5509cee9c994d0417bbbdd5246643a0e4fdac6e0407c3138f299808233e235": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "fe28301ba1d5dc0ac874c70989941874d4ef96fd2980cd27175efd6d5d643623": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "a55573d2fa802e89b389812f33d287c04c68213dc1c8ef47d5663c2ee9c2c745": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "398894415f46077f8fe466460932fd092b72d35ea8961ab2958cb799564575f8": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "aabc0610ae69862cf6f39d60085141d44d10d04070da0c46848d5c1294ae1954": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 2
+    },
+    "57a78f275763caaa8edc1eb2c5e063e4132228a4ceec3dc7f068364ef03d39d6": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    },
+    "3f1b5d30748b29b535dcb6943b4292e380836d5887ed5e1967682de22dd39515": {
+      "reason": "Independent holiday illustration/animation",
+      "count": 1
+    }
+  },
+  "dynamicVariables": {
+    "--delay": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
+    "--dx": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
+    "--dy": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
+    "--o": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
+    "--s": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
+    "--t": "festSnow per-flake CSS custom property supplied in JS cssText, never user data",
+    "--x": "festSnow per-flake CSS custom property supplied in JS cssText, never user data"
+  }
+}

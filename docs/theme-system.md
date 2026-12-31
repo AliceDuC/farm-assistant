@@ -1,7 +1,15 @@
-# 农场助手主题设计系统
+# 农场助手 · 主题设计契约
+基准固定为 r9（4384ce698b39a03be9e540579737a9d124ddaf5e）。候选仅在既有 theme-visual-equivalence 分支工作。工作流通过与否以其对应 SHA 的真实产物为准，不由这份文档宣告。
 
-新增组件只使用语义变量：--theme-bg、--theme-surface、--theme-text、--theme-muted、--theme-border、--theme-control、--theme-primary、--theme-on-primary、--theme-accent、--theme-selected、--theme-disabled-opacity、--theme-radius、--theme-shadow。
+## 新主题不再需要写组件选择器
+在 index.html 的 farmPaletteDefinitions（JSON，默认空）加入一个未使用的英文 ID 和 label、light、dark。每套至少给出 bg / surface / text / muted / border / control / primary / on-primary / accent 九个 CSS 颜色；其余具体作用可覆盖。零 JS/组件 CSS 补丁即可出现在现有设置选择器，跟随深浅色、持久化，并向沙箱教程传递经过验证的主题数据。演示和测试应在浏览器测试上下文中临时调用 FarmThemePalettes.register()，不要把调试主题写进发布的 JSON。保留原有元旦强制期；选择器不能解除节日锁。
 
-当前兼容层位于 index.html 的 farmThemeComponentCoverage，沿用六主题现有 profile 配色。新增主题须提供 profile-card/ink/control/border/muted/accent/action/action-ink，并设置 theme-bg；需要时覆盖 theme-radius/shadow。primary 可为渐变，不能用作 color。语义警告、认证、称号、游戏素材及原生菜单允许独立颜色。
+## 两层职责
+- --theme-* 是对外的语义接口。区分页面、卡片、浮层、次级表面、控件、前景、弱文字、边框与分隔、主要动作/其文字、选中态、焦点、结果、编辑态、教程标记、阴影与形状。新增组件直接用语义，不从另一个主题内借用值。
+- 内部 --fa-* 列出 r9 同一用途可能有多个不同色值（例如不同的深色弹窗），保留原组件的布局、选择器权重和声明位置。内置主题沿用自身的精确颜色；新主题由适配层把这些消费点映射到指定角色。主动作和主动作上的文字必须使用不同变量。圆角沿用原组件各自尺寸比例，不统一抹平。
+- --fa-fixed-* 是带理由的身份、状态、遮罩、iOS 原生菜单及独立节日绘制/游戏外壳，不随普通品牌色改变。小游戏/游乐园保留独立美术，安装指引不共享已登录游戏内的设置。实时粒子、纹理和 SVG 颜色不得随意搜索替换。JS 旧有固定字符串（调色板预览、原生浏览器颜色、特殊徽章及节庆绘制）按内容指纹登记，不能用“整份脚本豁免”代替复核。
+- scripts/theme-contract.json 记录变量、用途与实际例子。扩充组件不得在普通样式（含 style 属性和 JS 拼装 DOM/SVG）中新增未登记色值。npm ci 后执行 npm run test:theme。
+- 未通过验收时不要修改种植、闹钟、编码音频、正式站点、版本号或缓存版本。原生实机验证与模拟器验证分别记录。
 
-新增组件样式应放入标记 farmThemeComponentCoverage 或独立标记 data-theme-component 的 style，禁止硬编码颜色（语义例外须注释）。旧 CSS 尚未全部迁移，不能声称全站已通过。发布前人工验收六主题深浅色、横竖屏、极简强调色。
+## 视觉证据
+npm run test:visual 使用内存静态站点、锁定的 Chromium、北京时区、相同数据与字体。r9 的源码及图像来自指定 Git 对象，候选来自工作区；所有外部资源、音频、SW 均被阻止。每场景用真实可达的控件切换，断言目标实际可见、可被命中。按状态保存无损 PNG、可见组件矩形及计算样式、伪元素、控件状态、对比度；稳定帧逐 RGBA 比较，阈值为 0。渐变/透明背景的 WCAG 估算与均匀背景分开记录，不把无法判断报告成合格。相同对象用 SHA256 去重；报告中相等的前后链接实际代表同一组字节，而不是跳过测试。可用 CASE 对本地复现进行过滤，不能把单个 CASE 当作全量验收。
