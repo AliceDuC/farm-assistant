@@ -30,11 +30,22 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 7
       matrix:
-        theme: [classic, christmas, newyear, garden, minimal, spring, theme-visual-probe]
+        theme: [classic, christmas, newyear, garden, spring, theme-visual-probe]
         mode: [light, dark]
         include:
+          # Partition all 60 minimal applications into short, reproducible cohorts rather than one 30-case runner.
+          - {theme: minimal-blue-cyan, mode: light, filter: '^minimal-light-(portrait|landscape|desktop)-(blue|cyan)$'}
+          - {theme: minimal-blue-cyan, mode: dark, filter: '^minimal-dark-(portrait|landscape|desktop)-(blue|cyan)$'}
+          - {theme: minimal-green-lime, mode: light, filter: '^minimal-light-(portrait|landscape|desktop)-(green|lime)$'}
+          - {theme: minimal-green-lime, mode: dark, filter: '^minimal-dark-(portrait|landscape|desktop)-(green|lime)$'}
+          - {theme: minimal-yellow-orange, mode: light, filter: '^minimal-light-(portrait|landscape|desktop)-(yellow|orange)$'}
+          - {theme: minimal-yellow-orange, mode: dark, filter: '^minimal-dark-(portrait|landscape|desktop)-(yellow|orange)$'}
+          - {theme: minimal-pink-magenta, mode: light, filter: '^minimal-light-(portrait|landscape|desktop)-(pink|magenta)$'}
+          - {theme: minimal-pink-magenta, mode: dark, filter: '^minimal-dark-(portrait|landscape|desktop)-(pink|magenta)$'}
+          - {theme: minimal-purple-neutral, mode: light, filter: '^minimal-light-(portrait|landscape|desktop)-(purple|neutral)$'}
+          - {theme: minimal-purple-neutral, mode: dark, filter: '^minimal-dark-(portrait|landscape|desktop)-(purple|neutral)$'}
           - {theme: public-calendar, mode: portrait}
           - {theme: public-calendar, mode: landscape}
           - {theme: public-calendar, mode: desktop}
@@ -53,17 +64,18 @@ jobs:
         with: {node-version: '22', cache: npm}
       - run: npm ci --ignore-scripts
       - if: ${{ !startsWith(matrix.theme, 'firefox-') }}
-        run: npx playwright install --with-deps chromium --only-shell
+        run: npx playwright install --with-deps chromium --no-shell
       - if: ${{ startsWith(matrix.theme, 'firefox-') }}
         run: npx playwright install --with-deps firefox
       - run: sudo apt-get install -y fonts-noto-cjk fonts-dejavu-core fonts-noto-color-emoji
       - name: Actual visible views, strict pixels and resolved styles
         run: node scripts/theme-visual-check.mjs
         env:
-          CASE: ${{ matrix.theme == 'firefox-reference' && '^(classic-dark-landscape-default|newyear-light-portrait-default|minimal-dark-desktop-neutral)$' || contains(matrix.theme, 'calendar') && format('-{0}$', matrix.mode) || format('^{0}-{1}-', matrix.theme, matrix.mode) }}
+          CASE: ${{ matrix.filter || matrix.theme == 'firefox-reference' && '^(classic-dark-landscape-default|newyear-light-portrait-default|minimal-dark-desktop-neutral)$' || contains(matrix.theme, 'calendar') && format('-{0}$', matrix.mode) || format('^{0}-{1}-', matrix.theme, matrix.mode) }}
           ENGINE: ${{ startsWith(matrix.theme, 'firefox-') && 'firefox' || 'chromium' }}
           EVENTS: ${{ contains(matrix.theme, 'calendar') && '1' || '0' }}
           CONTROLS: ${{ (!contains(matrix.theme, 'calendar') && !startsWith(matrix.theme, 'firefox-')) && '1' || '0' }}
+          USE_FULL_CHROMIUM: '1'
           WORKERS: 2
           PROBE: ${{ matrix.theme == 'theme-visual-probe' && '1' || '0' }}
       - name: Index the unfiltered results and PNG/CSS evidence

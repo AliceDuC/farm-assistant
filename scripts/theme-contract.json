@@ -30,7 +30,10 @@
     "radius",
     "radius-scale",
     "shadow",
-    "disabled-opacity"
+    "disabled-opacity",
+    "bg-image",
+    "surface-image",
+    "primary-image"
   ],
   "paints": [
     {

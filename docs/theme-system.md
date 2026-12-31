@@ -19,3 +19,6 @@ npm run test:visual 使用内存静态站点、锁定的 Chromium、北京时区
 
 
 未解析或循环的公开配色引用在注册即拒绝。selected、selected-text、accent、primary 是独立用途；诊断链接、焦点边框亦由相应角色供色。原主题不注入新配色。完整工作流、不可变源码检验与截图归档见 [视觉验收记录](visual-audit.md)。
+
+### 颜色和纹理是两种不同的类型
+primary / surface / bg 始终为可同时给文字、边框、背景色使用的 CSS 颜色。可另给 primary-image / surface-image / bg-image 无外链的 CSS 渐变；默认 none，保留纯色作为底。田园金色按钮的金色前景与渐变颜料分别提供，不再用一个渐变值充当文字或边框颜色。新主题不必改一个公共组件。
