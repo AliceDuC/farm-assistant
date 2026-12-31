@@ -188,9 +188,10 @@ for (const p of schema.paints) {
     errors.push('Missing semantic route ' + p.name);
 }
 let scripts = 0;
-for (const [_, attrs, js] of src.matchAll(
-  /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
-)) {
+for (const [_, attrs, js] of [
+  ...src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g),
+  [null, 'shared palette registry', load('assets/theme/palettes.js')],
+]) {
   if (/application\/json/.test(attrs) || !js.trim()) continue;
   scripts++;
   const ast = parse(js, { ecmaVersion: 'latest' }),

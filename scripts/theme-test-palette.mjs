@@ -52,7 +52,7 @@ export const palette = {
 export async function selectTestTheme(page, mode) {
   await page.evaluate(
     ({ id, palette }) => {
-      if (!window.FarmThemePalettes.has(id)) {
+      {
         const tests = [
           ['missing', { ...palette.light, bg: undefined }],
           ['unknownref', { ...palette.light, text: 'var(--theme-bogus)' }],
@@ -97,7 +97,8 @@ export async function selectTestTheme(page, mode) {
           }
           if (!rejected) throw Error('Bad palette was registered: ' + key);
         }
-        window.FarmThemePalettes.register(id, palette);
+        if (!window.FarmThemePalettes.has(id))
+          window.FarmThemePalettes.register(id, palette);
       }
     },
     { id, palette },
@@ -121,6 +122,16 @@ export async function selectTestTheme(page, mode) {
 }
 export async function assertTestPalette(page, scene, mode, state) {
   const checks = {
+    'install-overview': [
+      ['body', 'backgroundColor', 'bg'],
+      ['.installChoices .cta', 'backgroundColor', 'primary'],
+      ['.installChoices .cta', 'color', 'on-primary'],
+    ],
+    'install-features': [['.preview .feature', 'backgroundColor', 'surface']],
+    'install-safari-guide': [
+      ['#bookmarkGuide .steps', 'backgroundColor', 'surface'],
+    ],
+    'install-profile-guide': [['#download', 'backgroundColor', 'primary']],
     'history-saved': [['#drawerContent hr', 'borderTopColor', 'divider']],
     home: [['body', 'backgroundColor', 'bg']],
     'planner-inputs': [

@@ -72,7 +72,7 @@ for (const r of rows) {
   seen.add(key);
   if (
     r.ref !== ref ||
-    (process.env.GITHUB_SHA && r.sha !== process.env.GITHUB_SHA) ||
+    (process.env.GITHUB_SHA && (r.sha !== process.env.GITHUB_SHA || !/^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+\/artifacts\/\d+$/.test(r.artifactUrl||''))) ||
     r.baselineControl ||
     r.scope.startsWith('DEBUG')
   )
@@ -114,7 +114,7 @@ for (const r of rows) {
 }
 for (const k of expected.keys())
   if (!seen.has(k)) failures.push(k + ': no evidence');
-for (const k of ['STATIC_RESULT', 'BROWSER_JOB_RESULT'])
+for (const k of ['STATIC_RESULT', 'BROWSER_JOB_RESULT', 'PWA_RESULT'])
   if (process.env[k] && process.env[k] !== 'success')
     failures.push(k + ': ' + process.env[k]);
 const names = {
@@ -203,7 +203,9 @@ const md = [
           '|',
       ),
     '',
-    '单项截图、样式及差图在同一运行对应 r9-主题-模式产物的 report.html，可离线并排展开。',
+    '打开对应证据包的 report.html，可离线并排查看原图、候选图、差图和状态数据。',
+    '',
+    ...[...new Map(rows.filter(r=>r.artifactUrl).map(r=>[r.shard,r.artifactUrl])).entries()].sort().map(([s,u])=>'- ['+s.replace(/^theme-shard-/, '')+']('+u+')'),
   ],
   tail = failures.length
     ? ['', '## 未通过', '', ...failures.map((x) => '- ' + x)]

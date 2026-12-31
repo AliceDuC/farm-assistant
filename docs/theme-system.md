@@ -2,7 +2,7 @@
 基准固定为 r9（4384ce698b39a03be9e540579737a9d124ddaf5e）。候选仅在既有 theme-visual-equivalence 分支工作。工作流通过与否以其对应 SHA 的真实产物为准，不由这份文档宣告。
 
 ## 新主题不再需要写组件选择器
-在 index.html 的 farmPaletteDefinitions（JSON，默认空）加入一个未使用的英文 ID 和 label、light、dark。每套至少给出 bg / surface / text / muted / border / control / primary / on-primary / accent 九个 CSS 颜色；其余具体作用可覆盖。零 JS/组件 CSS 补丁即可出现在现有设置选择器，跟随深浅色、持久化，并向沙箱教程传递经过验证的主题数据。演示和测试应在浏览器测试上下文中临时调用 FarmThemePalettes.register()，不要把调试主题写进发布的 JSON。保留原有元旦强制期；选择器不能解除节日锁。
+在 assets/theme/palettes.js 的 farm-palette-catalog 对象（默认空）加入一个未使用的英文 ID 和 label、light、dark。每套至少给出 bg / surface / text / muted / border / control / primary / on-primary / accent 九个 CSS 颜色；其余具体作用可覆盖。零 JS/组件 CSS 补丁即可出现在现有设置选择器，跟随深浅色、持久化，并向沙箱教程传递经过验证的主题数据。演示和测试应在浏览器测试上下文中临时调用 FarmThemePalettes.register()，不要把调试主题写进发布的 JSON。保留原有元旦强制期；选择器不能解除节日锁。
 
 ## 两层职责
 - --theme-* 是对外的语义接口。区分页面、卡片、浮层、次级表面、控件、前景、弱文字、边框与分隔、主要动作/其文字、选中态、焦点、结果、编辑态、教程标记、阴影与形状。新增组件直接用语义，不从另一个主题内借用值。
@@ -24,7 +24,7 @@ npm run test:visual 使用内存静态站点、锁定的 Chromium、北京时区
 primary / surface / bg 始终为可同时给文字、边框、背景色使用的 CSS 颜色。可另给 primary-image / surface-image / bg-image 无外链的 CSS 渐变；默认 none，保留纯色作为底。田园金色按钮的金色前景与渐变颜料分别提供，不再用一个渐变值充当文字或边框颜色。新主题不必改一个公共组件。
 
 #### 最小配色示例（文档示例，不会出现在用户端）
-只把以下对象作为 `farmPaletteDefinitions` 的一个条目。必需九项以外的角色会从同模式的相应语义值推导。勿把测试 ID 或测试数据写入线上配置。需要金属/纸张质感时再添加无外链的 gradient；不需要复制组件 CSS。
+只把以下对象作为 `farm-palette-catalog` 的一个条目。必需九项以外的角色会从同模式的相应语义值推导。勿把测试 ID 或测试数据写入线上配置。需要金属/纸张质感时再添加无外链的 gradient；不需要复制组件 CSS。
 ```json
 {
   "harbor-paper": {
@@ -43,3 +43,5 @@ primary / surface / bg 始终为可同时给文字、边框、背景色使用的
 }
 ```
 原生 iOS 菜单和特殊称号的圆角、蓝 V 与状态标识一样，是有明确理由的固定设计；普通卡片的圆角、浮层阴影、禁用透明度可按新主题变化。开发时先看 `npm run test:theme`，再查样式和截图配对，合并前核验整个 CI，不能跳过后两步。
+
+网页与独立安装指南加载同一份随 PWA 预缓存的目录和校验器；举办活动或更换用户页面不需要另建站。旧版安装指南原本只跟随系统明暗，不在六种配色之间改头换面；仅当用户主动选择新注册的配色，指南才使用其语义变量。

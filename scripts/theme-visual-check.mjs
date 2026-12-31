@@ -15,6 +15,7 @@ import { runtimeRoles, probeDependencies } from './theme-runtime-audit.mjs';
 import { inspectControlStates } from './theme-control-states.mjs';
 import {
   id as probeID,
+  palette as probePalette,
   selectTestTheme,
   assertTestPalette,
 } from './theme-test-palette.mjs';
@@ -488,6 +489,19 @@ function snapshot({ properties }) {
     nodes,
     paintLayers,
     contrast,
+    interaction: {
+      focus: document.activeElement ? sels(document.activeElement) : null,
+      hovered: [...document.querySelectorAll(':hover')]
+        .filter((e) =>
+          e.matches('button,input,select,summary,a[href],[role=button]'),
+        )
+        .map(sels),
+      active: [...document.querySelectorAll(':active')]
+        .filter((e) =>
+          e.matches('button,input,select,summary,a[href],[role=button]'),
+        )
+        .map(sels),
+    },
     scroll: [scrollX, scrollY],
     theme: document.documentElement.dataset.farmTheme,
     mode: document.documentElement.dataset.farmMode,
@@ -552,6 +566,27 @@ async function run(cfg, side, controlPass = false) {
     if (filePath.includes('..')) return r.abort();
     const f = filePath.endsWith('/') ? filePath + 'index.html' : filePath;
     let x = file(side, f);
+    if (process.env.MISSING_CATALOG === '1' && f === 'assets/theme/palettes.js')
+      return r.abort();
+    // A hypothetical author changes only their catalog entry. Never alter r9 or production files,
+    // and exercise the identical catalog on both real navigation endpoints.
+    if (
+      x &&
+      cfg.theme === probeID &&
+      side !== 'r9' &&
+      f === 'assets/theme/palettes.js'
+    ) {
+      const input = x.toString(),
+        marker = '/* farm-palette-catalog */{}';
+      if (input.split(marker).length !== 2)
+        throw Error('Ambiguous author catalog location');
+      x = Buffer.from(
+        input.replace(marker, () =>
+          JSON.stringify({ [probeID]: probePalette }),
+        ),
+      );
+    }
+
     if (!x) {
       resources.push(f);
       return r.fulfill({ status: 404, body: 'not found' });
@@ -701,6 +736,25 @@ async function run(cfg, side, controlPass = false) {
             () =>
               new Promise((r) =>
                 requestAnimationFrame(() => requestAnimationFrame(r)),
+              ),
+          );
+        }
+        if (
+          !cfg.event &&
+          ![
+            'alarm-checkbox-hover',
+            'keyboard-focus',
+            'pointer-pressed',
+          ].includes(name) &&
+          !name.startsWith('fold-motion-') &&
+          !name.startsWith('page-scroll') &&
+          !name.startsWith('touch-drawer')
+        ) {
+          await p.mouse.move(0, 0);
+          await p.evaluate(
+            () =>
+              new Promise((f) =>
+                requestAnimationFrame(() => requestAnimationFrame(f)),
               ),
           );
         }
@@ -1033,6 +1087,7 @@ function compare(a, b) {
       for (const k of [
         'nodes',
         'paintLayers',
+        'interaction',
         'contrast',
         'scroll',
         'frame',
@@ -1119,6 +1174,8 @@ const must = [
   'legacy-record-details',
   'legacy-record-folded',
   'profile',
+  'profile-entry-ready',
+  'arcade-entry-ready',
   'profile-reset',
   'titles-selected',
   'certification-badge',
@@ -1154,6 +1211,11 @@ const must = [
   'calculator-water-full',
   'calculator-date-mode',
   'arcade-independent-art',
+  'install-overview',
+  'install-features',
+  'install-safari-guide',
+  'install-profile-guide',
+  'install-return-to-app',
 ];
 async function worker() {
   while (jobs.length) {
@@ -1299,7 +1361,9 @@ async function worker() {
             : 'Chromium headless shell'
           : 'Firefox headless',
       fontProof,
-      baselineControl: !!process.env.BASELINE_CONTROL,
+      baselineControl: !!(
+        process.env.BASELINE_CONTROL || process.env.MISSING_CATALOG
+      ),
       r9: a,
       candidateResult: b,
       result: r,

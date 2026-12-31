@@ -216,6 +216,8 @@ export async function tour(p, capture, options = {}) {
   });
   await group('profile', async () => {
     await drawer();
+    // An already presented drawer is a real UI state, not a mid-slide layer cached beneath the modal.
+    await sample('profile-entry-ready', '#farmProfileEntry');
     await tap('#farmProfileEntry');
     await sample('profile', '#farmProfileInput');
     await tap('#farmProfileReset');
@@ -628,6 +630,7 @@ export async function tour(p, capture, options = {}) {
     });
   await group('lobby', async () => {
     await drawer();
+    await sample('arcade-entry-ready', '#farmGamesEntry');
     await tap('#farmGamesEntry');
     await sample('arcade-shell', '#farmGameLayer iframe');
     const fr = p.frameLocator('#farmGameLayer iframe');
@@ -636,6 +639,43 @@ export async function tour(p, capture, options = {}) {
       frame: '#farmGameLayer iframe',
       inner: '#hub',
     });
+  });
+  await group('install', async () => {
+    await p.goto(new URL('install.html', p.url()).href, { waitUntil: 'load' });
+    await p.evaluate(() => document.fonts.ready);
+    const registered = await p
+      .locator('html')
+      .getAttribute('data-farm-palette');
+    if (
+      (options.theme === 'theme-visual-probe' ? options.theme : null) !==
+      registered
+    )
+      throw Error('Installation route applied the wrong type of palette');
+    await sample('install-overview', '.installChoices .cta');
+    await sample('install-features', '.preview .feature');
+    await tap('.installChoices .cta');
+    await sample(
+      'install-safari-guide',
+      '#bookmarkGuide h2',
+      () => location.hash === '#bookmarkGuide',
+    );
+    await tap('.installChoices .secondaryInstall');
+    // Inspect, but never click, download or install a configuration profile.
+    await sample(
+      'install-profile-guide',
+      '#download',
+      () => location.hash === '#profileGuide',
+    );
+    await tap('header a[href="./"]');
+    await sel('#betaMenu').waitFor({ state: 'visible' });
+    if (await show('#alarmNoticeDialog[open]')) await tap('#alarmNoticeClose');
+    if (await show('#farmNYNotice[open]'))
+      await tap('#farmNYNotice .nyNoticeClose');
+    await sample(
+      'install-return-to-app',
+      '#betaMenu',
+      () => !location.pathname.endsWith('install.html'),
+    );
   });
   if (failed.length) throw Error(failed.join(' | '));
 }

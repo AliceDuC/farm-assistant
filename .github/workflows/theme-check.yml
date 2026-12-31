@@ -24,6 +24,27 @@ jobs:
         with: {node-version: '22', cache: npm}
       - run: npm ci --ignore-scripts
       - run: npm run test:theme
+  pwa:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/newyear/audio/
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium --no-shell
+      - name: Actual service worker, cache and offline navigation
+        run: node scripts/theme-pwa-smoke.mjs
+        env: {USE_FULL_CHROMIUM: '1', EVIDENCE: pwa-evidence}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: service-worker-evidence, path: pwa-evidence, retention-days: 3}
   visual:
     needs: check
     runs-on: ubuntu-24.04
@@ -96,6 +117,7 @@ jobs:
         if: always()
         run: mkdir -p theme-evidence && node scripts/theme-report.mjs
       - uses: actions/upload-artifact@v4
+        id: full_evidence
         if: always()
         with:
           name: r9-${{ matrix.theme }}-${{ matrix.mode }}
@@ -103,6 +125,12 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Attach downloadable before/after evidence link to each manifest row
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.full_evidence.outputs.artifact-url }}
+        run: |
+          node --input-type=commonjs -e 'const fs=require("fs"),p="theme-evidence/shard.json",rows=JSON.parse(fs.readFileSync(p)); if(!process.env.ARTIFACT_URL)throw Error("Missing evidence URL"); for(const r of rows)r.artifactUrl=process.env.ARTIFACT_URL;fs.writeFileSync(p,JSON.stringify(rows,null,2));'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,7 +140,7 @@ jobs:
           retention-days: 3
   gate:
     if: always()
-    needs: [check, visual]
+    needs: [check, visual, pwa]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -127,6 +155,7 @@ jobs:
         if: always()
         env:
           STATIC_RESULT: ${{ needs.check.result }}
+          PWA_RESULT: ${{ needs.pwa.result }}
           BROWSER_JOB_RESULT: ${{ needs.visual.result }}
         run: node scripts/theme-gate.mjs proof-manifests gate-report
       - uses: actions/upload-artifact@v4
