@@ -373,13 +373,15 @@
       "name": "--fa-bg-5",
       "role": "bg",
       "example": "html[data-farm-theme=christmas] body background-image",
-      "cases": 2
+      "cases": 2,
+      "alphaPercent": 43.92157
     },
     {
       "name": "--fa-bg-6",
       "role": "bg",
       "example": "html[data-farm-mode=light][data-farm-theme=christmas] body background-image",
-      "cases": 2
+      "cases": 2,
+      "alphaPercent": 21.96078
     },
     {
       "name": "--fa-shadow-color-2",
@@ -457,7 +459,8 @@
       "name": "--fa-border-5",
       "role": "border",
       "example": ".guideReal border",
-      "cases": 2
+      "cases": 2,
+      "alphaPercent": 33.33333
     },
     {
       "name": "--fa-primary-9",
@@ -475,7 +478,8 @@
       "name": "--fa-divider",
       "role": "divider",
       "example": "#alarmSelectDialog label border-bottom",
-      "cases": 2
+      "cases": 2,
+      "alphaPercent": 26.66667
     },
     {
       "name": "--fa-accent",
@@ -511,7 +515,8 @@
       "name": "--fa-selected",
       "role": "selected",
       "example": "#betaDrawer .betaRecord.current background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 18.82353
     },
     {
       "name": "--fa-overlay-4",
@@ -535,7 +540,8 @@
       "name": "--fa-border-6",
       "role": "border",
       "example": "#drawerSpin border",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 33.33333
     },
     {
       "name": "--fa-fixed-status-11",
@@ -685,13 +691,15 @@
       "name": "--fa-bg-9",
       "role": "bg",
       "example": "html[data-farm-theme=newyear] body background-image",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 31.37255
     },
     {
       "name": "--fa-bg-10",
       "role": "bg",
       "example": "html[data-farm-theme=newyear] body background-image",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 20.78431
     },
     {
       "name": "--fa-accent-2",
@@ -739,7 +747,8 @@
       "name": "--fa-border-9",
       "role": "border",
       "example": "html[data-farm-theme=newyear] #drawerSpin border-color",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 31.37255
     },
     {
       "name": "--fa-primary-15",
@@ -763,19 +772,22 @@
       "name": "--fa-border-10",
       "role": "border",
       "example": "html[data-farm-theme=christmas] #drawerSpin border-color",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 31.37255
     },
     {
       "name": "--fa-border-11",
       "role": "border",
       "example": ".guideSample border",
-      "cases": 3
+      "cases": 3,
+      "alphaPercent": 40
     },
     {
       "name": "--fa-surface-10",
       "role": "surface",
       "example": ".farmAvatar background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 20
     },
     {
       "name": "--fa-overlay-5",
@@ -799,7 +811,8 @@
       "name": "--fa-divider-2",
       "role": "divider",
       "example": "#farmIdentity border-top",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 33.33333
     },
     {
       "name": "--fa-text-10",
@@ -817,7 +830,8 @@
       "name": "--fa-border-12",
       "role": "border",
       "example": "#farmProfileCard .farmProfileGroup border",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 26.66667
     },
     {
       "name": "--fa-fixed-identity",
@@ -877,7 +891,8 @@
       "name": "--fa-primary-16",
       "role": "primary",
       "example": "#farmProfileCard #farmTitleChoices button[aria-pressed=true] background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 18.82353
     },
     {
       "name": "--fa-fixed-identity-10",
@@ -1027,7 +1042,8 @@
       "name": "--fa-accent-5",
       "role": "accent",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-paper",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 33.33333
     },
     {
       "name": "--fa-accent-6",
@@ -1039,7 +1055,8 @@
       "name": "--fa-accent-7",
       "role": "accent",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] --garden-paper",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 33.33333
     },
     {
       "name": "--fa-primary-22",
@@ -1129,13 +1146,15 @@
       "name": "--fa-accent-9",
       "role": "accent",
       "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-paper",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 9.80392
     },
     {
       "name": "--fa-accent-10",
       "role": "accent",
       "example": "html[data-farm-dev=on][data-farm-theme=garden][data-farm-mode=dark] --garden-paper",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 6.27451
     },
     {
       "name": "--fa-shadow-color-6",
@@ -1147,31 +1166,36 @@
       "name": "--fa-bg-13",
       "role": "bg",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] body background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 40
     },
     {
       "name": "--fa-border-15",
       "role": "border",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] :is(#farmPlanInputs,#farmPlanResults)::before border",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 26.66667
     },
     {
       "name": "--fa-surface-14",
       "role": "surface",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #po>output background",
-      "cases": 2
+      "cases": 2,
+      "alphaPercent": 14.90196
     },
     {
       "name": "--fa-surface-15",
       "role": "surface",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #po>output background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 21.96078
     },
     {
       "name": "--fa-border-16",
       "role": "border",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #po .alarmNode border",
-      "cases": 2
+      "cases": 2,
+      "alphaPercent": 40
     },
     {
       "name": "--fa-raised-6",
@@ -1201,13 +1225,15 @@
       "name": "--fa-control-13",
       "role": "control",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #farmPlanInputs label:has(input[type=checkbox]) backg",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 14.90196
     },
     {
       "name": "--fa-control-14",
       "role": "control",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #farmPlanInputs label:has(input[type=checkbox]) backg",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 6.27451
     },
     {
       "name": "--fa-accent-11",
@@ -1297,13 +1323,15 @@
       "name": "--fa-raised-8",
       "role": "raised",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .betaTool background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 8.62745
     },
     {
       "name": "--fa-divider-3",
       "role": "divider",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #betaDrawer .betaTool border-bottom",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 16.86275
     },
     {
       "name": "--fa-muted-10",
@@ -1339,7 +1367,8 @@
       "name": "--fa-border-18",
       "role": "border",
       "example": "html[data-farm-dev=on][data-farm-theme=garden] #drawerSpin border-color",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 26.66667
     },
     {
       "name": "--fa-divider-4",
@@ -1669,7 +1698,8 @@
       "name": "--fa-surface-17",
       "role": "surface",
       "example": "#farmThemePicker background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 97
     },
     {
       "name": "--fa-text-20",
@@ -1681,7 +1711,8 @@
       "name": "--fa-surface-18",
       "role": "surface",
       "example": "html[data-farm-mode=dark] #farmThemePicker background",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 97
     },
     {
       "name": "--fa-shadow-color-12",
@@ -2269,7 +2300,8 @@
       "name": "--fa-border-25",
       "role": "border",
       "example": "#farmNYNotice .nyNoticeThumb border",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 33.33333
     },
     {
       "name": "--fa-surface-23",
@@ -2329,7 +2361,8 @@
       "name": "--fa-border-28",
       "role": "border",
       "example": "#farmNoticeManageDialog .farmNoticeItem border",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 43.92157
     },
     {
       "name": "--fa-bg-17",
@@ -2425,7 +2458,8 @@
       "name": "--fa-border-32",
       "role": "border",
       "example": "html[data-farm-dev=on][data-farm-theme=spring][data-farm-mode=light] #farmSpringBanner border-block",
-      "cases": 1
+      "cases": 1,
+      "alphaPercent": 43.92157
     },
     {
       "name": "--fa-primary-64",
