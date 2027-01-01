@@ -31,6 +31,8 @@ for (const f of files) {
     visible: records.length,
     measured: 0,
     matchedBaseline: 0,
+    identicalMeasuredRange: 0,
+    identicalEvidence: 0,
     overImageOrGradient: 0,
     differentUnderlyingColors: 0,
     unmeasured: 0,
@@ -47,7 +49,11 @@ for (const f of files) {
     if (r.gradient) pair.overImageOrGradient++;
     if (r.backgroundRGBCount > 1) pair.differentUnderlyingColors++;
     const a = old.get(r.key);
-    if (a?.status === 'measured' && a.label === r.label) pair.matchedBaseline++;
+    if (a?.status === 'measured' && a.label === r.label) {
+      pair.matchedBaseline++;
+      if (a.min === r.min && a.max === r.max) pair.identicalMeasuredRange++;
+      if (JSON.stringify(a) === JSON.stringify(r)) pair.identicalEvidence++;
+    }
     if (r.belowAA)
       pair.belowThreshold.push({
         key: r.key,

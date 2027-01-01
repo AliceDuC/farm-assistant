@@ -44,12 +44,40 @@ jobs:
       - name: Check the rendered-text instrument against 1:1, 21:1 and a real gradient
         run: npm run test:theme:glyphs
         env: {USE_FULL_CHROMIUM: '1'}
+      - name: Verify real tutorial readiness rejects hidden or unrelated forms
+        run: node scripts/theme-tutorial-ready-test.mjs
+        env: {USE_FULL_CHROMIUM: '1'}
       - name: Actual service worker, cache and offline navigation
         run: node scripts/theme-pwa-smoke.mjs
         env: {USE_FULL_CHROMIUM: '1', EVIDENCE: pwa-evidence}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: service-worker-evidence, path: pwa-evidence, retention-days: 3}
+      - name: Fetch the immutable reference for independent real-input checks
+        run: git fetch --no-tags --depth=1 --filter=blob:none origin 4384ce698b39a03be9e540579737a9d124ddaf5e
+      - name: Real desktop calculator Tab focus, held mouse and disabled states
+        run: node scripts/theme-visual-check.mjs
+        env:
+          USE_FULL_CHROMIUM: '1'
+          FARM_NATIVE_INPUT: '1'
+          FARM_NATIVE_SCENES: calculator
+          STAGES: calculator
+          CASE: '^classic-light-desktop-default$'
+          EVIDENCE: theme-input-evidence/calculator
+      - name: Real tutorial keyboard journey and held trusted contacts in a phone viewport
+        if: ${{ !cancelled() }}
+        run: node scripts/theme-visual-check.mjs
+        env:
+          USE_FULL_CHROMIUM: '1'
+          FARM_NATIVE_INPUT: '1'
+          FARM_NATIVE_SCENES: tutorial-dialog
+          FARM_TOUCH_HOLD: '1'
+          STAGES: tutorial
+          CASE: '^classic-light-portrait-default$'
+          EVIDENCE: theme-input-evidence/tutorial
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: supplementary-native-input, path: theme-input-evidence, retention-days: 3}
   visual:
     needs: check
     runs-on: ubuntu-24.04

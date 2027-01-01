@@ -1,12 +1,13 @@
+import {captureFailedScene} from './theme-failure-snapshot.mjs';
 import { capturedPair } from './theme-stable-frame.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chromium, firefox } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { PNG } from 'pngjs';
-import { tour } from './theme-scenes.mjs';
+import { tour, finishedNativeScene } from './theme-scenes.mjs';
 import {
   eventTour,
   runCalendarFor,
@@ -20,9 +21,18 @@ import {
   selectTestTheme,
   assertTestPalette,
 } from './theme-test-palette.mjs';
+// Physical inputs are a separate, synthetic-data-only supplement. They can change DOM focus,
+// so they must never be injected into the normal unmodified screenshot tours.
+const nativeInputs = process.env.FARM_NATIVE_INPUT === '1';
+const nativeScenes = new Set((process.env.FARM_NATIVE_SCENES || 'calculator').split(',').map(x => x.trim()).filter(Boolean));
+if (nativeInputs && (nativeScenes.size !== 1 || !process.env.STAGES || ['CONTROLS', 'EVENTS', 'PROBE', 'FARM_GLYPH_CONTRAST'].some(k => process.env[k] === '1'))) {
+  throw Error('Native inputs require an independent STAGES-scoped old-theme audit with exactly one expected scene (fresh independent context for each panel)');
+}
+const inspectNative = nativeInputs ? (await import('./theme-real-input.mjs')).realInputAudit : null;
 // Do not calibrate on a release tour or its independent state tests.
 const glyphOnly=process.env.FARM_GLYPH_CONTRAST==='1';
-const glyphScenes=new Set(['home','settings','profile']);
+const glyphScenes = new Set((process.env.FARM_GLYPH_SCENES || 'home,settings,profile').split(',').map(x => x.trim()).filter(Boolean));
+if (glyphOnly && !glyphScenes.size) throw Error('No contrast scenes selected');
 if(glyphOnly&&(!process.env.STAGES||process.env.CONTROLS==='1'||process.env.EVENTS==='1'))throw Error('Glyph measurements require a separate STAGES-scoped (non-release) diagnostic');
 const glyphMeasure=glyphOnly?(await import('./theme-glyph-contrast.mjs')).actualTextContrast:null;
 const R9 = '4384ce698b39a03be9e540579737a9d124ddaf5e',
@@ -101,11 +111,14 @@ function file(side, f) {
   cache.set(key, v);
   return v;
 }
-const engine = process.env.ENGINE === 'firefox' ? 'firefox' : 'chromium';
+const engine = process.env.ENGINE || 'chromium';
+const browserTypes = { chromium, firefox, webkit };
+if (!Object.hasOwn(browserTypes, engine))
+  throw Error('Unknown browser engine: ' + engine + '; no fallback is allowed');
 const headed = process.env.HEADED === '1';
 const density = Number(process.env.NATIVE_DPR || 1);
 if (![1, 2, 3].includes(density)) throw Error('Unsupported native pixel density');
-const browser = await { chromium, firefox }[engine].launch({
+const browser = await browserTypes[engine].launch({
   headless: !headed,
   ...(engine === 'chromium' && process.env.USE_FULL_CHROMIUM === '1'
     ? { channel: 'chromium' }
@@ -127,7 +140,7 @@ const browser = await { chromium, firefox }[engine].launch({
   },
   executablePath: process.env.BROWSER_BIN || undefined,
   args:
-    engine === 'firefox'
+    engine !== 'chromium'
       ? []
       : [
           '--mute-audio',
@@ -144,6 +157,7 @@ const browser = await { chromium, firefox }[engine].launch({
         ],
 });
 // A blank-font renderer can produce identical PNGs and zero-width real controls. Fail closed.
+if (browser.browserType().name() !== engine) throw Error('Launched browser does not match requested engine');
 const fp = await browser.newPage();
 await fp.setContent(
   '<html lang=zh-CN><meta charset="utf-8"><p style="font:16px sans-serif">农场助手 123</p>',
@@ -539,7 +553,7 @@ async function run(cfg, side, controlPass = false) {
   const c = await browser.newContext({
     viewport: views[cfg.view],
     deviceScaleFactor: density,
-    isMobile: engine === 'chromium' && cfg.view !== 'desktop',
+    isMobile: engine !== 'firefox' && cfg.view !== 'desktop',
     hasTouch: cfg.view !== 'desktop',
     serviceWorkers: 'block',
     timezoneId: 'Asia/Shanghai',
@@ -549,6 +563,7 @@ async function run(cfg, side, controlPass = false) {
   const p = await c.newPage(),
     events = [],
     samples = [],
+    failures = [],
     resources = [];
   const captureCdp =
     controlPass && engine === 'chromium' ? await c.newCDPSession(p) : null;
@@ -656,6 +671,8 @@ async function run(cfg, side, controlPass = false) {
           };
         });
       }, t.getTime());
+    } else if(nativeInputs && nativeScenes.has('tutorial-dialog')) {
+      await p.clock.install({time:new Date('2026-12-25T04:00:00Z')});
     } else await p.clock.setFixedTime(new Date('2026-12-25T04:00:00Z'));
     await p.bringToFront();
     await p.goto(origin + '/farm-assistant/', { waitUntil: 'load' });
@@ -684,6 +701,7 @@ async function run(cfg, side, controlPass = false) {
     await (cfg.event ? eventTour : tour)(
       p,
       async (name, q, extra) => {
+        if (nativeInputs && !nativeScenes.has(name)) return;
         if(glyphOnly&&!glyphScenes.has(name))return;
         if (cfg.event) {
           for (const f of p.frames())
@@ -939,6 +957,15 @@ async function run(cfg, side, controlPass = false) {
           fs.mkdirSync(folder,{recursive:true});
           fs.writeFileSync(path.join(folder,cfg.id+'--'+side+'--'+name+'.json'),JSON.stringify(data));
         }
+        if (nativeInputs) {
+          const wantsTouch = process.env.FARM_TOUCH_HOLD === '1';
+          if (wantsTouch && (engine !== 'chromium' || cfg.view === 'desktop'))
+            throw Error('Touch-hold proof requires a Chromium touch-emulated portrait/landscape profile');
+          const records = await inspectNative(p, objects, name, {touch: wantsTouch});
+          const dir = path.join(OUT, 'native-input');
+          fs.mkdirSync(dir, {recursive: true});
+          fs.writeFileSync(path.join(dir, cfg.id + '--' + side + '--' + name + '.json'), JSON.stringify(records));
+        }
         const shot = objects(raw, 'png'),
           json = Buffer.from(JSON.stringify(state)),
           styles = objects(zlib.gzipSync(json, { level: 4 }), 'json.gz');
@@ -974,16 +1001,20 @@ async function run(cfg, side, controlPass = false) {
               }
             : undefined,
         });
+        if (nativeInputs) throw finishedNativeScene;
       },
       {
         ...cfg,
+        isolatedNative: nativeInputs,
+        browserEngine: engine,
+        onGroupFailure: async (group,e) => { failures.push(await captureFailedScene(p,objects,group,e)); },
         afterReload:
           cfg.theme === probeID
             ? () => selectTestTheme(p, cfg.mode)
             : undefined,
       },
     );
-    return { samples, events, resources, roleAudit };
+    return { samples, events, resources, roleAudit, failures };
   } catch (e) {
     const debug = await p
       .evaluate(() =>
@@ -1021,6 +1052,7 @@ async function run(cfg, side, controlPass = false) {
       events,
       resources,
       roleAudit,
+      failures,
       error: String(e).slice(0, 1500),
       debug,
     };
@@ -1361,6 +1393,7 @@ async function worker() {
           : 'all-required-scenes',
       missing,
       baseline: R9,
+      ...(nativeInputs ? {nativeInputScenes: [...nativeScenes]} : {}),
       candidate:
         process.env.GITHUB_SHA || git('rev-parse', 'HEAD').toString().trim(),
       browser: engine + ' ' + browser.version(),
@@ -1371,7 +1404,8 @@ async function worker() {
           ? process.env.USE_FULL_CHROMIUM === '1'
             ? 'Chromium unified-headless (full binary)'
             : 'Chromium headless shell'
-          : 'Firefox headless',
+          : engine === 'webkit' ? 'Playwright WebKit MiniBrowser (not iPhone Safari)' : 'Firefox headless',
+      scrollInput: engine === 'webkit' ? 'keyboard PageDown/Home' : 'wheel',
       fontProof,
       baselineControl: !!(
         process.env.BASELINE_CONTROL || process.env.MISSING_CATALOG
@@ -1416,6 +1450,7 @@ try {
         kind:
           engine + ' browser, virtual viewport; not an iPhone hardware test',
         strictPixelTolerance: 0,
+        ...(nativeInputs ? {nativeInputScenes: [...nativeScenes]} : {}),
         expected: selected.length,
         completed: summary.length,
         summary,
@@ -1431,3 +1466,10 @@ if (
   summary.some((x) => !x.pass)
 )
   process.exitCode = 1;
+
+if (nativeInputs) {
+  const { compareNativeDirectory } = await import('./theme-real-input-report.mjs');
+  const r = compareNativeDirectory(OUT);
+  console.log('Real input states:', JSON.stringify(r.totals));
+  if (!r.pass) process.exitCode = 1;
+}

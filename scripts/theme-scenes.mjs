@@ -1,5 +1,8 @@
+import {waitForGuidePlanner} from './theme-tutorial-ready.mjs';
 // Use only controls in the product. No showModal(), toggling hidden, forced clicks or synthetic class changes.
+export const finishedNativeScene = Symbol('captured full isolated real-input scene');
 export async function tour(p, capture, options = {}) {
+  let isolatedDone = false;
   const sel = (q) => p.locator(q).first(),
     show = async (q) => await sel(q).isVisible(),
     tap = async (q) => {
@@ -51,6 +54,7 @@ export async function tour(p, capture, options = {}) {
   const failed = [],
     seen = new Set(),
     group = async (name, work, initial = false) => {
+      if (isolatedDone) return;
       if (process.env.STAGES && !process.env.STAGES.split(',').includes(name))
         return;
       try {
@@ -70,7 +74,9 @@ export async function tour(p, capture, options = {}) {
         }
         await work();
       } catch (e) {
+        if (options.isolatedNative && e === finishedNativeScene) { isolatedDone = true; return; }
         failed.push(name + ': ' + String(e));
+        if (options.onGroupFailure) await options.onGroupFailure(name,e);
         if (process.env.TRACE_STEPS)
           console.log('BLOCKED', name, String(e).slice(0, 160));
       }
@@ -380,29 +386,11 @@ export async function tour(p, capture, options = {}) {
   await group('tutorial', async () => {
     await drawer();
     await tap(tool('使用教程'));
-    await p
-      .frameLocator('iframe.guideNative')
-      .locator('html[data-farm-tutorial=on]')
-      .waitFor({ state: 'attached', timeout: 12000 });
-    const intro = p.frameLocator('iframe.guideNative');
-    if (
-      !(await intro.locator('#pc').isVisible()) &&
-      (await intro
-        .locator('#farmPlanInputs .farmFoldToggle[aria-expanded=false]')
-        .isVisible())
-    )
-      await intro.locator('#farmPlanInputs .farmFoldToggle').click();
-    await intro.locator('#pc').waitFor({ state: 'visible', timeout: 12000 });
-    await p
-      .frameLocator('iframe.guideNative')
-      .locator('html')
-      .evaluate(async (e) => {
-        await e.ownerDocument.fonts.ready;
-      });
+    const frame=await waitForGuidePlanner(p);
+    await frame.evaluate(()=>document.fonts.ready);
     await sample('tutorial-dialog', '#guideClose');
     await sample('tutorial-prev-disabled', '#guidePrev', (e) => e.disabled);
-    const frame = p.frameLocator('iframe.guideNative');
-    await frame.locator('#pc').waitFor({ state: 'visible', timeout: 4500 });
+    await waitForGuidePlanner(p);
     await capture('tutorial-live-frame', 'iframe.guideNative', {
       frame: 'iframe.guideNative',
       inner: '#pc',
@@ -523,11 +511,13 @@ export async function tour(p, capture, options = {}) {
         requestAnimationFrame(check);
       }));
     await p.mouse.move(75, 150);
-    await p.mouse.wheel(0, 170);
+    if (options.browserEngine === 'webkit') await p.keyboard.press('PageDown');
+    else await p.mouse.wheel(0, 170);
     await p.waitForFunction(() => scrollY > 0);
     await atRest();
     await capture('page-scrolled', 'body');
-    await p.mouse.wheel(0, -340);
+    if (options.browserEngine === 'webkit') await p.keyboard.press('Home');
+    else await p.mouse.wheel(0, -340);
     await p.waitForFunction(() => scrollY === 0);
     await atRest();
     await capture('page-scroll-returned', '#betaMenu');
@@ -699,4 +689,5 @@ export async function tour(p, capture, options = {}) {
     );
   });
   if (failed.length) throw Error(failed.join(' | '));
+  if (options.isolatedNative && !isolatedDone) throw Error('The explicitly requested native input scene was never captured');
 }

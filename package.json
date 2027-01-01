@@ -2,7 +2,7 @@
   "name": "farm-assistant-theme-regression",
   "private": true,
   "scripts": {
-    "test:theme": "node scripts/check-theme.mjs && node scripts/theme-contract-test.mjs && node scripts/theme-css-roundtrip.mjs && node scripts/check-theme-invariants.mjs && node scripts/theme-install-check.mjs && node scripts/theme-stable-frame-test.mjs",
+    "test:theme": "node scripts/check-theme.mjs && node scripts/theme-contract-test.mjs && node scripts/theme-css-roundtrip.mjs && node scripts/check-theme-invariants.mjs && node scripts/theme-install-check.mjs && node scripts/theme-stable-frame-test.mjs && node scripts/theme-real-input-report-test.mjs",
     "test:visual": "node scripts/theme-visual-check.mjs",
     "test:theme:glyphs": "node scripts/theme-glyph-selftest.mjs"
   },

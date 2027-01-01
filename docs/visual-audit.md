@@ -72,3 +72,29 @@ node scripts/theme-glyph-report.mjs theme-glyph-evidence
 
 ### 同一个画面，同一个测量时刻
 真实滚动命令的返回并不代表视口已经停止。在 r9 的 WebKit 手机视口中，曾出现先读到 307、308 两个不同的滚动位置，随后却得到完全一样的最终截图。自动化现在在真实输入后观察滚动稳定，不在测量时写入位置。每一侧单独要求三张原始 PNG 相同，并且期间两次完整的可见组件 CSS、位置、控件状态、嵌套页面及滚动数据相同，才将这一帧作为样本；不允许对照另一侧挑图。另一侧照做，再零容差比较。单像素交替、相同图像而样式交替及末帧突变都有失败或重新稳定的单元用例。这样消除了采样时序错位，不会把原生 SVG 等真实未通过的画面差异判作通过。
+
+### 可复现的附加浏览器和更多文字场景
+主矩阵中的 Chromium 与 Firefox 都保留。另可在装有 Playwright 对应 WebKit 版本和简中字体的 Linux 电脑上运行真正的第三引擎；不支持的 ENGINE 会直接失败，不能静默降级。WebKit 的轮滚输入在移动视口不可用，因此其真实页面滚动使用 PageDown / Home，另有单独的触摸抽屉交互。它不冒充 iPhone 真机或手指滑动。
+~~~sh
+npx playwright install --with-deps webkit
+ENGINE=webkit STAGES=motion,tutorial CASE='^classic-light-desktop-default$' EVIDENCE=webkit-example npm run test:visual
+FARM_GLYPH_CONTRAST=1 STAGES=alarms,settings,calculator FARM_GLYPH_SCENES=alarm-select,notice-manager,calculator CASE='^garden-dark-landscape-default$' EVIDENCE=extra-text npm run test:visual
+node scripts/theme-glyph-report.mjs extra-text
+~~~
+在文字报告中，matchedBaseline 只表示定位与实际文字有可配对的 r9 测量；identicalMeasuredRange 才表示新旧的最小/最大对比度相同，identicalEvidence 还要求所有字段（含采样像素数）均相同。不同检查的原图不能互相替代。
+
+### 可选的逐控件真实输入附件
+完整分片中的 CDP 伪状态计算值与实按证据不是同一回事。需要逐个控件的原图时，用独立的用户界面测试（不会混进正常视觉游览）：
+```sh
+FARM_NATIVE_INPUT=1 FARM_NATIVE_SCENES=calculator STAGES=calculator \
+  CASE='^classic-light-desktop-default$' EVIDENCE=theme-input-evidence npm run test:visual
+node scripts/theme-real-input-report.mjs theme-input-evidence
+```
+测试实际按 Tab，只有命中可见控件且 `:focus-visible` 时才记为焦点；真实指针按下后检查 `:active`，在同一面板的非控件处松开，避免点击删除、跳转或关闭；禁用状态必须确实不可用。每个状态分别保存完整截图、控件颜色/边框/阴影、位置、焦点及命中坐标。r9 和候选图像必须逐字节相同，任何区域进不去、控件缺失、CSS 改变或原图不同都要列入结果。未选状态和设备不算通过。该入口验证真实浏览器中的合成输入，不是实体鼠标或 iPhone 真机实测。
+单独测试浏览器触摸按住：在对应的 Chromium 竖／横屏配置加 `FARM_TOUCH_HOLD=1`。每项必须由浏览器送达可信的 `pointerdown(pointerType=touch)`、控件仍能命中，保持触点时保存整屏；随后发送 touchCancel 避免误执行操作。是否实际匹配 `:active` 单独按浏览器真实结果记录，不能把模拟触屏说成 iPhone 真机。
+多个面板必须从彼此独立的上下文开始，避免测试“下一步”自己的操作污染下一状态。运行 `FARM_NATIVE_PANELS=calculator,settings,profile,alarm-select,notice-manager,tutorial-dialog CASE='^classic-light-desktop-default$' EVIDENCE=theme-input-pack node scripts/theme-real-input-panels.mjs`，逐面板保留陈列清单与失败记录。单次 `FARM_NATIVE_SCENES` 只接受一个场景。
+
+补充实测（候选应用 9e59706，对照固定 r9；独立诊断，不是矩阵签收）：六个内置主题各选一套真实浏览器配置，额外打开 14 种页面／状态：种植输入、规划警告、侧边栏、已保存记录、旧记录详情、计算器、闹钟选择、闹钟公告、元旦公告、公告管理、开发者、称号、新手教程、安装指引。84 对画面中的 1,219 段可见文字，920 段实测记录在 r9／候选逐项完全相同；299 段不能可靠判定。400 段位于有图片或渐变的祖先层，84 段字形下实测到多个色值。39 次低值全部可在 r9 重现。一个明显可读性问题是瑞羊迎春浅色横屏，闹钟公告详情内可点击“更新快捷指令”约 1.036∶1（两版相同）；不在等价重构中私改其颜色，也不能申报全站 WCAG 合规。
+
+
+实际键盘穿过实战教程沙盒时，原版会在条件完成 350 ms 后自动切换步骤；屏幕相同文字“2 / 9”并不代表内页滚动相同。未同步时，旧版自身曾分别停在 245／1374 像素。独立的真实输入校准先建立同一可见焦点起点，真实 Tab 后推进相同的应用时钟并等待实际绘制，同时记录子页面步骤、焦点与滚动；没有禁用换页、清除动画或直接写滚动。原版双跑的差异不能代替候选比对。CI 另外实跑桌面计算器及手机视口教程，完整解码每个原始 PNG；即便两侧都漏掉相同的可用控件、状态或截图尺寸不对，报告也会失败。普通全站矩阵来自独立浏览器上下文，补充输入不能覆盖该矩阵的任何红项。发生交互阻塞时，尽可能在离开该场景前记录真实失败窗口和内嵌页状态。

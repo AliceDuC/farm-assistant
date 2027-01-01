@@ -1,0 +1,115 @@
+// Separate diagnostic: real keyboard Tab + real pointer down/up. No CSS pseudo overrides, user data nor remote requests.
+// sha/store handled by the calling visual harness; no golden is visible while a build is being captured.
+import {capturedPair} from './theme-stable-frame.mjs';
+const interactive='button,a[href],input,select,textarea,summary,[role=button],[role=switch],[role=option],[tabindex="0"]';
+function one(el,selector) {
+ if(Array.isArray(el)) return el.map(e=>one(e,selector)).filter(e=>e?.hit);
+ const css = (e) => e.id?'#'+CSS.escape(e.id):e===document.documentElement?'html':css(e.parentElement)+'>'+e.localName+':nth-child('+([...e.parentElement.children].indexOf(e)+1)+')';
+ if(!el||!el.matches(selector))return null;
+ const key=css(el),r=el.getBoundingClientRect(), l=Math.max(0,r.left),t=Math.max(0,r.top), w=Math.min(innerWidth,r.right)-l,h=Math.min(innerHeight,r.bottom)-t;
+ const hit=(w>1&&h>1)&&[[.5,.5],[.2,.5],[.8,.5],[.5,.2],[.5,.8]].map(([a,b])=>[l+w*a,t+h*b]).find(([x,y])=>{const e=document.elementFromPoint(x,y);return e===el||el.contains(e)});
+ const c=getComputedStyle(el);
+ const names='color backgroundColor backgroundImage borderColor borderWidth borderRadius boxShadow textShadow outlineColor outlineStyle outlineWidth outlineOffset opacity fontFamily fontSize fontWeight filter transform accentColor appearance display visibility'.split(' ');
+ const paint=Object.fromEntries(names.map(n=>[n,c[n]]));
+ return {key,tag:el.localName,tabIndex:el.tabIndex,label:el.getAttribute('aria-label')||el.innerText?.trim().slice(0,55)||el.type||el.localName,
+   disabled:el.matches(':disabled,[aria-disabled=true]'),checked:el.matches(':checked,[aria-pressed=true],[aria-selected=true],[aria-checked=true]'),
+   expanded:el.getAttribute('aria-expanded'),focused:document.activeElement===el,focusVisible:el.matches(':focus-visible'),
+   active:el.matches(':active'),hovered:el.matches(':hover'),box:[r.x,r.y,r.width,r.height],scroll:[scrollX,scrollY],hit:hit||null,paint};
+}
+export async function realInputAudit(p,store,scene,options={}) {
+ const readActive = async () => { const active=p.locator(':focus').first(); return (await active.count())?active.evaluate(one,interactive):null; };
+ const readOne = (key)=>p.locator(key).first().evaluate(one,interactive);
+ const all=()=>p.locator(interactive).evaluateAll(one,interactive);
+ const cd=options.touch ? await p.context().newCDPSession(p) : null;
+ if(cd && !(await p.evaluate(()=>navigator.maxTouchPoints>0))) throw Error('Real touch hold requested without a touch-capable browser context');
+ const guide=scene==='tutorial-dialog';
+ let keyboardAnchor=null;
+ if(guide){
+  // The real interactive tutorial auto-advances 350ms after sufficient picker activity.
+  // Advance all application timers alike instead of letting different screenshot times select the next scroll position.
+  await p.clock.pauseAt(new Date('2026-12-25T04:05:00Z'));
+  await p.clock.runFor(448);
+  const anchor=p.locator('#guideClose');
+  await anchor.focus();
+  keyboardAnchor=await anchor.evaluate(el=>({key:'#'+el.id,focused:el.ownerDocument.activeElement===el}));
+  if(!keyboardAnchor.focused)throw Error('Visible guide starting point did not receive focus');
+ }
+ const nested=async()=>{
+  if(!guide)return null;
+  const step=await p.locator('#guideStep').textContent();
+  const child=p.frameLocator('iframe.guideNative');
+  return {tutorialStep:step,...(await child.locator('html').evaluate(root=>{
+   const d=root.ownerDocument,w=d.defaultView,a=d.activeElement;
+   return {ready:d.readyState,active:a?.id||a?.localName||null,scroll:[w.scrollX,w.scrollY],firstVisible:d.elementFromPoint(40,25)?.id||null};
+  }))};
+ };
+ const records=[],failures=[], initially=await all(), targets=new Set(initially.map(e=>e.key)), seen=new Set();
+ if (!initially.length) throw Error('No genuinely visible controls in the opened scene: '+scene);
+ const context={initialVisible:initially.length,initialKeys:initially.map(e=>e.key),initialControls:initially.map(({key,disabled,tabIndex})=>({key,disabled,tabIndex})),touchRequested:!!cd,keyboardSteps:0,...(guide?{keyboardAnchor,clockRule:"2026-12-25 12:05:00 Beijing, then 448ms per trusted Tab; application timers and embedded messages still execute"}:{})};
+ const settle=async (key)=>{
+   await p.locator(key).first().evaluate(async el=>{await Promise.all(el.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)&&a.playState==='running').map(a=>a.finished.catch(()=>{})))});
+ };
+ const snap=async(state,key)=>{
+   await settle(key);
+   const pair=await capturedPair(async()=>{const d=await readOne(key);if(d&&guide)d.embedded=await nested();return d},()=>p.screenshot({animations:'allow',timeout:12000}),n=>p.waitForTimeout(n),scene+'/'+state+'/'+key);
+   const d=pair.state;
+   if(!d?.hit || (state==='keyboard-focus'&&(!d.focused||!d.focusVisible)) || (state==='pointer-active'&&!d.active) || (state==='disabled'&&!d.disabled))
+     throw Error('Input state was not visibly reached: '+state+' '+key);
+   let contact=null;
+   if(state==='touch-held'){
+     contact=await p.locator(key).evaluate(el=>el.__farmVisualContact||null);
+     if(!contact?.trusted || contact.type!=='touch' || !contact.hit) throw Error('No trusted touch contact held on measured control');
+   }
+   records.push({state,key,png:store(pair.raw,'png'),element:d,...(contact?{contact}:{})});
+ };
+ // An initially disabled Previous button can become enabled through genuine Tab interaction in the practice iframe.
+ // Preserve its original disabled appearance before exercising that user journey, rather than losing it after the transition.
+ for(const m of initially.filter(x=>x.disabled)){
+  try{await snap('disabled',m.key)}catch(e){failures.push(['disabled-initial',m.key,String(e).slice(0,350)])}
+ }
+ for(let n=0;n<120;n++){
+   await p.keyboard.press('Tab');if(guide)await p.clock.runFor(448);context.keyboardSteps++;
+   const a=await readActive();if(!a?.hit)continue;
+   if(seen.has(a.key))break;
+   seen.add(a.key);targets.add(a.key);
+   if(!a.disabled){try{await snap('keyboard-focus',a.key)}catch(e){failures.push(['keyboard-focus',a.key,String(e).slice(0,350)])}}
+ }
+ for(const key of targets){
+   const loc=p.locator(key).first();if(!await loc.count()){failures.push(['control-gone',key]);continue}
+   await loc.scrollIntoViewIfNeeded().catch(()=>{});
+   let m=await readOne(key).catch(()=>null);if(!m?.hit){failures.push(['genuinely-not-visible-after-scroll',key]);continue}
+   if(m.disabled){if(!records.some(x=>x.state==='disabled'&&x.key===key)){try{await snap('disabled',key)}catch(e){failures.push(['disabled',key,String(e).slice(0,350)])}}continue}
+   if (cd) {
+     try {
+       await loc.evaluate(el => {
+         el.__farmVisualContact = null;
+         el.__farmVisualDown = ev => {el.__farmVisualContact={trusted:ev.isTrusted,type:ev.pointerType,hit:el===ev.target||el.contains(ev.target)};};
+         el.addEventListener('pointerdown',el.__farmVisualDown,true);
+       });
+       await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:m.hit[0],y:m.hit[1],radiusX:3,radiusY:3,force:.5,id:1}]});if(guide)await p.clock.runFor(100);
+       await snap('touch-held',key);
+     } catch(e) {failures.push(['touch-held',key,String(e).slice(0,350)]);}
+     finally {
+       await cd.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]}).catch(()=>{});
+       await loc.evaluate(el=>{el.removeEventListener('pointerdown',el.__farmVisualDown,true);delete el.__farmVisualDown;delete el.__farmVisualContact;}).catch(()=>{});
+     }
+   }
+   // Use a neutral coordinate outside the measured target. Releasing elsewhere prevents clicking a destructive action.
+   const blank=await loc.evaluate((el,s)=>{
+     const naturalSurface=el.closest('#settingsCard,#farmProfileCard,#farmNoticeManageDialog .card,#guideCard,#alarmSelectCard,#calcCard,dialog,[role=dialog],#betaDrawer')||document.body,b=el.getBoundingClientRect(),q=naturalSurface.getBoundingClientRect();
+     const l=Math.max(0,q.left),t=Math.max(0,q.top),w=Math.min(innerWidth,q.right)-l,h=Math.min(innerHeight,q.bottom)-t;
+     const test=(x,y,relax=false)=>{if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)return false;const n=document.elementFromPoint(x,y);return n&&naturalSurface.contains(n)&&n!==naturalSurface&&!n.closest(s)&&(!['DIALOG','BODY','HTML'].includes(n.tagName)||relax)};
+     for(const frac of [[.5,.1],[.35,.15],[.2,.25],[.5,.4],[.35,.68],[.1,.8]]){const x=l+w*frac[0],y=t+h*frac[1];if(test(x,y))return [x,y]}
+     for(let y=t+3;y<t+h-1;y+=Math.max(8,Math.floor(h/23)))for(let x=l+3;x<l+w-1;x+=Math.max(8,Math.floor(w/25)))if(test(x,y))return [x,y];
+     return null;
+   },interactive);
+   if(!blank){failures.push(['no-neutral-release-coordinate',key]);continue}
+   try{
+     await p.mouse.move(...m.hit);await p.mouse.down();if(guide)await p.clock.runFor(100);
+     await snap('pointer-active',key);
+   }catch(e){failures.push(['pointer-active',key,String(e).slice(0,350)])}
+   finally{await p.mouse.move(...blank);await p.mouse.up();if(guide)await p.clock.runFor(100)}
+ }
+ if(cd)await cd.detach();
+ return {method:'unforced real keyboard Tab and physical pointer down; full unaltered viewport screenshot; click release outside target',context,records,failures};
+}
