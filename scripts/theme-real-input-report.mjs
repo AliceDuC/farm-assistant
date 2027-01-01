@@ -35,7 +35,7 @@ export function compareNativeDirectory(dir) {
     for (const scene of requested) {
       const record = {id: summary.id, scene, states:[], unavailable:[]}; rows.push(record);
       try {
-        const contexts=[],setupLogs=[],selectedDates=[];
+        const contexts=[],setupLogs=[],selectedDates=[],reveals=[];
         const maps = ['r9','candidate'].map(side => {
           const j = get(path.join(dir,'native-input',summary.id+'--'+side+'--'+scene+'.json'));
           if(!j.context?.initialVisible || !j.context?.initialKeys?.length || j.context.initialKeys.length!==j.context.initialVisible ||
@@ -48,6 +48,18 @@ export function compareNativeDirectory(dir) {
             png(step.beforePNG,expected);png(step.afterPNG,expected);
           }
           setupLogs.push(j.selectionSetup);
+          if(scene==='profile'&&c.view==='landscape'){
+            if(!j.context.initialKeys.includes('#farmProfileInput')||!j.records?.some(z=>z.key==='#farmProfileInput'&&z.state==='pointer-active'))throw Error('Landscape profile name field must be physically reached on '+side);
+            if(j.scrollReveal?.length!==1)throw Error('Missing actual landscape scroll/center hit on '+side);
+            const proof=j.scrollReveal[0];
+            if(proof.key!=='#farmProfileInput'||proof.method!=='real Playwright mouse wheel in the visible scrollable profile card'||
+             proof.after?.centerHit!==true||typeof proof.before?.centerHit!=='boolean'||proof.before?.pointInsideCard!==true||
+             !Array.isArray(proof.wheels)||(!proof.before.centerHit&&!proof.wheels.length)||!Number.isFinite(proof.after.delta)||Math.abs(proof.after.delta)>1)
+             throw Error('No actual visible name field after scrolling on '+side);
+            for(const step of proof.wheels){if(!Number.isFinite(step.delta)||step.delta===0||!Number.isFinite(step.old)||!Number.isFinite(step.new)||
+             !Array.isArray(step.at)||step.at.length!==2||!step.at.every(Number.isFinite)||Math.sign(step.new-step.old)!==Math.sign(step.delta))throw Error('No measured movement under the supplied wheel gesture on '+side);}
+            png(proof.before.png,expected);png(proof.after.png,expected);reveals.push(proof);
+          }
           if(idx.requireDateSelection && scene==='calculator'){
             const p=j.selectionProof,r=p?.rows;
             if(!p?.label?.includes('北京时间')||!Array.isArray(r)||r.length!==5||!Number.isInteger(p.verifiedActualAppTicks)||p.verifiedActualAppTicks<1||
@@ -82,6 +94,7 @@ export function compareNativeDirectory(dir) {
         });
         totals.scenes++;
         record.incidentalSelectionSetups=setupLogs;
+        if(reveals.length){record.realLandscapeScroll=reveals;if(reveals.length!==2||JSON.stringify(reveals[0])!==JSON.stringify(reveals[1]))problems.push(summary.id+'/'+scene+': independently observed landscape scroll and originals differ');}
         if(JSON.stringify(setupLogs[0])!==JSON.stringify(setupLogs[1]))problems.push(summary.id+'/'+scene+': retained inter-gesture selection evidence differs');
         if(selectedDates.length){record.explicitDateSelection=selectedDates;if(selectedDates.length!==2||JSON.stringify(selectedDates[0])!==JSON.stringify(selectedDates[1]))problems.push(summary.id+'/'+scene+': raw deliberate text-selection states/evidence differ');}
         if (JSON.stringify(contexts[0])!==JSON.stringify(contexts[1])) problems.push(summary.id+'/'+scene+': different reached control inventory/tab cycle');

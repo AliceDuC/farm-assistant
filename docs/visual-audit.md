@@ -113,3 +113,22 @@ node scripts/theme-real-input-report.mjs theme-input-evidence
 在历史完整运行 53065617272 的补充桌面计算器检查中，`#mode` 按下时整屏出现 4,368 个不同像素（仅 x207–388、y88–111，最大通道差 195）。原始 PNG 表明变化来自控件上方日期的系统蓝色文字选区，并非选择控件换色。r9 的计算器每秒替换 `#now.textContent`，即使显示的分钟没有改变。因此先前手势残留的选区可能在其中一侧截图前被下一次真实更新清除。
 
 两侧现固定在同一计时相位，从实际页面空白处结束按下手势；若前一手势留下选区，则保留实际选区文本、几何及点击空白清除前后的整屏原图。任何当前动作中意外出现的选区，或两侧清理记录不同，仍直接失败。另以真实鼠标选日期，明确执行该应用的下一次 1 秒更新（MutationObserver 证实发生 DOM 替换），再用鼠标重新选中并点击空白清掉，独立比对 5 个整屏原图。没有关闭文字选择、覆盖页面样式、掩盖日期或放宽容差。手机教程仍作为另一个真实输入场景独立执行。
+
+
+### 真实教程启动与横屏资料页遮挡
+
+打开教程前观察本应用原本发出的子页 ready 通知。只信任当前可见的实战 iframe；同选择器的旧 iframe、另一个窗口的 ready、同一 iframe 换 srcdoc 后遗留的就绪状态都不能计数。协议本身也不等于画面：必须看到真正可见的子页 #pc，如折叠则按该页自身的展开钮。原版在 HTML 读完后可能仍有 `html.farmBooting body{visibility:hidden}`，正常由 DOMContentLoaded 加两次绘制回调或应用自己的 5 秒兜底解除。普通获取窗口与这一已证实的启动阶段分别限时。脚本从不手动调用 farmBootReady、改 visibility、改 DOM 或伪造 ready。保留真实等待轨迹、失败时父子页面可见链及原图。
+
+资料页手机横屏中，名字框虽然全在视口内，中心可能仍被固定底栏遮住。测试沿真实可滚动卡片输入滚轮，不改 scrollTop；保留滚动前后原始全屏图、实际 scrollTop、坐标、遮挡元素、点击命中，以及按下/聚焦的真实状态。元旦浅色和瑞羊深色横屏中，新旧两端均从 16 滚到 179，之后都实际命中名字框。初测 44 个状态均可达，但只有 36 对原始截图相同，不能报全部通过。不要借此修改 r9 的页面布局。
+
+### 附加的顺序对称检查（不覆盖正常门禁）
+
+当完全不改源代码的 r9 自比也有差异，先保留原始红项。可用两个相同环境的独立测试进程，指定一个 A/A（r9 两次），另一个 B/B（候选两次），再按相同的采集位置各进行一次严格逐像素与全量状态核对。报告保留每个版本内部的两次原图和变化；两个跨源比较必须同时通过。不作最佳截图配对，不使用新容差、掩模或像素平均。绝不能将 A/A 或 B/B 单个运行报告成独立发布验收。仅支持独立的 STAGES 定向诊断，示例：
+
+```sh
+CASE='^garden-dark-landscape-default$' STAGES=alarms,profile ISOLATED_RENDERERS=1 BASELINE_CONTROL=1 EVIDENCE=ordinal-a npm run test:visual
+CASE='^garden-dark-landscape-default$' STAGES=alarms,profile ISOLATED_RENDERERS=1 CANDIDATE_SELF_CONTROL=1 EVIDENCE=ordinal-b npm run test:visual
+node scripts/theme-ordinal-proof.mjs ordinal-a ordinal-b ordinal-evidence.json
+```
+
+单次自比可能退出非零，仍应完整保留其记录，不能中止另一对测试。A/B 的 JSON 明记实际来源与渲染器，0 与 1 的开关严格解析。一次附加 Chrome Headless Shell 161.0.8219.4 测试中，六组 80 个场景图片 77 对完全一致；田园深色横屏闹钟中两枚 SVG 的笔画出现 26、28、28 个像素的差异。另一次 53 场景对照中，r9 自比在相同位置复现相同差图（在两次运行的对应采集位置，两端各 53 张原图都字节相同）。这是定位证据，不能替代项目固定版本的全矩阵或 iPhone 实机。

@@ -1,4 +1,4 @@
-import {waitForGuidePlanner} from './theme-tutorial-ready.mjs';
+import {waitForGuidePlanner,observeGuideProtocol} from './theme-tutorial-ready.mjs';
 // Use only controls in the product. No showModal(), toggling hidden, forced clicks or synthetic class changes.
 export const finishedNativeScene = Symbol('captured full isolated real-input scene');
 export async function tour(p, capture, options = {}) {
@@ -385,6 +385,7 @@ export async function tour(p, capture, options = {}) {
     });
   await group('tutorial', async () => {
     await drawer();
+    await observeGuideProtocol(p);
     await tap(tool('使用教程'));
     const frame=await waitForGuidePlanner(p);
     await frame.evaluate(()=>document.fonts.ready);

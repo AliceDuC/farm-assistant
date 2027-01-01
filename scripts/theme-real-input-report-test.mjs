@@ -61,5 +61,17 @@ try {
  for(const mut of [p=>{delete p.verifiedActualAppTicks},p=>{p.verifiedActualAppTicks='1'},p=>{p.clear.point=[NaN,1]},p=>{p.gesture=[]},p=>{p.clear.before=neutral}]){const altered=structuredClone(drag);mut(altered);mk('r9',altered);mk('candidate',altered);assert.equal(compareNativeDirectory(root).pass,false);}
  mk('r9',drag);mk('candidate',null);assert.equal(compareNativeDirectory(root).pass,false);
  mk('candidate',drag,[{beforeControl:'#action',before:selected,after:neutral,point:[1,1],beforePNG:b,afterPNG:a}]);assert.equal(compareNativeDirectory(root).pass,false);
+ // Landscape: reject a missing field on BOTH sources as well as an artificial scroll that never moved.
+ put('index.json',{baseline:base,expected:1,completed:1,summary:[{id,pass:true}],nativeInputScenes:['profile']});
+ put(id+'.json',{baseline:base,baselineControl:false,view:'landscape',nativePixelRatio:1});
+ const targetPng=new PNG({width:844,height:390});targetPng.data.fill(250);const bytes=PNG.sync.write(targetPng),full=createHash('sha256').update(bytes).digest('hex');fs.writeFileSync(path.join(root,'objects',full+'.png'),bytes);
+ const reveal={key:'#farmProfileInput',method:'real Playwright mouse wheel in the visible scrollable profile card',before:{centerHit:false,pointInsideCard:true,png:full},after:{centerHit:true,delta:0,png:full},wheels:[{at:[422,195],old:16,new:179,delta:163}]};
+ const sc=(label,proof,include=true)=>{const k=include?'#farmProfileInput':'#unrelated',rr=row(full);rr.key=k;put('native-input/'+id+'--'+label+'--profile.json',{context:{initialVisible:1,initialKeys:[k],initialControls:[{key:k,disabled:false,tabIndex:-1}],touchRequested:false},records:[rr],failures:[],selectionSetup:[],scrollReveal:proof?[proof]:[]});};
+ sc('r9',reveal);sc('candidate',reveal);assert.equal(compareNativeDirectory(root).pass,true);
+ for(const mutate of [x=>{x.wheels=[]},x=>{x.wheels[0].new=x.wheels[0].old},x=>{x.wheels[0].delta=-163},x=>{x.wheels[0].at=[]},x=>{delete x.after.delta},x=>{x.before.png='invalid'},x=>{x.after.centerHit=false},x=>{x.method='pretended'}]){
+  const v=structuredClone(reveal);mutate(v);sc('candidate',v);assert.equal(compareNativeDirectory(root).pass,false);
+ }
+ sc('r9',null);sc('candidate',null);assert.equal(compareNativeDirectory(root).pass,false);
+ sc('r9',reveal,false);sc('candidate',reveal,false);assert.equal(compareNativeDirectory(root).pass,false);
  console.log('Native-input reporter: rejects unequal or missing raw screenshots, unnoticed text selections, missing genuine clock tick, incomplete deliberate gestures, and differing cleanup.');
 } finally {fs.rmSync(root,{recursive:true,force:true});}

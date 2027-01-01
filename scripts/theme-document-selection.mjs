@@ -58,3 +58,29 @@ export async function explicitDateSelection(page,store) {
  if(!event||!rows[4].selection.collapsed||rows[0].sha256===rows[1].sha256||rows[1].sha256===rows[2].sha256||rows[3].selection.collapsed||rows[3].sha256===rows[4].sha256)throw Error('No measured visible selection/deselection transition: '+JSON.stringify({rows,event}));
  return {label:wanted.label,gesture:[wanted.a,wanted.b],verifiedActualAppTicks:tickCount,clear:event,rows};
 }
+
+// The real sticky action footer can cover the name input in a narrow landscape card even though
+// IntersectionObserver reports the input as fully in view. A real wheel through the visible panel
+// reproduces a reader's reveal gesture; no scrollTop assignment, CSS override, or forced click.
+export async function revealLandscapeProfileName(page,loc,store){
+ const read=()=>loc.evaluate(el=>{const card=el.closest('#farmProfileCard');if(!card)return null;
+  const r=el.getBoundingClientRect(),c=card.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+  const v=[Math.max(0,c.left),Math.max(0,c.top),Math.min(innerWidth,c.right),Math.min(innerHeight,c.bottom)],ideal=(v[1]+v[3])/2;
+  const role=n=>n?.id?'#'+n.id:n?.className?String(n.className):n?.localName||null;
+  const cover=document.elementFromPoint(x,y),delta=Math.max(0,Math.min(card.scrollHeight-card.clientHeight,Math.round(card.scrollTop+y-ideal)))-card.scrollTop;
+  const wheel=[(v[0]+v[2])/2,ideal],over=document.elementFromPoint(...wheel);
+  return {key:'#farmProfileInput',viewport:[innerWidth,innerHeight],scroll:[card.scrollTop,card.scrollHeight,card.clientHeight],
+   rect:[r.x,r.y,r.width,r.height],card:[c.x,c.y,c.width,c.height],centerHit:cover===el||el.contains(cover),occluder:role(cover),
+   sticky:cover?getComputedStyle(cover).position:null,wheelPoint:wheel,pointInsideCard:card.contains(over),delta};});
+ const sample=async suffix=>{const q=await capturedPair(read,()=>page.screenshot({animations:'allow'}),ms=>page.waitForTimeout(ms),'profile/physical-name-reveal-'+suffix);return {...q.state,png:store(q.raw,'png')};};
+ const before=await sample('before');if(!before||!before.pointInsideCard||before.viewport[1]>=500||before.scroll[1]<=before.scroll[2])throw Error('Not a rendered landscape profile scroller');
+ const wheels=[];let now=before;
+ for(let i=0;i<3&&Math.abs(now.delta)>1;i++){
+  const y=now.scroll[0],delta=now.delta,pt=now.wheelPoint;
+  await page.mouse.move(...pt);await page.mouse.wheel(0,delta);
+  await page.waitForFunction(({y,dir})=>{const e=document.querySelector('#farmProfileCard');return e&&dir*(e.scrollTop-y)>0;},{y,dir:Math.sign(delta)},{timeout:2500});
+  await page.waitForTimeout(160);now=await read();wheels.push({at:pt,delta,old:y,new:now.scroll[0]});
+ }
+ const after=await sample('after');if(!after.centerHit||Math.abs(after.delta)>1||(!before.centerHit&&!wheels.length))throw Error('Real wheel failed to expose the name field: '+JSON.stringify({before,after,wheels}));
+ return {key:'#farmProfileInput',method:'real Playwright mouse wheel in the visible scrollable profile card',before,after,wheels};
+}

@@ -14,7 +14,7 @@ export async function captureFailedScene(page, store, group, error) {
      const e=document.querySelector(q);if(!e){nodes[q]=null;continue}
      const chain=[];for(let n=e;n&&chain.length<9;n=n.parentElement){
       const c=getComputedStyle(n),r=n.getBoundingClientRect();
-      chain.push({n:label(n),display:c.display,visibility:c.visibility,opacity:c.opacity,hidden:n.hidden,open:n.hasAttribute('open'),aria:n.getAttribute('aria-expanded'),r:[r.x,r.y,r.width,r.height]});
+      chain.push({n:label(n),display:c.display,visibility:c.visibility,opacity:c.opacity,contentVisibility:c.contentVisibility,hidden:n.hidden,open:n.hasAttribute('open'),aria:n.getAttribute('aria-expanded'),r:[r.x,r.y,r.width,r.height]});
      }
      nodes[q]={chain,...(['#guideTitle','#guideStep'].includes(q)?{text:e.textContent?.trim()}: {})};
     }
@@ -27,5 +27,5 @@ export async function captureFailedScene(page, store, group, error) {
  }
  let screenshot=null, imageError=null;
  try {screenshot=store(await page.screenshot({animations:'allow',timeout:7000}),'png')}catch(e){imageError=String(e).slice(0,320);}
- return {group,error:String(error).slice(0,1700),screenshot,imageError,frames};
+ return {group,error:String(error).slice(0,1700),screenshot,imageError,frames,...(error.tutorialStates?{tutorialStates:error.tutorialStates}: {})};
 }

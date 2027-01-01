@@ -21,6 +21,14 @@ import {
   selectTestTheme,
   assertTestPalette,
 } from './theme-test-palette.mjs';
+// A CLI value '0' is not r9-vs-r9. Reject malformed switches before starting a browser;
+// every evidence file explicitly records its two sources independent of folder names.
+const auditFlag=(k)=>{const v=process.env[k]??'';if(!['','0','1'].includes(v))throw Error('Invalid 0/1 switch: '+k);return v==='1'};
+const controlR9=auditFlag('BASELINE_CONTROL'),missingCatalog=auditFlag('MISSING_CATALOG');
+const candidateSelf=auditFlag('CANDIDATE_SELF_CONTROL');
+if(candidateSelf&&(controlR9||missingCatalog||!process.env.STAGES||['CONTROLS','PROBE','EVENTS','FARM_NATIVE_INPUT'].some(k=>process.env[k]==='1')))
+ throw Error('Candidate/self renderer calibration must be explicitly scoped and is never an independent release verdict');
+const sideOrder=candidateSelf?['candidate','candidate']:controlR9?['r9','r9']:['r9','candidate'];
 // Physical inputs are a separate, synthetic-data-only supplement. They can change DOM focus,
 // so they must never be injected into the normal unmodified screenshot tours.
 const nativeInputs = process.env.FARM_NATIVE_INPUT === '1';
@@ -118,7 +126,8 @@ if (!Object.hasOwn(browserTypes, engine))
 const headed = process.env.HEADED === '1';
 const density = Number(process.env.NATIVE_DPR || 1);
 if (![1, 2, 3].includes(density)) throw Error('Unsupported native pixel density');
-const browser = await browserTypes[engine].launch({
+const independentRenderer=auditFlag('ISOLATED_RENDERERS');
+const launchBrowser = () => browserTypes[engine].launch({
   headless: !headed,
   ...(engine === 'chromium' && process.env.USE_FULL_CHROMIUM === '1'
     ? { channel: 'chromium' }
@@ -156,6 +165,7 @@ const browser = await browserTypes[engine].launch({
           '--num-raster-threads=1',
         ],
 });
+const browser=await launchBrowser();
 // A blank-font renderer can produce identical PNGs and zero-width real controls. Fail closed.
 if (browser.browserType().name() !== engine) throw Error('Launched browser does not match requested engine');
 const fp = await browser.newPage();
@@ -550,7 +560,10 @@ const sampleAnimations = async (p, phase = 400) => {
     }, phase);
 };
 async function run(cfg, side, controlPass = false) {
-  const c = await browser.newContext({
+  // A fresh operating-system process for EACH side removes cross-side compositor cache history;
+  // ordinary paired runs (and their raw differences) remain independent diagnostics.
+  const runner=independentRenderer?await launchBrowser():browser;
+  const c = await runner.newContext({
     viewport: views[cfg.view],
     deviceScaleFactor: density,
     isMobile: engine !== 'firefox' && cfg.view !== 'desktop',
@@ -590,7 +603,7 @@ async function run(cfg, side, controlPass = false) {
     if (filePath.includes('..')) return r.abort();
     const f = filePath.endsWith('/') ? filePath + 'index.html' : filePath;
     let x = file(side, f);
-    if (process.env.MISSING_CATALOG === '1' && f === 'assets/theme/palettes.js')
+    if (missingCatalog && f === 'assets/theme/palettes.js')
       return r.abort();
     // A hypothetical author changes only their catalog entry. Never alter r9 or production files,
     // and exercise the identical catalog on both real navigation endpoints.
@@ -1014,7 +1027,7 @@ async function run(cfg, side, controlPass = false) {
             : undefined,
       },
     );
-    return { samples, events, resources, roleAudit, failures };
+    return { samples, events, resources, roleAudit, failures, ...(p.__farmTutorialReport?{tutorialReadiness:p.__farmTutorialReport}:{}) };
   } catch (e) {
     const debug = await p
       .evaluate(() =>
@@ -1057,7 +1070,7 @@ async function run(cfg, side, controlPass = false) {
       debug,
     };
   } finally {
-    await c.close();
+    try{await c.close();}finally{if(independentRenderer)await runner.close();}
   }
 }
 function compare(a, b) {
@@ -1264,8 +1277,8 @@ async function worker() {
     const a =
         cfg.theme === probeID
           ? { samples: [], events: [] }
-          : await run(cfg, 'r9'),
-      b = await run(cfg, process.env.BASELINE_CONTROL ? 'r9' : 'candidate'),
+          : await run(cfg, sideOrder[0]),
+      b = await run(cfg, sideOrder[1]),
       r =
         cfg.theme === probeID
           ? {
@@ -1284,7 +1297,7 @@ async function worker() {
       const ca = cfg.theme === probeID ? null : await run(cfg, 'r9', true),
         cb = await run(
           cfg,
-          process.env.BASELINE_CONTROL ? 'r9' : 'candidate',
+          controlR9 ? 'r9' : 'candidate',
           true,
         );
       if (ca) a.controlCoverage = ca.samples;
@@ -1409,9 +1422,9 @@ async function worker() {
           : engine === 'webkit' ? 'Playwright WebKit MiniBrowser (not iPhone Safari)' : 'Firefox headless',
       scrollInput: engine === 'webkit' ? 'keyboard PageDown/Home' : 'wheel',
       fontProof,
-      baselineControl: !!(
-        process.env.BASELINE_CONTROL || process.env.MISSING_CATALOG
-      ),
+      independentRenderer,
+      sideOrder,
+      baselineControl: controlR9 || candidateSelf || missingCatalog,
       r9: a,
       candidateResult: b,
       result: r,

@@ -1,7 +1,7 @@
 // Separate diagnostic: real keyboard Tab + real pointer down/up. No CSS pseudo overrides, user data nor remote requests.
 // sha/store handled by the calling visual harness; no golden is visible while a build is being captured.
 import {capturedPair} from './theme-stable-frame.mjs';
-import {documentSelection,neutralPoint,clearPriorGestureUsingRealClick,explicitDateSelection} from './theme-document-selection.mjs';
+import {documentSelection,neutralPoint,clearPriorGestureUsingRealClick,explicitDateSelection,revealLandscapeProfileName} from './theme-document-selection.mjs';
 const interactive='button,a[href],input,select,textarea,summary,[role=button],[role=switch],[role=option],[tabindex="0"]';
 function one(el,selector) {
  if(Array.isArray(el)) return el.map(e=>one(e,selector)).filter(e=>e?.hit);
@@ -51,7 +51,7 @@ export async function realInputAudit(p,store,scene,options={}) {
    return {ready:d.readyState,active:a?.id||a?.localName||null,scroll:[w.scrollX,w.scrollY],firstVisible:d.elementFromPoint(40,25)?.id||null};
   }))};
  };
- const selectionSetup=[], selectionProof=scene==='calculator' && process.env.FARM_REAL_TEXT_SELECTION==='1' ? await explicitDateSelection(p,store) : null;
+ const scrollReveal=[],selectionSetup=[], selectionProof=scene==='calculator' && process.env.FARM_REAL_TEXT_SELECTION==='1' ? await explicitDateSelection(p,store) : null;
  const records=[],failures=[], initially=await all(), targets=new Set(initially.map(e=>e.key)), seen=new Set();
  if (!initially.length) throw Error('No genuinely visible controls in the opened scene: '+scene);
  const context={initialVisible:initially.length,initialKeys:initially.map(e=>e.key),initialControls:initially.map(({key,disabled,tabIndex})=>({key,disabled,tabIndex})),touchRequested:!!cd,keyboardSteps:0,...(guide?{keyboardAnchor,clockRule:"2026-12-25 12:05:00 Beijing, then 448ms per trusted Tab; application timers and embedded messages still execute"}:{})};
@@ -87,7 +87,16 @@ export async function realInputAudit(p,store,scene,options={}) {
  for(const key of targets){
    const loc=p.locator(key).first();if(!await loc.count()){failures.push(['control-gone',key]);continue}
    await loc.scrollIntoViewIfNeeded().catch(()=>{});
-   let m=await readOne(key).catch(()=>null);if(!m?.hit){failures.push(['genuinely-not-visible-after-scroll',key]);continue}
+   if(scene==='profile'&&key==='#farmProfileInput'&&p.viewportSize()?.height<500){
+    try{scrollReveal.push(await revealLandscapeProfileName(p,loc,store));}
+    catch(e){failures.push(['real-scroll-reveal',key,String(e).slice(0,1700)]);}
+   }
+   let m=await readOne(key).catch(()=>null);if(!m?.hit){
+    const obstruction=await loc.evaluate(el=>{const doc=el.ownerDocument,rect=e=>{const r=e.getBoundingClientRect();return[r.x,r.y,r.width,r.height]},id=e=>e?.id?'#'+e.id:e?.localName||null,b=el.getBoundingClientRect(),x=Math.min(innerWidth-1,Math.max(1,b.x+b.width/2)),y=Math.min(innerHeight-1,Math.max(1,b.y+b.height/2));
+     const chain=[];for(let n=el;n;n=n.parentElement){let c=getComputedStyle(n);chain.push({el:id(n),r:rect(n),overflow:[c.overflowX,c.overflowY],hidden:n.hidden,scroll:[n.scrollTop,n.scrollHeight,n.clientHeight]})}
+     return {at:[x,y],stack:doc.elementsFromPoint(x,y).slice(0,9).map(n=>({el:id(n),r:rect(n)})),chain,active:id(doc.activeElement)};
+    }).catch(e=>({error:String(e)}));
+    const image=store(await p.screenshot({animations:'allow'}),'png');failures.push(['genuinely-not-visible-after-scroll',key,{obstruction,image}]);continue;}
    if(m.disabled){if(!records.some(x=>x.state==='disabled'&&x.key===key)){try{await snap('disabled',key)}catch(e){failures.push(['disabled',key,String(e).slice(0,350)])}}continue}
    const prior=await clearPriorGestureUsingRealClick(p,loc,store);if(prior)selectionSetup.push({beforeControl:key,...prior});
    if (cd) {
@@ -115,5 +124,5 @@ export async function realInputAudit(p,store,scene,options={}) {
    finally{await p.mouse.move(...blank);await p.mouse.up();if(guide)await p.clock.runFor(100)}
  }
  if(cd)await cd.detach();
- return {method:'unforced real keyboard Tab and physical pointer down; full unaltered viewport screenshot; click release outside target',context,records,failures,selectionSetup,selectionProof};
+ return {method:'unforced real keyboard Tab and physical pointer down; full unaltered viewport screenshot; click release outside target',context,records,failures,selectionSetup,selectionProof,scrollReveal};
 }
