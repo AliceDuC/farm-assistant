@@ -19,6 +19,11 @@ import {
   selectTestTheme,
   assertTestPalette,
 } from './theme-test-palette.mjs';
+// Do not calibrate on a release tour or its independent state tests.
+const glyphOnly=process.env.FARM_GLYPH_CONTRAST==='1';
+const glyphScenes=new Set(['home','settings','profile']);
+if(glyphOnly&&(!process.env.STAGES||process.env.CONTROLS==='1'||process.env.EVENTS==='1'))throw Error('Glyph measurements require a separate STAGES-scoped (non-release) diagnostic');
+const glyphMeasure=glyphOnly?(await import('./theme-glyph-contrast.mjs')).actualTextContrast:null;
 const R9 = '4384ce698b39a03be9e540579737a9d124ddaf5e',
   OUT = path.resolve(process.env.EVIDENCE || 'theme-evidence'),
   assets = path.join(OUT, 'objects'),
@@ -678,6 +683,7 @@ async function run(cfg, side, controlPass = false) {
     await (cfg.event ? eventTour : tour)(
       p,
       async (name, q, extra) => {
+        if(glyphOnly&&!glyphScenes.has(name))return;
         if (cfg.event) {
           for (const f of p.frames())
             await f.evaluate(() => {
@@ -935,6 +941,11 @@ async function run(cfg, side, controlPass = false) {
                   .then((x) => x.contentFrame())
               : p;
           state.dependencyAudit = await probeDependencies(d, publicRoles);
+        }
+        if(glyphOnly){
+          const data=await glyphMeasure(p,raw);const folder=path.join(OUT,'rendered-text');
+          fs.mkdirSync(folder,{recursive:true});
+          fs.writeFileSync(path.join(folder,cfg.id+'--'+side+'--'+name+'.json'),JSON.stringify(data));
         }
         const shot = objects(raw, 'png'),
           json = Buffer.from(JSON.stringify(state)),

@@ -8,6 +8,40 @@ const root = new URL('../', import.meta.url),
   d = fs.mkdtempSync(path.join(os.tmpdir(), 'farm-css-contract-')),
   f = path.join(d, 'test.html');
 const cases = {
+  'mere JavaScript read must not invent a paint definition': [
+    '<style>.new{color:var(--bad-read-only)}</style><script>getComputedStyle(document.body).getPropertyValue("--bad-read-only");</script>',
+    'Undefined variable',
+  ],
+  'orphaned dynamic computed-style read': [
+    '<script>getComputedStyle(document.body).getPropertyValue("--bad-lit-read");</script>',
+    'Undefined variable',
+  ],
+
+  'P3 hardcoded colour': [
+    '<style>.new{background:color(display-p3 .9 .2 .1)}</style>',
+    'Unregistered paint',
+  ],
+  'literal P3 hidden inside a mixed semantic paint': [
+    '<style>.new{color:color-mix(in srgb,var(--theme-accent),color(display-p3 .4 .3 .1))}</style>',
+    'Unregistered paint',
+  ],
+  'unquoted SVG paint': [
+    '<svg viewBox="0 0 4 4"><path fill=papayawhip d="M0 0h4v4z"/></svg>',
+    'Unreviewed SVG paint',
+  ],
+  'P3 inline SVG fill': [
+    '<svg viewBox="0 0 4 4"><path fill="color(display-p3 1 0 0)" d="M0 0h4v4z"/></svg>',
+    'Unreviewed SVG paint',
+  ],
+  'unquoted inline style': [
+    '<i STYLE=color:papayawhip>x</i>',
+    'Unregistered inline paint',
+  ],
+  'multiline inline style': [
+    '<button STYLE = "padding:2px;\n background:color(display-p3 .9 .1 .1)">x</button>',
+    'Unregistered inline paint',
+  ],
+
   'named paint': [
     '<style>.new{color:papayawhip}</style>',
     'Unregistered paint',

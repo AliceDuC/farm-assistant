@@ -18,6 +18,32 @@ const color =
   /^(?:#(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})|aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)$/i;
 const lit =
   /#(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})(?![\w-])|\b(?:rgba?|hsla?|oklch|hwb)\(/i;
+// CSS Color 4/5 can specify literal channels without a '#' or a named colour.
+// Wrappers such as color-mix() may legitimately combine currentColor/transparent;
+// inspect their children rather than rejecting semantic mixes wholesale.
+const channelColor =
+  /^(?:rgba?|hsla?|hwb|lab|oklab|lch|oklch|color|device-cmyk)$/i;
+const isLiteralChannelColor = (node) =>
+  node.type === 'function' &&
+  channelColor.test(node.value) &&
+  !/\bvar\s*\(/i.test(vp.stringify(node));
+const attributes = (markup) => {
+  const rows = [];
+  for (const el of markup
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .matchAll(/<([a-z][\w:-]*)\b((?:[^'">]|"[^"]*"|'[^']*')*)>/gi)) {
+    for (const m of el[2].matchAll(
+      /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g,
+    )) {
+      rows.push({
+        tag: el[1].toLowerCase(),
+        name: m[1].toLowerCase(),
+        value: m[2] ?? m[3] ?? m[4] ?? '',
+      });
+    }
+  }
+  return rows;
+};
 const isPaintProperty = (p) =>
   /(?:color|background|stroke|fill|shadow|border|outline|accent)/i.test(p);
 const namedPaint = (v) => {
@@ -25,14 +51,7 @@ const namedPaint = (v) => {
   vp(v).walk((n) => {
     if (n.type === 'function' && n.value === 'url') return false;
     if (n.type === 'word' && color.test(n.value)) yes = true;
-    if (
-      n.type === 'function' &&
-      /^(?:color|light-dark|rgba?|hsla?|hwb|lab|oklab|lch|oklch)$/i.test(
-        n.value,
-      ) &&
-      !vp.stringify(n).includes('var(')
-    )
-      yes = true;
+    if (isLiteralChannelColor(n)) yes = true;
   });
   return yes;
 };
@@ -71,10 +90,7 @@ for (const [full, attrs, css] of defs) {
       }
       if (
         !isPalette &&
-        ((k.type === 'word' && color.test(k.value)) ||
-          (k.type === 'function' &&
-            /^(rgba?|hsla?|hwb|lab|oklab|lch|oklch)$/i.test(k.value) &&
-            !vp.stringify(k).includes('var(')))
+        ((k.type === 'word' && color.test(k.value)) || isLiteralChannelColor(k))
       )
         errors.push(
           'Unregistered paint in CSS: ' +
@@ -213,11 +229,17 @@ for (const [_, attrs, js] of [
       o.left?.type === 'MemberExpression'
     )
       tag(o.left.property?.name || o.left.property?.value, o.right);
-    if (
-      o.type === 'CallExpression' &&
-      ['setProperty', 'setAttribute'].includes(o.callee?.property?.name)
-    )
-      tag(o.arguments[0]?.value, o.arguments[1]);
+    if (o.type === 'CallExpression') {
+      const method = o.callee?.property?.name || o.callee?.property?.value;
+      const key = o.arguments[0]?.value;
+      if (['setProperty', 'setAttribute'].includes(method))
+        tag(key, o.arguments[1]);
+      if (typeof key === 'string' && /^--[a-z0-9_-]+$/i.test(key)) {
+        if (method === 'setProperty') definitions.add(key);
+        else if (method === 'getPropertyValue')
+          refs.push([key, 'runtime computed-style read']);
+      }
+    }
     if (o.type === 'Literal' && typeof o.value === 'string')
       values.push(o.value);
     if (o.type === 'TemplateElement') values.push(o.value.cooked || '');
@@ -229,7 +251,6 @@ for (const [_, attrs, js] of [
   for (const v of values) {
     for (const m of v.matchAll(/var\(\s*(--[a-z0-9_-]+)/gi))
       refs.push([m[1], 'inline script or injected SVG/CSS']);
-    if (/^--[a-z0-9-]+$/i.test(v)) definitions.add(v);
     if (!lit.test(v) && !embeddedPaint(v) && !paintLiterals.has(v)) continue;
     const digest = createHash('sha256').update(v).digest('hex');
     fixed.push(digest);
@@ -239,10 +260,11 @@ const html = src.replace(
   /<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/gi,
   '',
 );
-for (const m of html.matchAll(/\bstyle=(["'])(.*?)\1/g)) {
-  if (lit.test(m[2]) || embeddedPaint(m[2]))
-    errors.push('Unregistered inline paint ' + m[2].slice(0, 65));
-  for (const x of m[2].matchAll(/var\(\s*(--[a-z0-9_-]+)/gi))
+for (const a of attributes(html)) {
+  if (a.name !== 'style') continue;
+  if (lit.test(a.value) || embeddedPaint(a.value))
+    errors.push('Unregistered inline paint ' + a.value.slice(0, 65));
+  for (const x of a.value.matchAll(/var\(\s*(--[a-z0-9_-]+)/gi))
     refs.push([x[1], 'HTML style attribute']);
 }
 
@@ -252,12 +274,19 @@ const observed = freq(fixed);
 const foundSVG = {};
 for (const m of html.matchAll(/<svg\b[\s\S]*?<\/svg>/gi)) {
   const v = m[0],
-    paints = [
-      ...v.matchAll(
-        /\b(?:fill|stroke|stop-color|flood-color)\s*=\s*(["'])(.*?)\1/gi,
-      ),
-    ].map((x) => x[2]);
-  if (paints.some((x) => color.test(x) || lit.test(x))) {
+    paints = attributes(v)
+      .filter((a) =>
+        [
+          'fill',
+          'stroke',
+          'stop-color',
+          'flood-color',
+          'lighting-color',
+          'color',
+        ].includes(a.name),
+      )
+      .map((a) => a.value);
+  if (paints.some((x) => color.test(x) || namedPaint(x) || lit.test(x))) {
     const key = createHash('sha256').update(v).digest('hex');
     foundSVG[key] = (foundSVG[key] || 0) + 1;
     if (!allowed.svgArt?.[key]?.reason)
