@@ -671,7 +671,7 @@ async function run(cfg, side, controlPass = false) {
           };
         });
       }, t.getTime());
-    } else if(nativeInputs && nativeScenes.has('tutorial-dialog')) {
+    } else if(nativeInputs && (nativeScenes.has('tutorial-dialog') || nativeScenes.has('calculator'))) {
       await p.clock.install({time:new Date('2026-12-25T04:00:00Z')});
     } else await p.clock.setFixedTime(new Date('2026-12-25T04:00:00Z'));
     await p.bringToFront();
@@ -1395,7 +1395,7 @@ async function worker() {
           : 'all-required-scenes',
       missing,
       baseline: R9,
-      ...(nativeInputs ? {nativeInputScenes: [...nativeScenes]} : {}),
+      ...(nativeInputs ? {nativeInputScenes: [...nativeScenes],requireDateSelection:process.env.FARM_REAL_TEXT_SELECTION==='1'} : {}),
       candidate:
         process.env.GITHUB_SHA || git('rev-parse', 'HEAD').toString().trim(),
       browser: engine + ' ' + browser.version(),
@@ -1452,7 +1452,7 @@ try {
         kind:
           engine + ' browser, virtual viewport; not an iPhone hardware test',
         strictPixelTolerance: 0,
-        ...(nativeInputs ? {nativeInputScenes: [...nativeScenes]} : {}),
+        ...(nativeInputs ? {nativeInputScenes: [...nativeScenes],requireDateSelection:process.env.FARM_REAL_TEXT_SELECTION==='1'} : {}),
         expected: selected.length,
         completed: summary.length,
         summary,

@@ -1,6 +1,7 @@
 // Separate diagnostic: real keyboard Tab + real pointer down/up. No CSS pseudo overrides, user data nor remote requests.
 // sha/store handled by the calling visual harness; no golden is visible while a build is being captured.
 import {capturedPair} from './theme-stable-frame.mjs';
+import {documentSelection,neutralPoint,clearPriorGestureUsingRealClick,explicitDateSelection} from './theme-document-selection.mjs';
 const interactive='button,a[href],input,select,textarea,summary,[role=button],[role=switch],[role=option],[tabindex="0"]';
 function one(el,selector) {
  if(Array.isArray(el)) return el.map(e=>one(e,selector)).filter(e=>e?.hit);
@@ -24,6 +25,13 @@ export async function realInputAudit(p,store,scene,options={}) {
  if(cd && !(await p.evaluate(()=>navigator.maxTouchPoints>0))) throw Error('Real touch hold requested without a touch-capable browser context');
  const guide=scene==='tutorial-dialog';
  let keyboardAnchor=null;
+ if(scene==='calculator'){
+  // r9 rewrites #now.textContent every 1000ms even if it still prints the same minute.
+  // A native drag selection can therefore disappear on one unaligned side. Freeze at a fixed post-tick phase
+  // and, in the dedicated proof, explicitly execute the app's next tick under a real selected range.
+  await p.clock.pauseAt(new Date('2026-12-25T04:05:00Z'));
+  await p.clock.runFor(24);
+ }
  if(guide){
   // The real interactive tutorial auto-advances 350ms after sufficient picker activity.
   // Advance all application timers alike instead of letting different screenshot times select the next scroll position.
@@ -43,6 +51,7 @@ export async function realInputAudit(p,store,scene,options={}) {
    return {ready:d.readyState,active:a?.id||a?.localName||null,scroll:[w.scrollX,w.scrollY],firstVisible:d.elementFromPoint(40,25)?.id||null};
   }))};
  };
+ const selectionSetup=[], selectionProof=scene==='calculator' && process.env.FARM_REAL_TEXT_SELECTION==='1' ? await explicitDateSelection(p,store) : null;
  const records=[],failures=[], initially=await all(), targets=new Set(initially.map(e=>e.key)), seen=new Set();
  if (!initially.length) throw Error('No genuinely visible controls in the opened scene: '+scene);
  const context={initialVisible:initially.length,initialKeys:initially.map(e=>e.key),initialControls:initially.map(({key,disabled,tabIndex})=>({key,disabled,tabIndex})),touchRequested:!!cd,keyboardSteps:0,...(guide?{keyboardAnchor,clockRule:"2026-12-25 12:05:00 Beijing, then 448ms per trusted Tab; application timers and embedded messages still execute"}:{})};
@@ -51,8 +60,9 @@ export async function realInputAudit(p,store,scene,options={}) {
  };
  const snap=async(state,key)=>{
    await settle(key);
-   const pair=await capturedPair(async()=>{const d=await readOne(key);if(d&&guide)d.embedded=await nested();return d},()=>p.screenshot({animations:'allow',timeout:12000}),n=>p.waitForTimeout(n),scene+'/'+state+'/'+key);
+   const pair=await capturedPair(async()=>{const d=await readOne(key);if(d){d.documentSelection=await p.evaluate(documentSelection);if(guide)d.embedded=await nested();}return d},()=>p.screenshot({animations:'allow',timeout:12000}),n=>p.waitForTimeout(n),scene+'/'+state+'/'+key);
    const d=pair.state;
+   if(!d?.documentSelection?.collapsed) throw Error('A selection appeared while sampling this distinct action, not silently removed: '+state+' '+key+' '+JSON.stringify(d?.documentSelection));
    if(!d?.hit || (state==='keyboard-focus'&&(!d.focused||!d.focusVisible)) || (state==='pointer-active'&&!d.active) || (state==='disabled'&&!d.disabled))
      throw Error('Input state was not visibly reached: '+state+' '+key);
    let contact=null;
@@ -79,6 +89,7 @@ export async function realInputAudit(p,store,scene,options={}) {
    await loc.scrollIntoViewIfNeeded().catch(()=>{});
    let m=await readOne(key).catch(()=>null);if(!m?.hit){failures.push(['genuinely-not-visible-after-scroll',key]);continue}
    if(m.disabled){if(!records.some(x=>x.state==='disabled'&&x.key===key)){try{await snap('disabled',key)}catch(e){failures.push(['disabled',key,String(e).slice(0,350)])}}continue}
+   const prior=await clearPriorGestureUsingRealClick(p,loc,store);if(prior)selectionSetup.push({beforeControl:key,...prior});
    if (cd) {
      try {
        await loc.evaluate(el => {
@@ -95,14 +106,7 @@ export async function realInputAudit(p,store,scene,options={}) {
      }
    }
    // Use a neutral coordinate outside the measured target. Releasing elsewhere prevents clicking a destructive action.
-   const blank=await loc.evaluate((el,s)=>{
-     const naturalSurface=el.closest('#settingsCard,#farmProfileCard,#farmNoticeManageDialog .card,#guideCard,#alarmSelectCard,#calcCard,dialog,[role=dialog],#betaDrawer')||document.body,b=el.getBoundingClientRect(),q=naturalSurface.getBoundingClientRect();
-     const l=Math.max(0,q.left),t=Math.max(0,q.top),w=Math.min(innerWidth,q.right)-l,h=Math.min(innerHeight,q.bottom)-t;
-     const test=(x,y,relax=false)=>{if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)return false;const n=document.elementFromPoint(x,y);return n&&naturalSurface.contains(n)&&n!==naturalSurface&&!n.closest(s)&&(!['DIALOG','BODY','HTML'].includes(n.tagName)||relax)};
-     for(const frac of [[.5,.1],[.35,.15],[.2,.25],[.5,.4],[.35,.68],[.1,.8]]){const x=l+w*frac[0],y=t+h*frac[1];if(test(x,y))return [x,y]}
-     for(let y=t+3;y<t+h-1;y+=Math.max(8,Math.floor(h/23)))for(let x=l+3;x<l+w-1;x+=Math.max(8,Math.floor(w/25)))if(test(x,y))return [x,y];
-     return null;
-   },interactive);
+   const blank=await loc.evaluate(neutralPoint);
    if(!blank){failures.push(['no-neutral-release-coordinate',key]);continue}
    try{
      await p.mouse.move(...m.hit);await p.mouse.down();if(guide)await p.clock.runFor(100);
@@ -111,5 +115,5 @@ export async function realInputAudit(p,store,scene,options={}) {
    finally{await p.mouse.move(...blank);await p.mouse.up();if(guide)await p.clock.runFor(100)}
  }
  if(cd)await cd.detach();
- return {method:'unforced real keyboard Tab and physical pointer down; full unaltered viewport screenshot; click release outside target',context,records,failures};
+ return {method:'unforced real keyboard Tab and physical pointer down; full unaltered viewport screenshot; click release outside target',context,records,failures,selectionSetup,selectionProof};
 }

@@ -17,11 +17,13 @@ try {
  const a=image(25),b=image(26);
  put('index.json',{baseline:base,expected:1,completed:1,summary:[{id,pass:true}],nativeInputScenes:[scene]});
  put(id+'.json',{baseline:base,baselineControl:false});
- const row=(png=a)=>({key:'#action',state:'pointer-active',png,element:{hit:[7,11],active:true,paint:{color:'rgb(1, 2, 3)'}}});
- const side=(label,records,failures=[])=>put('native-input/'+id+'--'+label+'--'+scene+'.json',{records,failures,context:{initialVisible:1,initialKeys:['#action'],initialControls:[{key:'#action',disabled:false,tabIndex:-1}],touchRequested:false,keyboardSteps:3}});
+ const row=(png=a)=>({key:'#action',state:'pointer-active',png,element:{documentSelection:{collapsed:true,text:''},hit:[7,11],active:true,paint:{color:'rgb(1, 2, 3)'}}});
+ const side=(label,records,failures=[])=>put('native-input/'+id+'--'+label+'--'+scene+'.json',{records,failures,selectionSetup:[],context:{initialVisible:1,initialKeys:['#action'],initialControls:[{key:'#action',disabled:false,tabIndex:-1}],touchRequested:false,keyboardSteps:3}});
  side('r9',[row()]);side('candidate',[row()]);
  assert.equal(compareNativeDirectory(root).pass,true);
  side('candidate',[row(b)]);assert.equal(compareNativeDirectory(root).pass,false); // actual 1-channel difference
+ const sel=row();sel.element.documentSelection={collapsed:false,text:'synthetic fixture text'};side('candidate',[sel]);assert.equal(compareNativeDirectory(root).pass,false);
+ const missing=row();delete missing.element.documentSelection;side('candidate',[missing]);assert.equal(compareNativeDirectory(root).pass,false);
  const m=row();m.element.paint.color='rgb(1, 2, 4)';side('candidate',[m]);assert.equal(compareNativeDirectory(root).pass,false);
  const n=row();n.element.active=false;side('candidate',[n]);assert.equal(compareNativeDirectory(root).pass,false);
  side('candidate',[]);assert.equal(compareNativeDirectory(root).pass,false);
@@ -33,7 +35,7 @@ try {
   for(const label of ['r9','candidate']){
    const controls=mode==='missing-both-sides'?[{key:'#action',tabIndex:-1,disabled:false},{key:'#uncaptured',tabIndex:-1,disabled:false}]:
     [{key:'#action',tabIndex:mode==='focus'?0:-1,disabled:mode==='disabled'}];
-   put('native-input/'+id+'--'+label+'--'+scene+'.json',{records:[row()],failures:[],context:{initialVisible:controls.length,initialKeys:controls.map(x=>x.key),initialControls:controls,touchRequested:mode==='touch',keyboardSteps:3}});
+   put('native-input/'+id+'--'+label+'--'+scene+'.json',{records:[row()],failures:[],selectionSetup:[],context:{initialVisible:controls.length,initialKeys:controls.map(x=>x.key),initialControls:controls,touchRequested:mode==='touch',keyboardSteps:3}});
   }
   assert.equal(compareNativeDirectory(root).pass,false);
  }
@@ -44,5 +46,20 @@ try {
  const broken=Buffer.from('89504e470d0a1a0a1234567890abcdef','hex'),badDigest=createHash('sha256').update(broken).digest('hex');
  fs.writeFileSync(path.join(root,'objects',badDigest+'.png'),broken);side('candidate',[row(badDigest)]);
  assert.equal(compareNativeDirectory(root).pass,false); // header alone is not a decodable original screenshot
- console.log('Native-input reporter: exact positive and 12 fail-closed negative cases.');
+ // A separate authored-gesture fixture must include the native highlight, the real one-second
+ // application refresh, reselect and click-off states, and two independent exact original image sets.
+ put('index.json',{baseline:base,expected:1,completed:1,summary:[{id,pass:true}],nativeInputScenes:['calculator'],requireDateSelection:true});
+ const neutral={collapsed:true,text:''}, selected={collapsed:false,text:'当前北京时间 12:05',rectangles:[[5,6,19,10]]};
+ const drag={label:'当前北京时间 12:05',gesture:[[2,3],[4,5]],verifiedActualAppTicks:1,clear:{before:selected,after:neutral,point:[6,4],beforePNG:b,afterPNG:a},rows:[
+  ['neutral',neutral,a],['real-drag',selected,b],['app-one-second-update',neutral,a],['second-real-drag',selected,b],['after-real-click',neutral,a]
+ ].map(([label,selection,sha256])=>({label,selection,sha256}))};
+ const mk=(side,pr,log=[])=>put('native-input/'+id+'--'+side+'--calculator.json',{context:{initialVisible:1,initialKeys:['#action'],initialControls:[{key:'#action',disabled:false,tabIndex:-1}],touchRequested:false},records:[row()],failures:[],selectionSetup:log,selectionProof:pr});
+ mk('r9',drag);mk('candidate',drag);assert.equal(compareNativeDirectory(root).pass,true);
+ for(const mut of [p=>{p.verifiedActualAppTicks=0;},p=>{p.rows.pop();},p=>{p.rows[1].selection=neutral;},p=>{p.rows[1].sha256=a;},p=>{delete p.clear.afterPNG;},p=>{p.gesture[0]=[8,2]}]){
+  const altered=structuredClone(drag);mut(altered);mk('candidate',altered);assert.equal(compareNativeDirectory(root).pass,false);
+ }
+ for(const mut of [p=>{delete p.verifiedActualAppTicks},p=>{p.verifiedActualAppTicks='1'},p=>{p.clear.point=[NaN,1]},p=>{p.gesture=[]},p=>{p.clear.before=neutral}]){const altered=structuredClone(drag);mut(altered);mk('r9',altered);mk('candidate',altered);assert.equal(compareNativeDirectory(root).pass,false);}
+ mk('r9',drag);mk('candidate',null);assert.equal(compareNativeDirectory(root).pass,false);
+ mk('candidate',drag,[{beforeControl:'#action',before:selected,after:neutral,point:[1,1],beforePNG:b,afterPNG:a}]);assert.equal(compareNativeDirectory(root).pass,false);
+ console.log('Native-input reporter: rejects unequal or missing raw screenshots, unnoticed text selections, missing genuine clock tick, incomplete deliberate gestures, and differing cleanup.');
 } finally {fs.rmSync(root,{recursive:true,force:true});}

@@ -61,6 +61,7 @@ jobs:
           USE_FULL_CHROMIUM: '1'
           FARM_NATIVE_INPUT: '1'
           FARM_NATIVE_SCENES: calculator
+          FARM_REAL_TEXT_SELECTION: '1'
           STAGES: calculator
           CASE: '^classic-light-desktop-default$'
           EVIDENCE: theme-input-evidence/calculator

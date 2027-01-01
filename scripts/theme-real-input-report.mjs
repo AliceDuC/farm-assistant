@@ -35,20 +35,37 @@ export function compareNativeDirectory(dir) {
     for (const scene of requested) {
       const record = {id: summary.id, scene, states:[], unavailable:[]}; rows.push(record);
       try {
-        const contexts=[];
+        const contexts=[],setupLogs=[],selectedDates=[];
         const maps = ['r9','candidate'].map(side => {
           const j = get(path.join(dir,'native-input',summary.id+'--'+side+'--'+scene+'.json'));
           if(!j.context?.initialVisible || !j.context?.initialKeys?.length || j.context.initialKeys.length!==j.context.initialVisible ||
             !Array.isArray(j.context.initialControls) || JSON.stringify(j.context.initialControls.map(e=>e.key))!==JSON.stringify(j.context.initialKeys) ||
             typeof j.context.touchRequested!=='boolean') throw Error('No verified initial control inventory on '+side);
           contexts.push(j.context);
+          if(!Array.isArray(j.selectionSetup))throw Error('No original inter-gesture selection evidence on '+side);
+          for(const step of j.selectionSetup){
+            if(!step.beforeControl||step.before?.collapsed!==false||!step.before?.text||step.after?.collapsed!==true)throw Error('Malformed incidental selection report on '+side);
+            png(step.beforePNG,expected);png(step.afterPNG,expected);
+          }
+          setupLogs.push(j.selectionSetup);
+          if(idx.requireDateSelection && scene==='calculator'){
+            const p=j.selectionProof,r=p?.rows;
+            if(!p?.label?.includes('北京时间')||!Array.isArray(r)||r.length!==5||!Number.isInteger(p.verifiedActualAppTicks)||p.verifiedActualAppTicks<1||
+              !Array.isArray(p.gesture)||p.gesture.length!==2||!p.gesture.every(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite))||
+              p.clear?.before?.collapsed!==false||p.clear?.after?.collapsed!==true||!Array.isArray(p.clear?.point)||p.clear.point.length!==2||!p.clear.point.every(Number.isFinite)||
+              r.map(q=>q.label).join(',')!=='neutral,real-drag,app-one-second-update,second-real-drag,after-real-click'||!r[0].selection?.collapsed||r[1].selection?.collapsed!==false||
+              !r[1].selection?.text?.includes('北京时间')||!r[1].selection.rectangles?.length||r[2].selection?.collapsed!==true||
+              r[3].selection?.collapsed!==false||r[4].selection?.collapsed!==true||r[3].sha256===r[4].sha256||r[0].sha256===r[1].sha256||r[1].sha256===r[2].sha256||!p.clear?.beforePNG||!p.clear?.afterPNG)
+              throw Error('No real selected-text and deselection proof on '+side);
+            for(const q of r)png(q.sha256,expected);png(p.clear.beforePNG,expected);png(p.clear.afterPNG,expected);selectedDates.push(p);
+          }
           const map = new Map();
           for (const fail of j.failures || []) {record.unavailable.push({side, detail:fail}); totals.unavailable++;}
           if (!j.records?.length) throw Error('No real states on '+side);
           for (const z of j.records) {
             const k = z.state+'\n'+z.key;
             if (!allowed.has(z.state) || !z.key || map.has(k)) throw Error('Unknown or duplicate state '+k);
-            if (!z.element?.hit || (z.state==='pointer-active'&&!z.element.active) ||
+            if (z.element?.documentSelection?.collapsed!==true || !z.element?.hit || (z.state==='pointer-active'&&!z.element.active) ||
                 (z.state==='keyboard-focus'&&(!z.element.focused||!z.element.focusVisible)) ||
                 (z.state==='touch-held'&&(!z.contact?.trusted||z.contact.type!=='touch'||!z.contact.hit)) ||
                 (z.state==='disabled'&&!z.element.disabled)) throw Error('Native state proof absent: '+k);
@@ -64,6 +81,9 @@ export function compareNativeDirectory(dir) {
           return map;
         });
         totals.scenes++;
+        record.incidentalSelectionSetups=setupLogs;
+        if(JSON.stringify(setupLogs[0])!==JSON.stringify(setupLogs[1]))problems.push(summary.id+'/'+scene+': retained inter-gesture selection evidence differs');
+        if(selectedDates.length){record.explicitDateSelection=selectedDates;if(selectedDates.length!==2||JSON.stringify(selectedDates[0])!==JSON.stringify(selectedDates[1]))problems.push(summary.id+'/'+scene+': raw deliberate text-selection states/evidence differ');}
         if (JSON.stringify(contexts[0])!==JSON.stringify(contexts[1])) problems.push(summary.id+'/'+scene+': different reached control inventory/tab cycle');
         if (record.unavailable.length) problems.push(summary.id+'/'+scene+': unreached real controls');
         for (const k of new Set([...maps[0].keys(),...maps[1].keys()])) {
