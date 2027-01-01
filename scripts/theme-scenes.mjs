@@ -503,12 +503,33 @@ export async function tour(p, capture, options = {}) {
       () => !document.querySelector('#farmPlanInputs').style.height,
     );
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    // Scroll input returns before native compositor momentum finishes. Never compare one side's
+    // early offset with the other side's endpoint. Observe the browser; do not set its position.
+    const atRest = () =>
+      p.evaluate(() => new Promise((resolve, reject) => {
+        const start = performance.now();
+        let y = window.scrollY, lastChange = start, frames = 0;
+        const check = () => {
+          const now = performance.now();
+          if (window.scrollY !== y) {
+            y = window.scrollY;
+            lastChange = now;
+            frames = 0;
+          } else frames++;
+          if (frames >= 5 && now - lastChange >= 170) return resolve();
+          if (now - start > 4000) return reject(Error('Native scrolling did not settle'));
+          requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      }));
     await p.mouse.move(75, 150);
     await p.mouse.wheel(0, 170);
     await p.waitForFunction(() => scrollY > 0);
+    await atRest();
     await capture('page-scrolled', 'body');
     await p.mouse.wheel(0, -340);
     await p.waitForFunction(() => scrollY === 0);
+    await atRest();
     await capture('page-scroll-returned', '#betaMenu');
   });
   if (options.view !== 'desktop')

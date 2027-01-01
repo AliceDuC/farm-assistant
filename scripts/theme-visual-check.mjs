@@ -1,3 +1,4 @@
+import { capturedPair } from './theme-stable-frame.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -863,75 +864,66 @@ async function run(cfg, side, controlPass = false) {
           });
           return;
         }
-        const state = await p.evaluate(snapshot, { properties: props });
-        if (extra?.raster) state.raster = extra.raster;
-        if (extra?.decorativeLayer) {
-          state.decoration = await p
-            .locator(extra.decorativeLayer)
-            .evaluate((el, phase) => {
-              const data = [...el.children].map((x, n) => {
-                const b = x.getBoundingClientRect(),
-                  c = getComputedStyle(x);
+        const readVisible = async () => {
+          const state = await p.evaluate(snapshot, { properties: props });
+          if (extra?.raster) state.raster = extra.raster;
+          if (extra?.decorativeLayer) {
+            state.decoration = await p
+              .locator(extra.decorativeLayer)
+              .evaluate((el, phase) => {
+                const data = [...el.children].map((x, n) => {
+                  const b = x.getBoundingClientRect(),
+                    c = getComputedStyle(x);
+                  return {
+                    n,
+                    x: b.x,
+                    y: b.y,
+                    w: b.width,
+                    h: b.height,
+                    transform: c.transform,
+                    opacity: c.opacity,
+                    animation: c.animationName,
+                    visible:
+                      b.right > 0 &&
+                      b.bottom > 0 &&
+                      b.left < innerWidth &&
+                      b.top < innerHeight &&
+                      Number(c.opacity) > 0,
+                  };
+                });
                 return {
-                  n,
-                  x: b.x,
-                  y: b.y,
-                  w: b.width,
-                  h: b.height,
-                  transform: c.transform,
-                  opacity: c.opacity,
-                  animation: c.animationName,
-                  visible:
-                    b.right > 0 &&
-                    b.bottom > 0 &&
-                    b.left < innerWidth &&
-                    b.top < innerHeight &&
-                    Number(c.opacity) > 0,
+                  phase,
+                  painted: data.filter((x) => x.visible).length,
+                  items: data,
                 };
-              });
-              return {
-                phase,
-                painted: data.filter((x) => x.visible).length,
-                items: data,
-              };
-            }, extra.phase);
-          if (
-            !state.decoration.painted ||
-            !state.decoration.items.some((x) => x.animation !== 'none')
-          )
-            throw Error(
-              'Seasonal animation has no real visible geometry: ' + name,
-            );
-        }
-        if (extra?.frame) {
-          const f = await p
-            .locator(extra.frame)
-            .elementHandle()
-            .then((el) => el.contentFrame());
-          await f.locator(extra.inner).waitFor({ state: 'visible' });
-          state.frame = await f.evaluate(snapshot, { properties: props });
-          if (!state.frame.nodes.length)
-            throw Error('Empty/suppressed tutorial document');
-        }
+              }, extra.phase);
+            if (
+              !state.decoration.painted ||
+              !state.decoration.items.some((x) => x.animation !== 'none')
+            )
+              throw Error(
+                'Seasonal animation has no real visible geometry: ' + name,
+              );
+          }
+          if (extra?.frame) {
+            const f = await p
+              .locator(extra.frame)
+              .elementHandle()
+              .then((el) => el.contentFrame());
+            await f.locator(extra.inner).waitFor({ state: 'visible' });
+            state.frame = await f.evaluate(snapshot, { properties: props });
+            if (!state.frame.nodes.length)
+              throw Error('Empty/suppressed tutorial document');
+          }
+          return state;
+        };
+        const { raw, state } = await capturedPair(
+          readVisible, screenshot, (ms) => p.waitForTimeout(ms), name,
+        );
         const paletteProof =
           cfg.theme === probeID
             ? await assertTestPalette(p, name, cfg.mode, state)
             : undefined;
-        let raw = await screenshot();
-        let stable = false;
-        for (let tries = 0; tries < 5; tries++) {
-          await p.waitForTimeout(20);
-          const next = await screenshot();
-          if (next.equals(raw)) {
-            stable = true;
-            break;
-          }
-          raw = next;
-        }
-        if (!stable)
-          throw Error(
-            'Surface did not reach an independently stable PNG: ' + name,
-          );
         if (cfg.theme === probeID) {
           const d =
             extra?.frame && name.startsWith('tutorial')
