@@ -36,8 +36,12 @@ export function compareNativeDirectory(dir) {
       const record = {id: summary.id, scene, states:[], unavailable:[]}; rows.push(record);
       try {
         const contexts=[],setupLogs=[],selectedDates=[],reveals=[];
-        const maps = ['r9','candidate'].map(side => {
+        const sides=c.sideOrder||['r9','candidate'];if(sides.length!==2||sides.some(x=>!['r9','candidate'].includes(x)))throw Error('Invalid native input sources');
+        if(!c.baselineControl&&(sides[0]!=='r9'||sides[1]!=='candidate'))throw Error('Normal checks require genuinely different r9 and candidate sources');
+        const maps = sides.map((actual,i) => {
+          const side=sides[0]===sides[1]?actual+'-self-'+(i+1):actual;
           const j = get(path.join(dir,'native-input',summary.id+'--'+side+'--'+scene+'.json'));
+          const q=j.provenance; if((c.nativeSourceSchema===1||q)&&(q?.source!==actual||q?.captureOrdinal!==i+1||q?.sourceRevision!==(actual==='r9'?c.baseline:c.candidate)))throw Error('Incorrect input provenance on '+side);
           if(!j.context?.initialVisible || !j.context?.initialKeys?.length || j.context.initialKeys.length!==j.context.initialVisible ||
             !Array.isArray(j.context.initialControls) || JSON.stringify(j.context.initialControls.map(e=>e.key))!==JSON.stringify(j.context.initialKeys) ||
             typeof j.context.touchRequested!=='boolean') throw Error('No verified initial control inventory on '+side);

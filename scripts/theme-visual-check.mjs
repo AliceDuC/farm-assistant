@@ -1,3 +1,4 @@
+import {inspectGeneratedPaint} from './theme-boxless-paint.mjs';
 import {captureFailedScene} from './theme-failure-snapshot.mjs';
 import { capturedPair } from './theme-stable-frame.mjs';
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ import {
   runCalendarFor,
   events as calendarFixtures,
 } from './theme-event-scenes.mjs';
-import { runtimeRoles, probeDependencies } from './theme-runtime-audit.mjs';
+import { readEntryRoles, runtimeRoles, probeDependencies } from './theme-runtime-audit.mjs';
 import { inspectControlStates } from './theme-control-states.mjs';
 import {
   id as probeID,
@@ -127,8 +128,8 @@ const headed = process.env.HEADED === '1';
 const density = Number(process.env.NATIVE_DPR || 1);
 if (![1, 2, 3].includes(density)) throw Error('Unsupported native pixel density');
 const independentRenderer=auditFlag('ISOLATED_RENDERERS');
-const launchBrowser = () => browserTypes[engine].launch({
-  headless: !headed,
+const launchBrowser = ({headlessOverride}={}) => browserTypes[engine].launch({
+  headless: headlessOverride ?? !headed,
   ...(engine === 'chromium' && process.env.USE_FULL_CHROMIUM === '1'
     ? { channel: 'chromium' }
     : {}),
@@ -166,6 +167,16 @@ const launchBrowser = () => browserTypes[engine].launch({
         ],
 });
 const browser=await launchBrowser();
+// Palette type/contrast instrument lives in another OS browser process. It has no page URL,
+// clock, keyboard focus, GPU surface or canvas in common with the application context.
+let roleInstrument;
+function getRoleInstrument(){
+  if(!roleInstrument)roleInstrument=launchBrowser({headlessOverride:true}).then(async b=>{
+    try{return {browser:b,page:await b.newPage()};}
+    catch(err){await b.close();throw err;}
+  });
+  return roleInstrument;
+}
 // A blank-font renderer can produce identical PNGs and zero-width real controls. Fail closed.
 if (browser.browserType().name() !== engine) throw Error('Launched browser does not match requested engine');
 const fp = await browser.newPage();
@@ -559,7 +570,7 @@ const sampleAnimations = async (p, phase = 400) => {
       if (finite.length) await Promise.all(finite);
     }, phase);
 };
-async function run(cfg, side, controlPass = false) {
+async function run(cfg, side, controlPass = false, captureOrdinal = 0) {
   // A fresh operating-system process for EACH side removes cross-side compositor cache history;
   // ordinary paired runs (and their raw differences) remain independent diagnostics.
   const runner=independentRenderer?await launchBrowser():browser;
@@ -580,6 +591,7 @@ async function run(cfg, side, controlPass = false) {
     resources = [];
   const captureCdp =
     controlPass && engine === 'chromium' ? await c.newCDPSession(p) : null;
+  let generatedCdp=null;
   const scanned = new Set();
   let roleAudit = null;
   const screenshot = () =>
@@ -587,7 +599,12 @@ async function run(cfg, side, controlPass = false) {
   p.setDefaultTimeout(8000);
   p.setDefaultNavigationTimeout(30000);
   p.on('pageerror', (e) => events.push(e.message));
-  p.on('dialog', (d) => d.dismiss().catch(() => {}));
+  p.__farmObservedDialogs=[];
+  p.on('dialog', async (d) => {
+    const item={type:d.type(),message:d.message(),dismissed:false};
+    p.__farmObservedDialogs.push(item);
+    try { await d.dismiss(); item.dismissed=true; } catch(err) { item.error=String(err); }
+  });
   await c.route('**/*', async (r) => {
     const req = r.request(),
       u = new URL(req.url());
@@ -701,8 +718,8 @@ async function run(cfg, side, controlPass = false) {
       cfg,
       { timeout: 2500 },
     );
-    if (side !== 'r9')
-      roleAudit = await runtimeRoles(p, publicRoles, cfg.theme === probeID);
+    const entryRoles=await readEntryRoles(p, publicRoles);
+    if(entryRoles.theme!==cfg.theme||entryRoles.mode!==cfg.mode)throw Error('Wrong live role source');
     if (
       cfg.theme === 'minimal' &&
       (await p.locator('html').getAttribute('data-farm-accent')) !== cfg.accent
@@ -897,6 +914,12 @@ async function run(cfg, side, controlPass = false) {
         }
         const readVisible = async () => {
           const state = await p.evaluate(snapshot, { properties: props });
+          if(['drawer','profile-entry-ready','profile'].includes(name)){if(engine==='chromium'&&!generatedCdp)generatedCdp=await c.newCDPSession(p);state.generatedPaint=await inspectGeneratedPaint(p,generatedCdp);}
+          if(name==='minimal-accent-switched'||name==='minimal-accent-restored')state.accentChoice=await p.evaluate(()=>({event:window.__farmLiveAccentInteraction,root:document.documentElement.dataset.farmAccent,stored:localStorage.getItem('farmMinimalAccent'),visibleLabel:document.querySelector('#farmAccentUnified').textContent.trim(),selectedValue:document.querySelector('#farmAccent').value}));
+          if(name==='history-delete-cancelled'){
+            if(!p.__farmHistoryCancellation?.nativeDismissed)throw Error('Missing native history confirmation receipt');
+            state.historyConfirmation=p.__farmHistoryCancellation;
+          }
           if (extra?.raster) state.raster = extra.raster;
           if (extra?.decorativeLayer) {
             state.decoration = await p
@@ -977,7 +1000,9 @@ async function run(cfg, side, controlPass = false) {
           const records = await inspectNative(p, objects, name, {touch: wantsTouch});
           const dir = path.join(OUT, 'native-input');
           fs.mkdirSync(dir, {recursive: true});
-          fs.writeFileSync(path.join(dir, cfg.id + '--' + side + '--' + name + '.json'), JSON.stringify(records));
+          if(![1,2].includes(captureOrdinal))throw Error('Missing independently identified native-input sweep');
+          const label=sideOrder[0]===sideOrder[1]?side+'-self-'+captureOrdinal:side,sourceRevision=side==='r9'?R9:(process.env.GITHUB_SHA||git('rev-parse','HEAD').toString().trim());
+          fs.writeFileSync(path.join(dir,cfg.id+'--'+label+'--'+name+'.json'),JSON.stringify({...records,provenance:{source:side,captureOrdinal,sourceRevision}}));
         }
         const shot = objects(raw, 'png'),
           json = Buffer.from(JSON.stringify(state)),
@@ -1027,6 +1052,10 @@ async function run(cfg, side, controlPass = false) {
             : undefined,
       },
     );
+    if(side!=='r9'){
+      const {page:instrument}=await getRoleInstrument();
+      roleAudit=await runtimeRoles(instrument,publicRoles,cfg.theme===probeID,entryRoles);
+    }
     return { samples, events, resources, roleAudit, failures, ...(p.__farmTutorialReport?{tutorialReadiness:p.__farmTutorialReport}:{}) };
   } catch (e) {
     const debug = await p
@@ -1138,6 +1167,9 @@ function compare(a, b) {
       for (const k of [
         'nodes',
         'paintLayers',
+        'generatedPaint',
+        'accentChoice',
+        'historyConfirmation',
         'interaction',
         'contrast',
         'scroll',
@@ -1277,8 +1309,8 @@ async function worker() {
     const a =
         cfg.theme === probeID
           ? { samples: [], events: [] }
-          : await run(cfg, sideOrder[0]),
-      b = await run(cfg, sideOrder[1]),
+          : await run(cfg, sideOrder[0],false,1),
+      b = await run(cfg, sideOrder[1],false,2),
       r =
         cfg.theme === probeID
           ? {
@@ -1357,7 +1389,7 @@ async function worker() {
             ...(['classic', probeID].includes(cfg.theme)
               ? ['settings-switch-roundtrip']
               : []),
-            ...(cfg.theme === 'minimal' ? ['minimal-accent-menu'] : []),
+            ...(cfg.theme === 'minimal' ? ['minimal-accent-menu','minimal-accent-switched','minimal-accent-restored'] : []),
             ...(['spring', 'christmas'].includes(cfg.theme)
               ? ['seasonal-motion-a', 'seasonal-motion-b']
               : []),
@@ -1408,7 +1440,7 @@ async function worker() {
           : 'all-required-scenes',
       missing,
       baseline: R9,
-      ...(nativeInputs ? {nativeInputScenes: [...nativeScenes],requireDateSelection:process.env.FARM_REAL_TEXT_SELECTION==='1'} : {}),
+      ...(nativeInputs ? {nativeInputScenes: [...nativeScenes],nativeSourceSchema:1,requireDateSelection:process.env.FARM_REAL_TEXT_SELECTION==='1'} : {}),
       candidate:
         process.env.GITHUB_SHA || git('rev-parse', 'HEAD').toString().trim(),
       browser: engine + ' ' + browser.version(),
@@ -1457,6 +1489,7 @@ try {
   await Promise.all(Array.from({ length: workers }, worker));
 } finally {
   await browser.close();
+  if(roleInstrument)await roleInstrument.then(x=>x.browser.close()).catch(()=>{});
   fs.writeFileSync(
     path.join(OUT, 'index.json'),
     JSON.stringify(
@@ -1465,7 +1498,7 @@ try {
         kind:
           engine + ' browser, virtual viewport; not an iPhone hardware test',
         strictPixelTolerance: 0,
-        ...(nativeInputs ? {nativeInputScenes: [...nativeScenes],requireDateSelection:process.env.FARM_REAL_TEXT_SELECTION==='1'} : {}),
+        ...(nativeInputs ? {nativeInputScenes: [...nativeScenes],nativeSourceSchema:1,requireDateSelection:process.env.FARM_REAL_TEXT_SELECTION==='1'} : {}),
         expected: selected.length,
         completed: summary.length,
         summary,

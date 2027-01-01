@@ -73,5 +73,13 @@ try {
  }
  sc('r9',null);sc('candidate',null);assert.equal(compareNativeDirectory(root).pass,false);
  sc('r9',reveal,false);sc('candidate',reveal,false);assert.equal(compareNativeDirectory(root).pass,false);
+ // Self measurements retain BOTH original records but cannot pass the release gate. The exact
+ // source, sweep ordinal and revision must match the independently declared tuple.
+ put('index.json',{baseline:base,expected:1,completed:1,summary:[{id,pass:true}],nativeInputScenes:[scene]});
+ const writeSource=(label,source,captureOrdinal,sourceRevision)=>{side(label,[row()]);const f=path.join(root,'native-input',id+'--'+label+'--'+scene+'.json');const v=JSON.parse(fs.readFileSync(f));v.provenance={source,captureOrdinal,sourceRevision};fs.writeFileSync(f,JSON.stringify(v));};
+ put(id+'.json',{baseline:base,candidate:'test',nativeSourceSchema:1,baselineControl:false,sideOrder:['r9','candidate']});writeSource('r9','r9',1,base);writeSource('candidate','candidate',2,'test');assert.equal(compareNativeDirectory(root).pass,true);
+ for(const bad of [['r9',2,base],['candidate',1,'test'],['candidate',2,base]]){writeSource('candidate',...bad);assert.equal(compareNativeDirectory(root).pass,false);}
+ put(id+'.json',{baseline:base,candidate:'test',nativeSourceSchema:1,baselineControl:true,sideOrder:['r9','r9']});writeSource('r9-self-1','r9',1,base);writeSource('r9-self-2','r9',2,base);const self=compareNativeDirectory(root);assert.equal(self.totals.compared,1);assert.equal(self.pass,false);assert(self.problems.some(x=>x.includes('not independent')));
+ fs.unlinkSync(path.join(root,'native-input',id+'--r9-self-2--'+scene+'.json'));assert.equal(compareNativeDirectory(root).totals.compared,0);
  console.log('Native-input reporter: rejects unequal or missing raw screenshots, unnoticed text selections, missing genuine clock tick, incomplete deliberate gestures, and differing cleanup.');
 } finally {fs.rmSync(root,{recursive:true,force:true});}

@@ -1,9 +1,19 @@
 // Supplemental probes. The legacy reference and its screenshots are never modified by these functions.
-export async function runtimeRoles(doc, keys, isProbe = false) {
+// Read the same live entry styles on both builds. Do not create a canvas/draw in a renderer
+// whose next frame will be compared; the old document is allowed not to define the new contract.
+export async function readEntryRoles(page, keys) {
+  return page.evaluate((keys) => {
+    const root=document.documentElement, css=getComputedStyle(root);
+    return {theme:root.dataset.farmTheme,mode:root.dataset.farmMode,
+      values:Object.fromEntries(keys.map(k=>[k,css.getPropertyValue('--theme-'+k).trim()]))};
+  }, keys);
+}
+export async function runtimeRoles(doc, keys, isProbe, entry) {
+  if (!entry || typeof entry.values!=='object' || !entry.theme || !entry.mode)
+    throw Error('Missing independently captured live entry roles');
   return doc.evaluate(
-    ({ keys, isProbe }) => {
-      const css = getComputedStyle(document.documentElement),
-        values = {},
+    ({ keys, isProbe, entry }) => {
+      const values = {},
         colorRoles = keys.filter(
           (k) =>
             !k.endsWith('-image') &&
@@ -12,7 +22,7 @@ export async function runtimeRoles(doc, keys, isProbe = false) {
             ),
         );
       for (const k of keys) {
-        const v = css.getPropertyValue('--theme-' + k).trim(),
+        const v = entry.values[k],
           prop = k.endsWith('-image')
             ? 'background-image'
             : k === 'radius'
@@ -80,9 +90,9 @@ export async function runtimeRoles(doc, keys, isProbe = false) {
               ratio,
           );
       }
-      return { values, profile, colorRoleCount: colorRoles.length };
+      return { values, profile, colorRoleCount: colorRoles.length, capturedEntry:{theme:entry.theme,mode:entry.mode}, rasterScope:'independent post-capture browser' };
     },
-    { keys, isProbe },
+    { keys, isProbe, entry },
   );
 }
 export async function probeDependencies(doc, keys) {

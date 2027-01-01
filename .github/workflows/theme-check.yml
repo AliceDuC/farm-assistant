@@ -47,6 +47,12 @@ jobs:
       - name: Verify real tutorial readiness rejects hidden or unrelated forms
         run: node scripts/theme-tutorial-ready-test.mjs
         env: {USE_FULL_CHROMIUM: '1'}
+      - name: Confirm role contrast never draws in the screenshot process
+        run: node scripts/theme-role-isolation-test.mjs
+        env: {USE_FULL_CHROMIUM: '1'}
+      - name: Check zero-box hosts with an actual painted pseudo layer
+        run: node scripts/theme-boxless-paint-test.mjs
+        env: {USE_FULL_CHROMIUM: '1'}
       - name: Actual service worker, cache and offline navigation
         run: node scripts/theme-pwa-smoke.mjs
         env: {USE_FULL_CHROMIUM: '1', EVIDENCE: pwa-evidence}

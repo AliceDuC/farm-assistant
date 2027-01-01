@@ -1,3 +1,4 @@
+import {pickLiveAccent,accentNames} from './theme-accent-choice.mjs';
 import {waitForGuidePlanner,observeGuideProtocol} from './theme-tutorial-ready.mjs';
 // Use only controls in the product. No showModal(), toggling hidden, forced clicks or synthetic class changes.
 export const finishedNativeScene = Symbol('captured full isolated real-input scene');
@@ -182,7 +183,22 @@ export async function tour(p, capture, options = {}) {
     await record.click();
     await sample('historical-plan-reopened', '#farmPlanEdit');
     await drawer();
-    await tap('#betaHistory .betaRecord button:last-child');
+    // r9's ellipsis is labelled “删除记录”; it opens a native confirm, not a rename sheet.
+    const readHistory=()=>p.evaluate(()=>{
+      const records=JSON.parse(localStorage.getItem('farmHistoryV1')||'[]');
+      const rows=[...document.querySelectorAll('#betaHistory .betaRecord')];
+      return {ids:records.map(x=>x.planId),rowLabels:rows.map(x=>x.querySelector('button')?.textContent.trim())};
+    });
+    const before=await readHistory(),start=p.__farmObservedDialogs.length;
+    const trigger=p.locator('#betaHistory .betaRecord>button[aria-label="删除记录"]').first();
+    if(!before.ids.length || !before.rowLabels.length || !await trigger.isVisible())throw Error('Missing real delete control or saved record');
+    const [dialog]=await Promise.all([p.waitForEvent('dialog',{timeout:5000}),trigger.click()]);
+    const receipt=p.__farmObservedDialogs[start];
+    if(dialog.type()!=='confirm'||dialog.message()!=='删除这条规划？系统闹钟不会删除。'||!receipt)throw Error('Wrong native delete confirmation');
+    for(let n=0;n<30&&!receipt.dismissed&&!receipt.error;n++)await p.waitForTimeout(30);
+    const after=await readHistory();
+    if(!receipt.dismissed||receipt.error||p.__farmObservedDialogs.length!==start+1||JSON.stringify(before)!==JSON.stringify(after))throw Error('Cancel did not preserve the actual history record');
+    p.__farmHistoryCancellation={nativeType:dialog.type(),message:dialog.message(),nativeDismissed:true,recordPreserved:true,rowsBefore:before.rowLabels.length,rowsAfter:after.rowLabels.length};
     await sample('history-delete-cancelled', '#betaHistory .betaRecord button');
   });
   await group('record-details', async () => {
@@ -383,6 +399,15 @@ export async function tour(p, capture, options = {}) {
       );
       await tap('#settingsClose');
     });
+  if(options.theme==='minimal')await group('accent-selection',async()=>{
+    await settings();const ids=Object.keys(accentNames),start=options.accent;
+    if(!ids.includes(start))throw Error('Missing initial accent from clean context');
+    const alternate=ids[(ids.indexOf(start)+1)%ids.length];
+    await pickLiveAccent(p,alternate,options.mode);
+    await sample('minimal-accent-switched','#farmAccentUnified');
+    await pickLiveAccent(p,start,options.mode);
+    await sample('minimal-accent-restored','#farmAccentUnified');
+  });
   await group('tutorial', async () => {
     await drawer();
     await observeGuideProtocol(p);
