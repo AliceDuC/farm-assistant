@@ -650,6 +650,21 @@ export async function tour(p, capture, options = {}) {
       frame: '#farmGameLayer iframe',
       inner: '#hub',
     });
+    // Scroll in the actual iframe. An element buried below the fold is not visual evidence.
+    for (const [name, q] of [
+      ['arcade-author-poster', '#teaEntry'],
+      ['arcade-public-card', '#cards > .tile:first-child .record'],
+    ]) {
+      const target = fr.locator(q).first();
+      await target.scrollIntoViewIfNeeded();
+      if (name === 'arcade-author-poster') await target.locator('img').evaluate(async i => { await i.decode(); if(!i.naturalWidth || !i.getBoundingClientRect().width)throw Error('Featured poster was not painted'); });
+      const hit = await target.evaluate(el => {
+        const r=el.getBoundingClientRect(), l=Math.max(0,r.left), t=Math.max(0,r.top), right=Math.min(innerWidth,r.right), bottom=Math.min(innerHeight,r.bottom);
+        return right>l && bottom>t && el.contains(document.elementFromPoint((l+right)/2,(t+bottom)/2));
+      });
+      if(!hit) throw Error('Lobby scene not hit-testable: '+q);
+      await capture(name, '#farmGameLayer iframe', {frame:'#farmGameLayer iframe', inner:q});
+    }
   });
   await group('install', async () => {
     await p.goto(new URL('install.html', p.url()).href, { waitUntil: 'load' });

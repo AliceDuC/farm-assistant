@@ -175,6 +175,9 @@ const shard = all.map((x) => ({
   r9: x.r9.samples.length,
   current: x.candidateResult.samples.length,
   tutorialAppearance: tutorialAppearance(x),
+  lobbyAppearance: x.candidateResult.samples.filter(s=>['arcade-independent-art','arcade-author-poster','arcade-public-card'].includes(s.name)).map(s=>({
+    scene:s.name,visibleNodes:s.frame?.nodes||0, current:s.screenshot, rows:s.paletteProof||[],
+  })),
   resolvedRoles: Object.keys(x.candidateResult.roleAudit?.values || {}).length,
   roleContrast: x.candidateResult.roleAudit?.profile || [],
   paintProbe:

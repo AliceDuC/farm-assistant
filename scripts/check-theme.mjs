@@ -203,6 +203,16 @@ for (const p of schema.paints) {
   )
     errors.push('Missing semantic route ' + p.name);
 }
+// The same developer-owned hub document already defines AND consumes these seven paint slots.
+// Validate their actual styling declarations. Never authorize a --hub-* read in ordinary app CSS/JS.
+const hubPaints = new Set(), hubUses = new Set(), slots = ['bg','card','text','border','muted','control','accent'];
+for (const t of load('games/index.html').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+  postcss.parse(t[1]).walkDecls(d=>{
+    if(d.prop.startsWith('--hub-'))hubPaints.add(d.prop);
+    for(const r of d.value.matchAll(/var\(\s*(--hub-[\w-]+)/g))hubUses.add(r[1]);
+  });
+}
+for(const slot of slots) if(!hubPaints.has('--hub-'+slot)||!hubUses.has('--hub-'+slot))errors.push('Missing defined/consumed lobby role --hub-'+slot);
 let scripts = 0;
 for (const [_, attrs, js] of [
   ...src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g),
@@ -236,8 +246,12 @@ for (const [_, attrs, js] of [
         tag(key, o.arguments[1]);
       if (typeof key === 'string' && /^--[a-z0-9_-]+$/i.test(key)) {
         if (method === 'setProperty') definitions.add(key);
-        else if (method === 'getPropertyValue')
-          refs.push([key, 'runtime computed-style read']);
+        else if (method === 'getPropertyValue') {
+          const receiver=js.slice(o.callee.object.start,o.callee.object.end);
+          if(attrs==='shared palette registry' && receiver==='doc.defaultView.getComputedStyle(doc.documentElement)' && hubPaints.has(key) && hubUses.has(key)){
+            // This particular read is in the embedded document, not the dashboard viewport.
+          } else refs.push([key, 'runtime computed-style read']);
+        }
       }
     }
     if (o.type === 'Literal' && typeof o.value === 'string')

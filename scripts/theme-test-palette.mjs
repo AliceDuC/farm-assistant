@@ -168,6 +168,29 @@ export async function assertTestPalette(page, scene, mode, state) {
     ],
     'developer-deployment': [['#farmDeployLink', 'color', 'link']],
   };
+  if (scene === 'arcade-independent-art' || scene === 'arcade-public-card') {
+    // Contract expectations come from the selected host registered palette, not from the hub.
+    // Check applied paint on genuinely visible chrome, not just the presence of data-farm-theme.
+    const elements = scene === 'arcade-independent-art'
+      ? [['body','backgroundColor','bg'], ['#hub h1','color','text'], ['#hub .sound','backgroundColor','control'], ['#hub .sound','borderTopColor','border']]
+      : [['#cards .tile','backgroundColor','surface'], ['#cards .tile .record','color','muted'], ['#cards .tile .record svg','color','accent']];
+    const expected=await page.evaluate(roles=>{
+      const p=document.createElement('span');document.body.append(p);const out={};
+      for(const role of roles){p.style.color='var(--theme-'+role+')';out[role]=getComputedStyle(p).color;}p.remove();return out;
+    }, elements.map(e=>e[2]));
+    const f=await page.locator('#farmGameLayer > iframe').elementHandle().then(e=>e.contentFrame());
+    const rows=[];
+    for(const [q,prop,role] of elements) {
+      const item=await f.locator(q).first().evaluate((el,prop)=>{
+        const r=el.getBoundingClientRect(), l=Math.max(0,r.left), t=Math.max(0,r.top), right=Math.min(innerWidth,r.right), bottom=Math.min(innerHeight,r.bottom);
+        const hit=right>l && bottom>t && [0.1,0.5,0.9].some(x=>[0.1,0.5,0.9].some(y=>el.contains(document.elementFromPoint(l+(right-l)*x,t+(bottom-t)*y))));
+        return {hit,actual:getComputedStyle(el)[prop]};
+      },prop);
+      rows.push({q,prop,role,wanted:expected[role],...item});
+      if(!item.hit || item.actual!==expected[role])throw Error('Lobby palette mismatch '+JSON.stringify(rows[rows.length-1]));
+    }
+    return rows;
+  }
   let rows = [];
   let doc =
     scene === 'tutorial-live-frame' || scene === 'tutorial-embedded-settings'

@@ -1,6 +1,6 @@
 {
   "scope": {
-    "games/*": "The separately designed games and arcade lobby preserve original art, not brandable dashboard controls.",
+    "games/*": "Game art, posters, cabinets and independent game documents retain original art. For registered themes, the dashboard passes all seven existing lobby chrome slots (header, return, surface, border, muted, control, accent) through the same-origin iframe; they are not an art exemption.",
     "install.html": "The six legacy palettes preserve the standalone installation guide’s original system light/dark appearance. Registered author palettes share the app catalog and are verified separately by the installation checker and actual offline navigation."
   },
   "scriptPaints": {

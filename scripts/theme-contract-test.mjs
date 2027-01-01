@@ -12,6 +12,10 @@ const cases = {
     '<style>.new{color:var(--bad-read-only)}</style><script>getComputedStyle(document.body).getPropertyValue("--bad-read-only");</script>',
     'Undefined variable',
   ],
+  'cross-document lobby slot is not a dashboard token': [
+    '<script>getComputedStyle(document.documentElement).getPropertyValue("--hub-bg");</script>',
+    'Undefined variable',
+  ],
   'orphaned dynamic computed-style read': [
     '<script>getComputedStyle(document.body).getPropertyValue("--bad-lit-read");</script>',
     'Undefined variable',

@@ -91,6 +91,15 @@ for (const r of rows) {
       key + ': semantic type, contrast or per-view paint evidence missing',
     );
   if (t === 'r9' || t === 'probe') {
+    const lobby=r.lobbyAppearance||[], lobbyNames=['arcade-independent-art','arcade-author-poster','arcade-public-card'];
+    if(lobby.length!==lobbyNames.length || lobbyNames.some(scene=>!lobby.find(x=>x.scene===scene&&x.visibleNodes>0&&/^[a-f0-9]{64}$/.test(x.current||''))))
+      failures.push(key+': visibly scrolled arcade header, separate artwork and public card evidence missing');
+    if(t==='probe'){
+      const strokes=lobby.flatMap(x=>x.rows);
+      if(strokes.length!==7 || ['bg','surface','text','muted','border','control','accent'].some(role=>
+        !strokes.find(s=>s.role===role&&s.hit&&s.actual&&s.wanted===s.actual)))
+        failures.push(key+': seven registered palette roles not verified on the actual visible lobby UI');
+    }
     const frames=r.tutorialAppearance||[];
     const names=new Set(frames.map(f=>f.scene));
     if(frames.length!==2||!['tutorial-live-frame','tutorial-embedded-settings'].every(n=>names.has(n))||

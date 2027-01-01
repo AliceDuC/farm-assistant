@@ -1250,6 +1250,8 @@ const must = [
   'calculator-water-full',
   'calculator-date-mode',
   'arcade-independent-art',
+  'arcade-author-poster',
+  'arcade-public-card',
   'install-overview',
   'install-features',
   'install-safari-guide',

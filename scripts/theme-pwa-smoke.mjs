@@ -1,5 +1,6 @@
 // Real local web origin + real service worker/cache, no external media, no configuration profile installation.
 import http from 'node:http';
+import path from 'node:path';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -12,6 +13,7 @@ const files = new Map(
     'sw.js': 'application/javascript',
     'assets/theme/palettes.js': 'application/javascript',
     'games/navigation.js': 'application/javascript',
+    'games/index.html':'text/html; charset=utf-8',
     'announcements.json': 'application/json',
     'icon.png': 'image/png',
     'icon512.png': 'image/png',
@@ -67,6 +69,7 @@ try {
     headless: true,
     ...(process.env.USE_FULL_CHROMIUM === '1' ? { channel: 'chromium' } : {}),
     args: ['--mute-audio', '--force-color-profile=srgb'],
+    env: {...process.env,FONTCONFIG_FILE:path.resolve('scripts/test-fonts.conf'),FONTCONFIG_PATH:path.resolve('scripts')},
   });
   for (selected of ['production', 'author-fixture']) {
     online = true;
@@ -81,6 +84,9 @@ try {
     await context.route(/^https:\/\//, (r) => r.abort());
     await context.addInitScript(() => {
       try {
+        // Fixtures must not overwrite a user's selection from a later same-origin iframe/reload.
+        if(window!==window.top || sessionStorage.getItem('farmPwaFixtureSeeded')) return;
+        sessionStorage.setItem('farmPwaFixtureSeeded','1');
         localStorage.setItem('farmGuideSeen', '1');
         localStorage.setItem('farmNoticeExistingUserV1', '0');
         localStorage.setItem('farmDisplayMode', 'light');
@@ -190,6 +196,53 @@ try {
       assert.equal(osChange.mode,'dark');assert.equal(osChange.ink,palette.dark.text);assert.equal(await currentStep(),before);assert.ok(await frame.locator('#settingsClose').isVisible(),'Appearance change closed an in-progress embedded dialog');
 
       await page.locator('#guideClose').click();
+      // Exercise the real front door, a real OS appearance change and the lobby's own return link.
+      const enterLobby=async()=>{
+        if(!(await page.locator('html').evaluate(e=>e.classList.contains('betaOpen'))))await page.locator('#betaMenu').click();
+        await page.locator('#farmGamesEntry').click();
+        const el=page.locator('#farmGameLayer > iframe');await el.waitFor({state:'visible'});
+        const f=await (await el.elementHandle()).contentFrame();
+        try {await f.locator('#hub h1').waitFor({state:'visible'});}catch(err){
+          const context=await f.evaluate(()=>Object.fromEntries(['html','body','#hub','h1','#room'].map(sel=>{
+            const e=document.querySelector(sel);if(!e)return [sel,null];const cs=getComputedStyle(e);return [sel,{rect:e.getBoundingClientRect().toJSON(),hidden:e.hidden,display:cs.display,visibility:cs.visibility,css:cs.color,theme:e.dataset.farmTheme}];
+          })));const host=await el.evaluate(e=>({rect:e.getBoundingClientRect().toJSON(),vis:getComputedStyle(e).visibility,url:e.contentWindow.location.href,theme:e.ownerDocument.documentElement.dataset.farmTheme}));
+          const edir=process.env.EVIDENCE||'pwa-evidence';await fs.mkdir(edir,{recursive:true});
+          await fs.writeFile(edir+'/lobby-failure.json',JSON.stringify({context,host,events},null,2));await page.screenshot({path:edir+'/lobby-failure.png'});throw err;
+        }
+        const textWidth=await f.locator('#hub h1').evaluate(async el=>{
+          await document.fonts.ready;const range=document.createRange();range.selectNodeContents(el);
+          return range.getBoundingClientRect().width;
+        });assert.ok(textWidth>40,'Blank/missing Chinese typography is not a valid lobby test');return f;
+      };
+      const lobby=await enterLobby();
+      const evidence=[];
+      for(const scheme of ['dark','light']){
+        await page.emulateMedia({colorScheme:scheme});
+        await lobby.waitForFunction(({id,scheme,color})=>{
+          const r=document.documentElement,p=document.createElement('span');p.style.color=color;document.body.append(p);
+          const expected=getComputedStyle(p).color;p.remove();
+          return r.dataset.farmMode===scheme && r.dataset.farmHubPalette===id &&
+            getComputedStyle(document.body).backgroundColor===expected;
+        },{id,scheme,color:palette[scheme].bg},{timeout:5000});
+        evidence.push(await lobby.evaluate(()=>({mode:document.documentElement.dataset.farmMode,
+          sheetCount:document.querySelectorAll('#farmRegisteredLobbyPalette').length,
+          bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.querySelector('#hub h1')).color,
+          meta:document.querySelector('meta[name="theme-color"]').content})));
+      }
+      assert.ok(evidence.every(s=>s.sheetCount===1));
+      assert.notEqual(evidence[0].bg,evidence[1].bg);assert.notEqual(evidence[0].ink,evidence[1].ink);
+      assert.equal(evidence[1].meta.toLowerCase(),palette.light.bg.toLowerCase());
+      await lobby.locator('#hub .back').first().click();await page.locator('#farmGameLayer').waitFor({state:'detached'});
+      out.push({case:'registered-palette-real-lobby-dark-to-light',evidence});
+      // Lower-level registry cleanup, independent of the visible UI journey above.
+      const clear=await enterLobby();await page.evaluate(()=>window.FarmThemePalettes.apply('classic','light'));
+      assert.equal(await clear.locator('#farmRegisteredLobbyPalette').count(),0);
+      assert.equal(await clear.locator('html').getAttribute('data-farm-hub-palette'),null);
+      await page.evaluate(id=>window.FarmThemePalettes.apply(id,'light'),id);
+      await clear.waitForFunction(id=>document.documentElement.dataset.farmHubPalette===id,id);
+      await clear.locator('#hub .back').first().click();await page.locator('#farmGameLayer').waitFor({state:'detached'});
+      out.push({case:'bridge-detaches-and-can-restore-on-existing-document',scope:'registry API lifecycle only'});
+
     }
     online = false;
     await context.setOffline(true);

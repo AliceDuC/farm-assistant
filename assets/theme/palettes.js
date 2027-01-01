@@ -5,6 +5,37 @@
  const constants={'bg-image':'none','surface-image':'none','primary-image':'none',overlay:'rgba(0,0,0,.5)','shadow-color':'rgba(0,0,0,.18)',radius:'20px','radius-scale':'1',shadow:'0 8px 40px var(--theme-shadow-color)','disabled-opacity':'.45'};
  const reserved=new Set(['classic','christmas','newyear','garden','minimal','spring']);
  const data=new Map();let active=null;
+ // Independent games own their art. The embedded *lobby's* public header/list
+ // already has its own seven theme slots; iframe CSS variables cannot inherit.
+ const lobbySlots={bg:'bg',card:'surface',text:'text',border:'border',muted:'muted',control:'control',accent:'accent'};
+ const lobbySheets=new WeakMap();
+ function syncLobby(frame){
+  if(!frame || frame.parentElement?.id!=='farmGameLayer' || !active&&!lobbySheets.has(frame))return;
+  let doc;try{
+   doc=frame.contentDocument;if(!doc || doc.defaultView.location.origin!==location.origin ||
+      doc.defaultView.location.pathname!==new URL('./games/index.html',location.href).pathname)return;
+  }catch{return}
+  const host=document.documentElement,id=host.dataset.farmPalette;
+  let sheet=lobbySheets.get(frame);if(sheet && sheet.ownerDocument!==doc){lobbySheets.delete(frame);sheet=null;}
+  if(!id||!data.has(id)){
+   if(!sheet)return;
+   sheet.remove();lobbySheets.delete(frame);doc.documentElement.removeAttribute('data-farm-hub-palette');
+  }else{
+   if(!sheet){
+    sheet=doc.createElement('style');sheet.id='farmRegisteredLobbyPalette';doc.head.append(sheet);
+    if(!sheet.sheet){sheet.remove();return;}
+    sheet.sheet.insertRule(':root[data-farm-hub-palette][data-farm-hub-palette]{}',0);lobbySheets.set(frame,sheet);
+   }
+   const rule=sheet.sheet.cssRules[0].style,computed=getComputedStyle(host);
+   for(const [slot,role] of Object.entries(lobbySlots))rule.setProperty('--hub-'+slot,computed.getPropertyValue('--theme-'+role).trim());
+   doc.documentElement.setAttribute('data-farm-hub-palette',id);
+  }
+  // The lobby owns the tint inside a running game. Only synchronize its still-visible front desk.
+  const bar=doc.querySelector('meta[name="theme-color"]');if(bar&&doc.getElementById('room')?.hidden){
+   const color=doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--hub-bg').trim();
+   if(color&&bar.content!==color)bar.content=color;
+  }
+ }
  function palette(raw){
   if(!raw||core.some(k=>!Object.hasOwn(raw,k)))throw Error('Theme is missing required semantic roles: '+core.filter(k=>!(raw&&Object.hasOwn(raw,k))).join(', '));
   if(Object.keys(raw).some(k=>!keys.includes(k)))throw Error('Unrecognized theme role');
@@ -39,8 +70,8 @@
   if(state===active)return !!found;
   if(!found){for(const k of keys)root.style.removeProperty('--theme-'+k);root.removeAttribute('data-farm-palette')}
   else {for(const [k,v]of Object.entries(found[mode]))root.style.setProperty('--theme-'+k,v);root.setAttribute('data-farm-palette',id)}
-  active=state;return !!found;
+  active=state;syncLobby(document.querySelector?.('#farmGameLayer > iframe'));return !!found;
  }
- Object.defineProperty(window,'FarmThemePalettes',{value:Object.freeze({register,apply,has:id=>data.has(id),list:()=>[...data].map(([id,x])=>({id,label:x.label})),snapshot:id=>data.get(id)||null,forTutorial:()=>'('+prepareThemeRegistry.toString()+')('+JSON.stringify(keys)+',{});'})});
+ Object.defineProperty(window,'FarmThemePalettes',{value:Object.freeze({register,apply,syncLobby,has:id=>data.has(id),list:()=>[...data].map(([id,x])=>({id,label:x.label})),snapshot:id=>data.get(id)||null,forTutorial:()=>'('+prepareThemeRegistry.toString()+')('+JSON.stringify(keys)+',{});'})});
  for(const [id,definition]of Object.entries(templates))register(id,definition);
 })(["bg","surface","raised","inset","control","text","muted","border","divider","accent","primary","on-primary","selected","selected-text","output","link","focus","overlay","shadow-color","control-track","control-thumb","chart-warm","chart-cool","edit-surface","edit-text","edit-border","tutorial-mark","radius","radius-scale","shadow","disabled-opacity","bg-image","surface-image","primary-image"],Object.freeze(/* farm-palette-catalog */{}));
