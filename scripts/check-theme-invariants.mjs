@@ -63,6 +63,13 @@ for (const js of a.filter((s) =>
 )) {
   assert.ok(b.includes(js), 'Independent audio/session script changed');
 }
+// The single direct-entrance bootstrap is the only allowed change in the complete games tree.
+// Verbatim reconstruction guards everything else (cabinet HTML/JS, menus, art, nav, back handlers).
+const originalLobby=execFileSync('git',['show',ref+':games/index.html'],{encoding:'utf8'});
+const actualLobby=fs.readFileSync('games/index.html','utf8'),entrance='<script id="farmStandalonePaletteEntry">(()=>{if(self!==top)return;function load(){try{if(!localStorage.getItem(\'farmPalettePreference\')||document.getElementById(\'farmStandalonePaletteCatalog\'))return;const script=document.createElement(\'script\');script.id=\'farmStandalonePaletteCatalog\';script.src=\'../assets/theme/palettes.js\';script.onload=()=>window.FarmThemePalettes?.mountStandaloneLobby();script.onerror=()=>script.remove();document.head.append(script)}catch{}}load();addEventListener(\'storage\',load);addEventListener(\'pageshow\',load)})();</script>';
+const anchor='<script src="navigation.js"></script>';
+assert.equal(originalLobby.split(anchor).length,2,'Unexpected r9 lobby navigation layout');
+assert.equal(actualLobby,originalLobby.replace(anchor,anchor+'\n'+entrance),'Independent-game or non-whitelisted lobby bytes changed');
 const touched = execFileSync(
   'git',
   [
@@ -70,7 +77,7 @@ const touched = execFileSync(
     '--name-only',
     ref,
     '--',
-    'games/',
+    'games/', ':(exclude)games/index.html',
     'assets/newyear/audio/',
     'announcements.json',
     'manifest.json',
@@ -83,5 +90,5 @@ assert.equal(
   'Unrelated protected trees/records changed: ' + touched,
 );
 console.log(
-  'PASS unmodified game, existing audio assets, manifest and announcements metadata (tree IDs only, no audio opened).',
+  'PASS all r9 game bytes intact except exact, independently audited standalone lobby hook; unmodified existing audio assets, manifest and announcements metadata (tree IDs only, no audio opened).',
 );

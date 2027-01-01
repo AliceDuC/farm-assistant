@@ -28,7 +28,7 @@ jobs:
   pwa:
     needs: check
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,6 +78,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: supplementary-native-input, path: theme-input-evidence, retention-days: 3}
+      - name: 36 standalone lobby configurations, real visible cabinet and trial art, exact r9 comparison
+        if: ${{ !cancelled() }}
+        run: node scripts/theme-direct-lobby.mjs
+        env: {USE_FULL_CHROMIUM: '1', EVIDENCE: direct-lobby-evidence}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: standalone-lobby-evidence, path: direct-lobby-evidence, retention-days: 3}
   visual:
     needs: check
     runs-on: ubuntu-24.04

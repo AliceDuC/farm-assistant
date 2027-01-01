@@ -2566,5 +2566,6 @@ boot();
 })();
 </script>
 <script src="navigation.js"></script>
+<script id="farmStandalonePaletteEntry">(()=>{if(self!==top)return;function load(){try{if(!localStorage.getItem('farmPalettePreference')||document.getElementById('farmStandalonePaletteCatalog'))return;const script=document.createElement('script');script.id='farmStandalonePaletteCatalog';script.src='../assets/theme/palettes.js';script.onload=()=>window.FarmThemePalettes?.mountStandaloneLobby();script.onerror=()=>script.remove();document.head.append(script)}catch{}}load();addEventListener('storage',load);addEventListener('pageshow',load)})();</script>
 </body>
 </html>

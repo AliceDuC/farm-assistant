@@ -15,16 +15,19 @@
    doc=frame.contentDocument;if(!doc || doc.defaultView.location.origin!==location.origin ||
       doc.defaultView.location.pathname!==new URL('./games/index.html',location.href).pathname)return;
   }catch{return}
-  const host=document.documentElement,id=host.dataset.farmPalette;
-  let sheet=lobbySheets.get(frame);if(sheet && sheet.ownerDocument!==doc){lobbySheets.delete(frame);sheet=null;}
+  paintLobby(frame,doc,document.documentElement);
+ }
+ function paintLobby(key,doc,host){
+  const id=host.dataset.farmPalette;
+  let sheet=lobbySheets.get(key);if(sheet && sheet.ownerDocument!==doc){lobbySheets.delete(key);sheet=null;}
   if(!id||!data.has(id)){
    if(!sheet)return;
-   sheet.remove();lobbySheets.delete(frame);doc.documentElement.removeAttribute('data-farm-hub-palette');
+   sheet.remove();lobbySheets.delete(key);doc.documentElement.removeAttribute('data-farm-hub-palette');
   }else{
    if(!sheet){
     sheet=doc.createElement('style');sheet.id='farmRegisteredLobbyPalette';doc.head.append(sheet);
     if(!sheet.sheet){sheet.remove();return;}
-    sheet.sheet.insertRule(':root[data-farm-hub-palette][data-farm-hub-palette]{}',0);lobbySheets.set(frame,sheet);
+    sheet.sheet.insertRule(':root[data-farm-hub-palette][data-farm-hub-palette]{}',0);lobbySheets.set(key,sheet);
    }
    const rule=sheet.sheet.cssRules[0].style,computed=getComputedStyle(host);
    for(const [slot,role] of Object.entries(lobbySlots))rule.setProperty('--hub-'+slot,computed.getPropertyValue('--theme-'+role).trim());
@@ -35,6 +38,43 @@
    const color=doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--hub-bg').trim();
    if(color&&bar.content!==color)bar.content=color;
   }
+ }
+ // Public direct entrance (and links back from standalone cabinets); the actual game artwork is untouched.
+ // With no registered preference the stock pages never even request this script.
+ let lobbyMounted=false;
+ function mountStandaloneLobby(){
+  const doc=document,root=doc.documentElement,entry=doc.getElementById('farmStandalonePaletteCatalog');
+  if(lobbyMounted||self!==top||!entry||!doc.getElementById('hub')||!doc.getElementById('room'))return;
+  const expected=new URL('../../games/index.html',entry.src);
+  if(location.origin!==expected.origin||![expected.pathname,expected.pathname.slice(0,-10)].includes(location.pathname))return;
+  lobbyMounted=true;
+  const sys=matchMedia('(prefers-color-scheme: dark)');
+  let timer=null,applied=false;
+  function refresh(){
+   try{
+    const id=localStorage.getItem('farmPalettePreference'),known=data.has(id),now=Date.now();
+    const dev=localStorage.getItem('farmDevMode')==='on',publicLock=!dev && now>=Date.UTC(2026,11,30,15,10) && now<Date.UTC(2027,0,2,16);
+    if(known && !timer)timer=setInterval(refresh,60000);
+    if(!known && timer){clearInterval(timer);timer=null;}
+    if(!known||publicLock){
+     if(!applied)return;
+     apply(null,'light');applied=false;
+     // Restore the lobby's own r9 choices (not the dashboard's different legacy fallback).
+     root.dataset.farmTheme=dev?(localStorage.getItem('farmDevTheme')||'classic'):'classic';
+     root.dataset.farmMode=localStorage.getItem('farmDisplayMode')==='dark'?'dark':'light';
+     paintLobby(doc,doc,root);return;
+    }
+    const mode=localStorage.getItem('farmDisplayMode')||'auto',clock=new Date(now+28800000);
+    const mins=s=>Number(s.slice(0,2))*60+Number(s.slice(3,5)),m=clock.getUTCHours()*60+clock.getUTCMinutes();
+    const a=mins(localStorage.getItem('farmDarkStart')||'18:00'),b=mins(localStorage.getItem('farmDarkEnd')||'07:00');
+    const dark=mode==='dark'||(mode==='system'?sys.matches:mode==='auto'&&(a<b?m>=a&&m<b:a>b&&(m>=a||m<b)));
+    const scheme=dark?'dark':'light';root.dataset.farmTheme=id;root.dataset.farmMode=scheme;
+    apply(id,scheme);applied=true;paintLobby(doc,doc,root);
+   }catch{}
+  }
+  refresh();addEventListener('storage',refresh);addEventListener('pageshow',refresh);
+  if(sys.addEventListener)sys.addEventListener('change',refresh);else sys.addListener(refresh);
+  doc.addEventListener('visibilitychange',()=>{if(!doc.hidden)refresh()});
  }
  function palette(raw){
   if(!raw||core.some(k=>!Object.hasOwn(raw,k)))throw Error('Theme is missing required semantic roles: '+core.filter(k=>!(raw&&Object.hasOwn(raw,k))).join(', '));
@@ -72,6 +112,6 @@
   else {for(const [k,v]of Object.entries(found[mode]))root.style.setProperty('--theme-'+k,v);root.setAttribute('data-farm-palette',id)}
   active=state;syncLobby(document.querySelector?.('#farmGameLayer > iframe'));return !!found;
  }
- Object.defineProperty(window,'FarmThemePalettes',{value:Object.freeze({register,apply,syncLobby,has:id=>data.has(id),list:()=>[...data].map(([id,x])=>({id,label:x.label})),snapshot:id=>data.get(id)||null,forTutorial:()=>'('+prepareThemeRegistry.toString()+')('+JSON.stringify(keys)+',{});'})});
+ Object.defineProperty(window,'FarmThemePalettes',{value:Object.freeze({register,apply,syncLobby,mountStandaloneLobby,has:id=>data.has(id),list:()=>[...data].map(([id,x])=>({id,label:x.label})),snapshot:id=>data.get(id)||null,forTutorial:()=>'('+prepareThemeRegistry.toString()+')('+JSON.stringify(keys)+',{});'})});
  for(const [id,definition]of Object.entries(templates))register(id,definition);
 })(["bg","surface","raised","inset","control","text","muted","border","divider","accent","primary","on-primary","selected","selected-text","output","link","focus","overlay","shadow-color","control-track","control-thumb","chart-warm","chart-cool","edit-surface","edit-text","edit-border","tutorial-mark","radius","radius-scale","shadow","disabled-opacity","bg-image","surface-image","primary-image"],Object.freeze(/* farm-palette-catalog */{}));

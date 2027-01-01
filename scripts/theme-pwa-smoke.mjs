@@ -244,6 +244,38 @@ try {
       out.push({case:'bridge-detaches-and-can-restore-on-existing-document',scope:'registry API lifecycle only'});
 
     }
+    // A player may open /games/index.html directly or return there from a standalone cabinet.
+    // This is a real top-level navigation, not an assertion on the embedded dashboard frame.
+    const direct=await page.goto(url+'games/index.html',{waitUntil:'load'});assert.ok(direct.ok());
+    const heading=page.locator('#hub h1');await heading.waitFor({state:'visible'});await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await heading.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width})>40);
+    assert.ok(await page.locator('#hub .tile').count()>0);const directCases=[];
+    if(selected==='author-fixture'){
+      assert.equal(await page.evaluate(()=>localStorage.getItem('farmPalettePreference')),id);
+      const sampleDirect=async scheme=>{
+        await page.emulateMedia({colorScheme:scheme});
+        await page.waitForFunction(({id,scheme,rgb})=>document.documentElement.dataset.farmHubPalette===id&&document.documentElement.dataset.farmMode===scheme&&getComputedStyle(document.body).backgroundColor===rgb,{id,scheme,rgb:'rgb('+palette[scheme].bg.slice(1).match(/../g).map(v=>parseInt(v,16)).join(', ')+')'});
+        const state=await page.evaluate(()=>({theme:document.documentElement.dataset.farmTheme,mode:document.documentElement.dataset.farmMode,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.querySelector('#hub h1')).color,outline:getComputedStyle(document.querySelector('#cards .tile')).borderTopColor,meta:document.querySelector('meta[name="theme-color"]').content,roles:Object.fromEntries(['bg','card','text','border','muted','control','accent'].map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--hub-'+k).trim()])),tileCount:document.querySelectorAll('#hub .tile').length}));
+        for(const [k,v] of Object.entries({bg:'bg',card:'surface',text:'text',border:'border',muted:'muted',control:'control',accent:'accent'}))assert.equal(state.roles[k].toLowerCase(),palette[scheme][v].toLowerCase());
+        assert.equal(state.meta.toLowerCase(),palette[scheme].bg.toLowerCase());
+        const output=process.env.EVIDENCE||'pwa-evidence';await fs.mkdir(output,{recursive:true});await page.screenshot({path:output+'/standalone-lobby-'+scheme+'.png'});return state;
+      };
+      directCases.push(await sampleDirect('dark'),await sampleDirect('light'));
+      // Real storage event in another tab: start from a world with a real user-selected preference.
+      // Use an inert same-origin document, not another copy of the app or another Dev-mode initializer.
+      const peer=await page.evaluateHandle(()=>window.open('about:blank','farm-theme-storage-peer'));
+      await peer.evaluate(w=>w.localStorage.removeItem('farmPalettePreference'));
+      await page.waitForFunction(()=>!document.documentElement.dataset.farmHubPalette);
+      assert.equal(await page.locator('#farmRegisteredLobbyPalette').count(),0);
+      assert.equal(await page.locator('html').getAttribute('data-farm-theme'),'classic');
+      await peer.evaluate((w,id)=>w.localStorage.setItem('farmPalettePreference',id),id);
+      await page.waitForFunction(id=>document.documentElement.dataset.farmHubPalette===id,id);await peer.evaluate(w=>w.close());await peer.dispose();
+    }else{
+      assert.equal(await page.locator('#farmStandalonePaletteCatalog').count(),0,'A stock direct lobby must not request the catalog');
+      assert.equal(await page.locator('#farmRegisteredLobbyPalette').count(),0);
+    }
+    out.push({case:'real-standalone-lobby-front-door',catalog:selected,directCases,stockHasNoNewCatalog:selected==='production'});
+    const home=await page.locator('#hub .back').first().getAttribute('href');assert.equal(new URL(home,page.url()).href,url+'index.html');await page.locator('#hub .back').first().click();await page.waitForURL(url+'index.html');await page.locator('#betaMenu').waitFor({state:'visible'});
     online = false;
     await context.setOffline(true);
     assert.equal(await page.evaluate(() => navigator.onLine), false);
